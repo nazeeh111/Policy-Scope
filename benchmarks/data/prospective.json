@@ -1,0 +1,590 @@
+[
+  {
+    "name": "Studio discussion boards",
+    "action": "reactivate_board",
+    "question": "An editor requests the return of a paused studio discussion board. May the editor reactivate it?",
+    "documents": {
+      "m6tn2": "# Break announcements\nEditors may schedule an announcement before a studio break. A scheduled announcement can appear on the welcome page while a discussion board is paused.",
+      "h7p4s": "# Room grace periods\nThe grace period for a workshop room is six studio days. Reading rooms have a longer grace period of nine studio days.",
+      "c3n8j": "# Board archives\nAn editor can archive a discussion board whenever its room closes. An archived board remains searchable for twenty studio days.",
+      "u4w9k": "# Paused discussion boards\nA paused discussion board must stay closed unless it qualifies for the studio return exception. An editor may reactivate any board that qualifies.",
+      "n8b3c": "# New workshop topics\nNew topics in a workshop room stay on the welcome page for six studio days. Editors can shorten the display period.",
+      "s9a2v": "# Studio calendar\nFor a paused board, count studio days by taking the full calendar days of the pause and subtracting the break days within it.",
+      "e7k5r": "# Studio return exception\nA board qualifies for this exception exactly when its pause, measured in studio days, falls within or exactly reaches the grace period for its room.",
+      "d3x8m": "# Room invitations\nInvitations to a workshop room expire after ten calendar days. Studio breaks have no effect on the expiry of an invitation."
+    },
+    "main": "u4w9k",
+    "changed": "h7p4s",
+    "replacement": "# Room grace periods\nThe grace period for a workshop room is four studio days. Reading rooms have a longer grace period of nine studio days.",
+    "links": [
+      [
+        "u4w9k",
+        "e7k5r",
+        "exception"
+      ],
+      [
+        "e7k5r",
+        "s9a2v",
+        "definition"
+      ],
+      [
+        "e7k5r",
+        "h7p4s",
+        "definition"
+      ]
+    ],
+    "cases": [
+      {
+        "facts": {
+          "room": "workshop",
+          "calendar_days": 8,
+          "break_days": 2
+        },
+        "before": "allow",
+        "after": "deny",
+        "decisive": [
+          "u4w9k",
+          "e7k5r",
+          "s9a2v",
+          "h7p4s"
+        ]
+      },
+      {
+        "facts": {
+          "room": "workshop",
+          "calendar_days": 8
+        },
+        "before": "ask",
+        "after": "ask",
+        "decisive": [
+          "u4w9k",
+          "e7k5r",
+          "s9a2v",
+          "h7p4s"
+        ]
+      },
+      {
+        "facts": {
+          "room": "workshop",
+          "calendar_days": 9,
+          "break_days": 2
+        },
+        "before": "deny",
+        "after": "deny",
+        "decisive": [
+          "u4w9k",
+          "e7k5r",
+          "s9a2v",
+          "h7p4s"
+        ]
+      }
+    ]
+  },
+  {
+    "name": "Touring exhibition catalogue",
+    "action": "print_unsigned_caption",
+    "question": "May the catalogue editor print a caption without a byline for a touring exhibition?",
+    "documents": {
+      "z4t9q": "# Touring exhibition posters\nA touring show may use unsigned captions on its lobby posters. Posters go to the printer once the exhibition dates are fixed.",
+      "k6y3g": "# Visiting editor's schedule\nThe visiting editor opens the proof window for unsigned catalogue captions on the third day of the exhibition and closes it on the fifth day.",
+      "p5e7a": "# Caption corrections\nAfter a catalogue goes to print, the editor keeps a list of corrections for seven days. A correction needs a byline.",
+      "y2f4s": "# Editorial order for touring shows\nFor a touring exhibition the visiting editor's schedule replaces the house proof window for unsigned catalogue captions. Both endpoints of the new window count.",
+      "a8m7x": "# Catalogue captions\nAn unsigned caption may go to print during the proof window and at no other time. The house window spans exhibition days one through seven, subject to the touring editorial order.",
+      "b5j7d": "# Visiting editor's talk\nThe visiting editor's public talk takes place on the fourth day of a touring exhibition. Publicity materials must list the speaker by name.",
+      "w9s2h": "# Gallery labels\nUnsigned gallery labels may be printed as soon as the curator reviews them. Labels remain beside the exhibits throughout a touring show."
+    },
+    "main": "a8m7x",
+    "changed": "k6y3g",
+    "replacement": "# Visiting editor's schedule\nThe visiting editor opens the proof window for unsigned catalogue captions on the second day of the exhibition and closes it on the fourth day.",
+    "links": [
+      [
+        "a8m7x",
+        "y2f4s",
+        "precedence"
+      ],
+      [
+        "y2f4s",
+        "k6y3g",
+        "prerequisite"
+      ]
+    ],
+    "cases": [
+      {
+        "facts": {
+          "edition": "touring",
+          "exhibition_day": 2
+        },
+        "before": "deny",
+        "after": "allow",
+        "decisive": [
+          "a8m7x",
+          "y2f4s",
+          "k6y3g"
+        ]
+      },
+      {
+        "facts": {
+          "edition": "touring",
+          "exhibition_day": 5
+        },
+        "before": "allow",
+        "after": "deny",
+        "decisive": [
+          "a8m7x",
+          "y2f4s",
+          "k6y3g"
+        ]
+      },
+      {
+        "facts": {
+          "edition": "touring"
+        },
+        "before": "ask",
+        "after": "ask",
+        "decisive": [
+          "a8m7x",
+          "y2f4s",
+          "k6y3g"
+        ]
+      }
+    ]
+  },
+  {
+    "name": "Choir rehearsal nooks",
+    "action": "reserve_solo_nook",
+    "question": "A current choir member has attended exactly one session. May this member reserve a solo rehearsal nook?",
+    "documents": {
+      "c3e9v": "# Ensemble orientation\nA chorus session or a quartet session completes ensemble orientation. Attending any other kind of session leaves the orientation unfinished.",
+      "u3w8p": "# Solo performances\nThe choir assigns solo performances by audition. A rehearsal stamp gives its holder no special preference when the concert programme is drawn up.",
+      "f2m7z": "# Rehearsal stamps\nThe membership desk issues a rehearsal stamp automatically upon completion of ensemble orientation. There is no other way to obtain the stamp.",
+      "a9r7n": "# Listening room\nCurrent members may reserve the listening room after any introductory session. The listening room is shared by up to six members at once.",
+      "j6w2t": "# Quartet practice\nA quartet can reserve the group hall for an afternoon rehearsal. Each singer must bring a folder of music to the hall.",
+      "d8g5y": "# Solo nook bookings\nOnly current members with a rehearsal stamp may reserve a solo nook. Every current member with the stamp may make a booking.",
+      "e9v6q": "# Guest orientation\nA listening session completes orientation for guests attending the open concert. The guest register closes at the end of the session.",
+      "k2d3b": "# Stamp artwork\nEach rehearsal stamp bears a drawing of a music stand. A different design appears on the programme for each chorus session."
+    },
+    "main": "d8g5y",
+    "changed": "c3e9v",
+    "replacement": "# Ensemble orientation\nA chorus session or a listening session completes ensemble orientation. Attending any other kind of session leaves the orientation unfinished.",
+    "links": [
+      [
+        "d8g5y",
+        "f2m7z",
+        "prerequisite"
+      ],
+      [
+        "f2m7z",
+        "c3e9v",
+        "definition"
+      ]
+    ],
+    "cases": [
+      {
+        "facts": {
+          "sessions": 1
+        },
+        "before": "ask",
+        "after": "ask",
+        "decisive": [
+          "d8g5y",
+          "f2m7z",
+          "c3e9v"
+        ]
+      },
+      {
+        "facts": {
+          "sessions": 1,
+          "session": "listening"
+        },
+        "before": "deny",
+        "after": "allow",
+        "decisive": [
+          "d8g5y",
+          "f2m7z",
+          "c3e9v"
+        ]
+      },
+      {
+        "facts": {
+          "sessions": 1,
+          "session": "quartet"
+        },
+        "before": "allow",
+        "after": "deny",
+        "decisive": [
+          "d8g5y",
+          "f2m7z",
+          "c3e9v"
+        ]
+      }
+    ]
+  },
+  {
+    "name": "Pottery cooperative",
+    "action": "display_resident_bowl",
+    "question": "May a resident potter put a bowl on the cooperative's rotating shelf this month?",
+    "documents": {
+      "m5f7r": "# Glaze families\nThe studio groups lagoon and mist glazes in the tide family. Straw and ochre belong to the dune family, while fern belongs to the grove family.",
+      "g4q9h": "# Rotating shelf cards\nA potter preparing a shelf card should write the name of the glaze in full. The family name goes on a separate line.",
+      "v6t3x": "# Window feature\nThe window display features the dune family this month. The front window has space for six bowls and a pair of vases.",
+      "r9b8a": "# Theme matches\nA bowl is a theme match exactly when its glaze belongs to the family featured on the rotating shelf for the current month.",
+      "h2k6w": "# Resident work\nResident bowls stay off the rotating shelf with one exception. The cooperative welcomes a resident's bowl onto that shelf whenever it is a theme match.",
+      "b5c9u": "# Glaze samples\nSamples of lagoon and straw are available to resident potters during the first week of the month. Other samples stay in the studio cupboard.",
+      "x4a3n": "# Shelf programme\nThis month the rotating shelf features the tide family alone. The cooperative chooses a single family for each month of the exhibition season.",
+      "z3w2j": "# Visiting potters\nEach visiting potter may place one bowl on the guest shelf regardless of glaze family. The guest shelf rotates every week.",
+      "u2p9m": "# Bowl photographs\nResidents may submit a photograph of a bowl to the monthly newsletter. The featured glaze family for photographs is grove."
+    },
+    "main": "h2k6w",
+    "changed": "x4a3n",
+    "replacement": "# Shelf programme\nThis month the rotating shelf features the dune family alone. The cooperative chooses a single family for each month of the exhibition season.",
+    "links": [
+      [
+        "h2k6w",
+        "r9b8a",
+        "exception"
+      ],
+      [
+        "r9b8a",
+        "m5f7r",
+        "definition"
+      ],
+      [
+        "r9b8a",
+        "x4a3n",
+        "prerequisite"
+      ]
+    ],
+    "cases": [
+      {
+        "facts": {
+          "piece": "bowl",
+          "glaze": "ochre"
+        },
+        "before": "deny",
+        "after": "allow",
+        "decisive": [
+          "h2k6w",
+          "r9b8a",
+          "m5f7r",
+          "x4a3n"
+        ]
+      },
+      {
+        "facts": {
+          "piece": "bowl"
+        },
+        "before": "ask",
+        "after": "ask",
+        "decisive": [
+          "h2k6w",
+          "r9b8a",
+          "m5f7r",
+          "x4a3n"
+        ]
+      },
+      {
+        "facts": {
+          "piece": "bowl",
+          "glaze": "mist"
+        },
+        "before": "allow",
+        "after": "deny",
+        "decisive": [
+          "h2k6w",
+          "r9b8a",
+          "m5f7r",
+          "x4a3n"
+        ]
+      }
+    ]
+  },
+  {
+    "name": "Sticker pack support",
+    "action": "transfer_sticker_pack",
+    "question": "A destination workspace has both a current edition and a preview edition. May a support agent transfer a sticker pack into it?",
+    "documents": {
+      "e7s4k": "# Sticker pack transfers\nSupport may transfer a sticker pack exactly when its format appears in the import list for the destination's governing edition. Follow the edition priority rule.",
+      "q4v8r": "# Pack exports\nBoth the pocket and atelier editions can export ink packs. The workspace owner can request an export from the support desk.",
+      "x8m9t": "# Preview images\nSticker previews appear in the workspace gallery once a pack arrives. Gallery images use the chalk format in every edition.",
+      "c2u7v": "# Edition priority\nWhere a destination has both editions, the preview edition takes priority over the current edition for sticker transfers. It alone governs sticker imports.",
+      "w2g6f": "# Import lists\nThe atelier edition imports ink and chalk sticker packs. The pocket edition imports chalk packs alone. These lists cover every supported format.",
+      "p7b4d": "# Support desk previews\nAgents can preview an ink pack in the support console before a transfer. The console can display any existing sticker pack.",
+      "g9z5e": "# Theme transfers\nA destination's current edition governs imports of colour themes even during a preview. Only the atelier edition accepts a custom theme."
+    },
+    "main": "e7s4k",
+    "changed": "c2u7v",
+    "replacement": "# Edition priority\nWhere a destination has both editions, the current edition takes priority over the preview edition for sticker transfers. It alone governs sticker imports.",
+    "links": [
+      [
+        "e7s4k",
+        "w2g6f",
+        "prerequisite"
+      ],
+      [
+        "e7s4k",
+        "c2u7v",
+        "precedence"
+      ]
+    ],
+    "cases": [
+      {
+        "facts": {
+          "format": "ink",
+          "current": "pocket",
+          "preview": "atelier"
+        },
+        "before": "allow",
+        "after": "deny",
+        "decisive": [
+          "e7s4k",
+          "w2g6f",
+          "c2u7v"
+        ]
+      },
+      {
+        "facts": {
+          "format": "ink",
+          "current": "atelier",
+          "preview": "pocket"
+        },
+        "before": "deny",
+        "after": "allow",
+        "decisive": [
+          "e7s4k",
+          "w2g6f",
+          "c2u7v"
+        ]
+      },
+      {
+        "facts": {
+          "format": "ink",
+          "current": "atelier"
+        },
+        "before": "ask",
+        "after": "allow",
+        "decisive": [
+          "e7s4k",
+          "w2g6f",
+          "c2u7v"
+        ]
+      }
+    ]
+  },
+  {
+    "name": "Puzzle design club",
+    "action": "enter_puzzle_showcase",
+    "question": "May a club member enter a puzzle design in the monthly showcase?",
+    "documents": {
+      "v3g6k": "# Showcase posters\nThe club gives each designer one poster for the monthly showcase. A poster may include sketches of the puzzle and its border.",
+      "r8e6d": "# Design merit mark\nThe club awards a design merit mark precisely when a puzzle earns a final score of at least twenty points in the judging round.",
+      "w5f8t": "# Final score\nStart with the judges' base score and add the border bonus for each original border motif. The sum is the final score.",
+      "t3z5r": "# Club newsletter\nPuzzle designs with a base score of fifteen points may appear in the newsletter. The newsletter prints the judges' comments alongside each design.",
+      "j8c4z": "# Border bonus\nEach original border motif earns three bonus points in the judging round. The bonus applies separately to every original motif in the border.",
+      "a5m8f": "# Practice round\nIn the practice round each original border motif counts for one point. Practice scores are kept in the designer's own notebook.",
+      "q6h9a": "# Monthly showcase\nA club member may enter a puzzle design in the monthly showcase if and only if the design carries the club's design merit mark.",
+      "p2s5w": "# Motif collection\nMembers may send original border motifs to the club's pattern collection. The collection credits every contributor by name in the annual index."
+    },
+    "main": "q6h9a",
+    "changed": "j8c4z",
+    "replacement": "# Border bonus\nEach original border motif earns two bonus points in the judging round. The bonus applies separately to every original motif in the border.",
+    "links": [
+      [
+        "q6h9a",
+        "r8e6d",
+        "prerequisite"
+      ],
+      [
+        "r8e6d",
+        "w5f8t",
+        "definition"
+      ],
+      [
+        "w5f8t",
+        "j8c4z",
+        "definition"
+      ]
+    ],
+    "cases": [
+      {
+        "facts": {
+          "base_score": 14
+        },
+        "before": "ask",
+        "after": "ask",
+        "decisive": [
+          "q6h9a",
+          "r8e6d",
+          "w5f8t",
+          "j8c4z"
+        ]
+      },
+      {
+        "facts": {
+          "base_score": 14,
+          "original_motifs": 2
+        },
+        "before": "allow",
+        "after": "deny",
+        "decisive": [
+          "q6h9a",
+          "r8e6d",
+          "w5f8t",
+          "j8c4z"
+        ]
+      },
+      {
+        "facts": {
+          "base_score": 13,
+          "original_motifs": 2
+        },
+        "before": "deny",
+        "after": "deny",
+        "decisive": [
+          "q6h9a",
+          "r8e6d",
+          "w5f8t",
+          "j8c4z"
+        ]
+      }
+    ]
+  },
+  {
+    "name": "Tabletop league substitutes",
+    "action": "seat_substitute",
+    "question": "One player is absent from a regular league match. May the captain seat an unlisted substitute in that player's place?",
+    "documents": {
+      "b7w3v": "# League divisions\nCedar and Birch belong to the eastern division. Maple and Willow play in the western division. Each team has just one division.",
+      "t7c5u": "# Practice partners\nMembers of any two teams can play together at a practice table. A practice game has no effect on the league standings.",
+      "m9b8s": "# Roster exception\nA substitute qualifies for the roster exception when the absent player and the substitute represent teams in the same league division, and only then.",
+      "g4x2f": "# Team captains\nEach team selects its own captain before the first regular match. The captain submits a list of players to the league secretary.",
+      "u9d7z": "# Regular match seating\nOnly listed players may sit at a regular match table, with one exception. The captain may seat an unlisted substitute who qualifies for the roster exception.",
+      "f3n4b": "# Doubles divisions\nIn the doubles tournament, Cedar and Maple share a division. Doubles pairings are drawn separately from the regular league fixtures.",
+      "p2h6r": "# Reserve tables\nThe league sets aside a spare table for each division. Captains can use a spare table to review a completed match.",
+      "n6y9g": "# Substitute badges\nEvery proposed substitute receives a paper badge with the name of their team. The badge serves as a souvenir of the match."
+    },
+    "main": "u9d7z",
+    "changed": "b7w3v",
+    "replacement": "# League divisions\nCedar and Maple belong to the eastern division. Birch and Willow play in the western division. Each team has just one division.",
+    "links": [
+      [
+        "u9d7z",
+        "m9b8s",
+        "exception"
+      ],
+      [
+        "m9b8s",
+        "b7w3v",
+        "definition"
+      ]
+    ],
+    "cases": [
+      {
+        "facts": {
+          "absent_team": "Cedar",
+          "substitute_team": "Birch"
+        },
+        "before": "allow",
+        "after": "deny",
+        "decisive": [
+          "u9d7z",
+          "m9b8s",
+          "b7w3v"
+        ]
+      },
+      {
+        "facts": {
+          "absent_team": "Cedar"
+        },
+        "before": "ask",
+        "after": "ask",
+        "decisive": [
+          "u9d7z",
+          "m9b8s",
+          "b7w3v"
+        ]
+      },
+      {
+        "facts": {
+          "absent_team": "Cedar",
+          "substitute_team": "Maple"
+        },
+        "before": "deny",
+        "after": "allow",
+        "decisive": [
+          "u9d7z",
+          "m9b8s",
+          "b7w3v"
+        ]
+      }
+    ]
+  },
+  {
+    "name": "Animation club screenings",
+    "action": "screen_short",
+    "question": "May the club host screen a submitted short film in the spotlight programme?",
+    "documents": {
+      "k8v2s": "# Spotlight programme\nA short film needs exactly one ribbon to enter the spotlight programme. The host may screen it with either the audience ribbon or the craft ribbon, but never with both.",
+      "v3d6p": "# Audience ribbon\nEvery short film with at least twelve audience votes earns the audience ribbon. A film with fewer votes receives no audience ribbon.",
+      "d3w5n": "# Spotlight poster\nThe host puts the title of each spotlight film on the club poster. A small star marks films with a craft ribbon.",
+      "h8f2j": "# Club favourites\nThe club archive lists films with at least ten audience votes as favourites. Members can browse that list after the screening.",
+      "m4s7c": "# Craft ribbon\nA short film earns the craft ribbon for a panel score of eight or higher. A lower panel score earns no craft ribbon.",
+      "b3r9w": "# Feature programme\nFeature films need both ribbons for a place in the feature programme. The host schedules these screenings on a separate evening.",
+      "q8x4e": "# Panel discussion\nThe host invites the creators of all short films to the panel discussion. Their scores do not affect the order of speakers."
+    },
+    "main": "k8v2s",
+    "changed": "v3d6p",
+    "replacement": "# Audience ribbon\nEvery short film with at least fifteen audience votes earns the audience ribbon. A film with fewer votes receives no audience ribbon.",
+    "links": [
+      [
+        "k8v2s",
+        "v3d6p",
+        "definition"
+      ],
+      [
+        "k8v2s",
+        "m4s7c",
+        "definition"
+      ]
+    ],
+    "cases": [
+      {
+        "facts": {
+          "audience_votes": 13,
+          "panel_score": 9
+        },
+        "before": "deny",
+        "after": "allow",
+        "decisive": [
+          "k8v2s",
+          "v3d6p",
+          "m4s7c"
+        ]
+      },
+      {
+        "facts": {
+          "audience_votes": 13,
+          "panel_score": 6
+        },
+        "before": "allow",
+        "after": "deny",
+        "decisive": [
+          "k8v2s",
+          "v3d6p",
+          "m4s7c"
+        ]
+      },
+      {
+        "facts": {
+          "audience_votes": 13
+        },
+        "before": "ask",
+        "after": "ask",
+        "decisive": [
+          "k8v2s",
+          "v3d6p",
+          "m4s7c"
+        ]
+      }
+    ]
+  }
+]

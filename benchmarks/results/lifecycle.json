@@ -1,0 +1,158 @@
+{
+  "budget_bytes": 1536,
+  "reserve_bytes": 32,
+  "studies": {
+    "expansion": {
+      "methods": {
+        "automatic": {
+          "affected_quote_after": 0,
+          "affected_quote_before": 0,
+          "amendment_rechecked": 18,
+          "identical_nonempty_request_after_review": 18,
+          "insufficient_after_review": 0,
+          "n": 18,
+          "stale_annotation_on_amendment": 0,
+          "withdrawal_missing_evidence": 0,
+          "withdrawal_rechecked": 18
+        },
+        "expanded": {
+          "affected_quote_after": 9,
+          "affected_quote_before": 9,
+          "amendment_rechecked": 18,
+          "identical_nonempty_request_after_review": 9,
+          "insufficient_after_review": 0,
+          "n": 18,
+          "stale_annotation_on_amendment": 0,
+          "withdrawal_missing_evidence": 9,
+          "withdrawal_rechecked": 18
+        },
+        "reviewed": {
+          "affected_quote_after": 18,
+          "affected_quote_before": 18,
+          "amendment_rechecked": 18,
+          "identical_nonempty_request_after_review": 0,
+          "insufficient_after_review": 0,
+          "n": 18,
+          "stale_annotation_on_amendment": 18,
+          "withdrawal_missing_evidence": 18,
+          "withdrawal_rechecked": 18
+        }
+      },
+      "sha256": "245d4c31fc7f82e8960ae6f8588c1facbf0945925323561e1aef58f620ffdfc9"
+    },
+    "pilot": {
+      "methods": {
+        "automatic": {
+          "affected_quote_after": 25,
+          "affected_quote_before": 25,
+          "amendment_rechecked": 25,
+          "identical_nonempty_request_after_review": 0,
+          "insufficient_after_review": 0,
+          "n": 25,
+          "stale_annotation_on_amendment": 0,
+          "withdrawal_missing_evidence": 25,
+          "withdrawal_rechecked": 25
+        },
+        "expanded": {
+          "affected_quote_after": 25,
+          "affected_quote_before": 25,
+          "amendment_rechecked": 25,
+          "identical_nonempty_request_after_review": 0,
+          "insufficient_after_review": 0,
+          "n": 25,
+          "stale_annotation_on_amendment": 0,
+          "withdrawal_missing_evidence": 25,
+          "withdrawal_rechecked": 25
+        },
+        "reviewed": {
+          "affected_quote_after": 25,
+          "affected_quote_before": 25,
+          "amendment_rechecked": 25,
+          "identical_nonempty_request_after_review": 0,
+          "insufficient_after_review": 0,
+          "n": 25,
+          "stale_annotation_on_amendment": 25,
+          "withdrawal_missing_evidence": 25,
+          "withdrawal_rechecked": 25
+        }
+      },
+      "sha256": "f1466b36734776d65a1f311ad944cfe9aa5dc8b6265abe1eb555cf58ce4f2b77"
+    },
+    "prospective": {
+      "methods": {
+        "automatic": {
+          "affected_quote_after": 6,
+          "affected_quote_before": 6,
+          "amendment_rechecked": 24,
+          "identical_nonempty_request_after_review": 18,
+          "insufficient_after_review": 0,
+          "n": 24,
+          "stale_annotation_on_amendment": 0,
+          "withdrawal_missing_evidence": 6,
+          "withdrawal_rechecked": 24
+        },
+        "expanded": {
+          "affected_quote_after": 15,
+          "affected_quote_before": 15,
+          "amendment_rechecked": 24,
+          "identical_nonempty_request_after_review": 9,
+          "insufficient_after_review": 0,
+          "n": 24,
+          "stale_annotation_on_amendment": 0,
+          "withdrawal_missing_evidence": 15,
+          "withdrawal_rechecked": 24
+        },
+        "reviewed": {
+          "affected_quote_after": 24,
+          "affected_quote_before": 24,
+          "amendment_rechecked": 24,
+          "identical_nonempty_request_after_review": 0,
+          "insufficient_after_review": 0,
+          "n": 24,
+          "stale_annotation_on_amendment": 24,
+          "withdrawal_missing_evidence": 24,
+          "withdrawal_rechecked": 24
+        }
+      },
+      "sha256": "e84344f147134b901f7dbf55205ae0a0595178f676597fce889bd78c39c7778c"
+    },
+    "validation": {
+      "methods": {
+        "automatic": {
+          "affected_quote_after": 0,
+          "affected_quote_before": 0,
+          "amendment_rechecked": 15,
+          "identical_nonempty_request_after_review": 15,
+          "insufficient_after_review": 0,
+          "n": 15,
+          "stale_annotation_on_amendment": 0,
+          "withdrawal_missing_evidence": 0,
+          "withdrawal_rechecked": 15
+        },
+        "expanded": {
+          "affected_quote_after": 9,
+          "affected_quote_before": 9,
+          "amendment_rechecked": 15,
+          "identical_nonempty_request_after_review": 0,
+          "insufficient_after_review": 6,
+          "n": 15,
+          "stale_annotation_on_amendment": 0,
+          "withdrawal_missing_evidence": 15,
+          "withdrawal_rechecked": 15
+        },
+        "reviewed": {
+          "affected_quote_after": 9,
+          "affected_quote_before": 9,
+          "amendment_rechecked": 15,
+          "identical_nonempty_request_after_review": 0,
+          "insufficient_after_review": 6,
+          "n": 15,
+          "stale_annotation_on_amendment": 15,
+          "withdrawal_missing_evidence": 15,
+          "withdrawal_rechecked": 15
+        }
+      },
+      "sha256": "66a92c7fabf126eef8866b08d9c816f67c4182c81592f51763364eaae868d29c"
+    }
+  }
+}

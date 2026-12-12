@@ -18,6 +18,9 @@ jobs:
       - run: python -m pip install '.[langgraph,test]'
       - run: python -m pytest -q
       - run: python -m build
+      - run: python -m pip install --force-reinstall --no-deps dist/*.whl
+      - run: policy-scope replay --json installed.json --html installed.html
+      - run: cmp installed.json traces/airline.json && cmp installed.html traces/airline.html
       - run: policy-scope verify traces/airline.json
       - run: python examples/checkpoint.py pause --database review.sqlite
       - run: python examples/checkpoint.py resume --database review.sqlite
@@ -34,6 +37,7 @@ jobs:
       - run: python -m pip install . pytest -r benchmarks/requirements.txt
       - run: python -m pytest -q tests/test_report.py tests/test_validation.py
       - run: python -m benchmarks.audit
+      - run: python -m benchmarks.lifecycle --check
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           repository: sierra-research/tau2-bench

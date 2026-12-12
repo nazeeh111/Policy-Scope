@@ -8,11 +8,14 @@ From a checkout with Python 3.12, use a fresh virtual environment. The analysis 
 
 ```sh
 python -m pip install . pytest -r benchmarks/requirements.txt
-python -m pytest -q tests/test_report.py tests/test_validation.py
+python -m pytest -q tests/test_report.py tests/test_validation.py tests/test_labels.py tests/test_public_records.py
 python -m benchmarks.audit
+python -m benchmarks.lifecycle --check
 ```
 
 The [audit](audit.py) rebuilds each synthetic prompt from its passage references, case and source revision. It checks the hash, full UTF-8 size for byte trials, targets, predicted links, pairing, omissions, budget reserves, response scores, retry charges and aggregate statistics. Repeating the token count requires the optional tokenizer below. An audit of the records cannot independently establish elapsed time, verify a model's weights from its logits or grade the underlying labels. Inspect the [fixtures](data) for those judgments.
+
+The [independent label tests](../tests/test_labels.py) check all 164 outcomes including cases in which an unknown fact ceases to matter after amendment. They use alternative values consistent with the case, separately from the ranker and the model. The [live replay](lifecycle.py) warms one index per family, replaces the changed document, reapplies reviewed annotations where applicable and withdraws the document. Each measurement checks exact quotes and reconsiders the earlier receipt. Those results cover the final library on all four sets. The first three sets informed its design.
 
 ## Studies and frozen readers
 
@@ -21,8 +24,9 @@ The [audit](audit.py) rebuilds each synthetic prompt from its passage references
 | [Pilot](PROTOCOL.md) | [3c65079](https://github.com/nazeeh111/Policy-Scope/commit/3c650791f1497736012a97ad12f7ee497e6220d6) | 6 | 50 | 512 and 4,096 |
 | [Validation](VALIDATION.md) | [439a26f](https://github.com/nazeeh111/Policy-Scope/commit/439a26faeab54634633173332d12f14a2e3cb4d5) | 5 | 30 | 384 and 2,048 |
 | [Term expansion](EXPANSION.md) | [4316dd4](https://github.com/nazeeh111/Policy-Scope/commit/4316dd4aa1d0421b7f2bc2fb98235460b1fc7dd8) | 6 | 36 | 384 and 2,048 |
+| [Final test](PROSPECTIVE.md) | [bc498af](https://github.com/nazeeh111/Policy-Scope/commit/bc498afa45864b486bb5a2a925887ad8192a6106) | 8 | 48 | 384 and 2,048 |
 
-Each set was authored for this study by a separate AI reviewer in a fresh context, given a design brief with no access to the reader or previous cases. The policy families were unseen during development of the corresponding reader. They are short, synthetic and purpose-built. The labels and dependency annotations are fallible. They are now public development examples. A study used to change a reader cannot validate those changes. The original three plans and data files are hash-bound to their respective trial tables. Keep studies separate.
+Each set was authored for this study by a separate AI reviewer in a fresh context, given a design brief with no access to the reader or previous cases. The policy families were unseen during development of the corresponding reader. They are short, synthetic and purpose-built. The labels and dependency annotations are fallible. They are now public development examples. A study used to change a reader cannot validate those changes. All four plans and data files are hash-bound to their respective trial tables. Keep studies separate.
 
 Use a full Git history to reproduce the older reader behavior. The benchmark harness comes from this checkout. Only the library comes from the indicated revision. For example, to run the byte comparison on the validation set, use the following commands.
 
@@ -54,13 +58,13 @@ The [methods](methods.py) use the same documents in SHA-256 order of their ident
 | `full` | Entire approved corpus or a technical deferral |
 | `scope` | Automatic entry points, dependency closure, whole policy preferred when feasible |
 | `no_links`, `inferred`, `supplied` | Same scope algorithm with disconnected, inferred or annotated relationships. Prefer excerpts. Fall back to the full policy if the excerpts alone are too large and the full policy fits |
-| `standard_scope`, `standard_inferred` | In the expansion study these repeat the two inferred variants without optional term matching |
+| `standard_scope`, `standard_inferred` | In the last two studies these repeat the two inferred variants without optional term matching |
 
 In the pilot the link arms start with automatic search. In the later studies the three diagnostic arms receive the same **annotated entry point**. This controls for routing errors. The supplied arm also receives annotated links. Its coverage is a diagnostic, with no estimate of the labor for creating those annotations. Only the seven ordinary baselines enter the best-method comparison. In all arms the reader sees the same prompt format without a governing filter, escalation callback or veto. A bundle with gaps can still produce a wrong answer. Only an absent request forces deferral. The library never authorizes an action.
 
 ### Local classification
 
-The reader is [Qwen3 0.6B](https://huggingface.co/Qwen/Qwen3-0.6B), using the Q4_K_M GGUF with SHA-256 `7f4030143c1c477224c5434f8272c662a8b042079a0a584f0a27a1684fe2e1fa`. The experiment uses the installed `qwen3:0.6b` weights decoded to float32, a CPU NumPy implementation of the forward pass and the [llama.cpp b13085](https://github.com/ggml-org/llama.cpp/tree/b13085) tokenizer. It records the three next-token logits. The largest score among A, B and C determines the answer. It never generates a rationale. Pilot positions are fixed. The two later studies rotate labels independently of the truth. The overnight experiment runs concurrently on shared hardware, so timing comparisons are noisy.
+The reader is [Qwen3 0.6B](https://huggingface.co/Qwen/Qwen3-0.6B), using the Q4_K_M GGUF with SHA-256 `7f4030143c1c477224c5434f8272c662a8b042079a0a584f0a27a1684fe2e1fa`. The experiment uses the installed `qwen3:0.6b` weights decoded to float32, a CPU NumPy implementation of the forward pass and the [llama.cpp b13085](https://github.com/ggml-org/llama.cpp/tree/b13085) tokenizer. It records the three next-token logits. The largest score among A, B and C determines the answer. It never generates a rationale. Pilot positions are fixed. The three later studies rotate labels independently of the truth. The measurements ran concurrently on shared hardware, so timing comparisons are noisy.
 
 Build the optional helpers against matching llama.cpp libraries and headers. Set `INCLUDE` to the directory containing `llama.h`, `gguf.h` and GGML headers, `LIB` to the directory containing the libraries, `BACKEND` to the CPU backend directory and `GGUF` to your local model file. The measurement used the x86-64 macOS libraries packaged with Ollama 0.40.22. The analysis environment used NumPy 2.5.5, SciPy 1.18.1 and scikit-learn 1.9.1. This probe is specific to the pinned architecture. Small differences in kernels and floating point can change a close decision.
 
@@ -93,7 +97,7 @@ A compliant completion in this probe is a correct definite allow or deny. A defi
 
 Warm elapsed time charges selection, rendering, update reconstruction, inference and retries. Cold adds the original index per family and one conversion and model load per arm and cap. Changes are measured as full index rebuilds. Identical prompts reuse deterministic scores and every arm is charged the full measured time. The denominator for seconds per completion is the number of correct decisive answers, including the time spent on failures. Zero completions make the cost ratio undefined. These are local elapsed seconds and input counts. They exclude operator labor, hosting fees and provider prices.
 
-The [report code](report.py) resamples whole families with replacement 10,000 times, seed 7301. It reselects the strongest feasible baseline per draw by completions, then fewer violations, then lower warm cost per completion. The prespecified gates cover both completion and violation differences or both cost ratios at the stated performance margins. Ratios undefined on any resample have no interval. These are exploratory, unadjusted percentile intervals with only five or six clusters.
+The [report code](report.py) resamples whole families with replacement 10,000 times, seed 7301. It reselects the strongest feasible baseline per draw by completions, then fewer violations, then lower warm cost per completion. The prespecified gates cover both completion and violation differences or both cost ratios at the stated performance margins. Ratios undefined on any resample have no interval. These are exploratory, unadjusted percentile intervals with only five to eight clusters.
 
 ## τ-bench banking_knowledge
 
@@ -110,7 +114,7 @@ python -m benchmarks.report work/bank.json work/recheck/release --banking
 python -m benchmarks.audit work/recheck
 ```
 
-The release comparison uses the term-expansion study core. The earlier pilot comparison uses the pilot core and omits `--with-expansion`. The upstream top-ten BM25 control ranks whole documents by content. Its exact IDs and scores are compared separately with the pinned upstream indexer and retriever. Other ranking baselines operate on paragraphs. A hit requires any paragraph of a required document, a complete hit requires every paragraph. Neither proves that an agent answered correctly. The budget includes 256 reserved bytes. The largest cap is an input-size control, with no claim that a particular model supports that many bytes.
+The final comparison uses the prospective study core. The preceding term comparison uses its own frozen core. The earlier pilot comparison uses the pilot core and omits `--with-expansion`. The upstream top-ten BM25 control ranks whole documents by content. Its exact IDs and scores are compared separately with the pinned upstream indexer and retriever. Other ranking baselines operate on paragraphs. A hit requires any paragraph of a required document, a complete hit requires every paragraph. Neither proves that an agent answered correctly. The budget includes 256 reserved bytes. The largest cap is an input-size control, with no claim that a particular model supports that many bytes.
 
 The optional live host check loads the official Python domain, tool schemas and policy, then calls the local read-only search tool once per scenario. It checks full rendered requests containing the actual tool call and result, and compares the transactional database hash before and after. Run this in a separate environment with the upstream dependencies. It produces aggregates only.
 
