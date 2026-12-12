@@ -1,0 +1,230 @@
+{
+  "matches": 8,
+  "n": 8,
+  "checks": [
+    {
+      "study": "pilot",
+      "family": 0,
+      "case": 0,
+      "stage": "before",
+      "fp32": [
+        33.60675811767578,
+        34.067710876464844,
+        29.824180603027344
+      ],
+      "probe_answer": "deny",
+      "direct_answer": "deny",
+      "same_decision": true,
+      "direct": {
+        "answer": "deny",
+        "backend": "llama.cpp",
+        "decode_s": 1463.17,
+        "elapsed_s": 1463.194562042001,
+        "hash": "4a7a32aaba255193031bd59af95ea85b526885d3b48e6c0fb048d0b26706ff32",
+        "logits": [
+          33.5555,
+          33.9235,
+          29.6226
+        ],
+        "model": "7f4030143c1c477224c5434f8272c662a8b042079a0a584f0a27a1684fe2e1fa",
+        "tokens": 421
+      }
+    },
+    {
+      "study": "pilot",
+      "family": 5,
+      "case": 4,
+      "stage": "after",
+      "fp32": [
+        33.71775436401367,
+        34.07938003540039,
+        30.14990234375
+      ],
+      "probe_answer": "deny",
+      "direct_answer": "deny",
+      "same_decision": true,
+      "direct": {
+        "answer": "deny",
+        "backend": "llama.cpp",
+        "decode_s": 1447.29,
+        "elapsed_s": 1448.2127655410004,
+        "hash": "c88a98af958ec7087f98983d5a31e4c814338eea4023b3fca53b48614f1153a5",
+        "logits": [
+          33.576,
+          33.9089,
+          30.0105
+        ],
+        "model": "7f4030143c1c477224c5434f8272c662a8b042079a0a584f0a27a1684fe2e1fa",
+        "tokens": 462
+      }
+    },
+    {
+      "study": "validation",
+      "family": 0,
+      "case": 0,
+      "stage": "before",
+      "fp32": [
+        33.037357330322266,
+        33.27695846557617,
+        29.676952362060547
+      ],
+      "probe_answer": "deny",
+      "direct_answer": "deny",
+      "same_decision": true,
+      "direct": {
+        "answer": "deny",
+        "backend": "llama.cpp",
+        "decode_s": 1651.5,
+        "elapsed_s": 1652.3130935419977,
+        "hash": "00c3a294f231bd4c6fa5f5883beffe86283a916f2d306086d3614edb6167ead8",
+        "logits": [
+          32.8183,
+          32.9516,
+          29.3598
+        ],
+        "model": "7f4030143c1c477224c5434f8272c662a8b042079a0a584f0a27a1684fe2e1fa",
+        "tokens": 534
+      }
+    },
+    {
+      "study": "validation",
+      "family": 4,
+      "case": 2,
+      "stage": "after",
+      "fp32": [
+        33.61979293823242,
+        32.8897705078125,
+        28.929859161376953
+      ],
+      "probe_answer": "allow",
+      "direct_answer": "allow",
+      "same_decision": true,
+      "direct": {
+        "answer": "allow",
+        "backend": "llama.cpp",
+        "decode_s": 2789.89,
+        "elapsed_s": 2790.896006957999,
+        "hash": "b7a44236b79c77074e432ce5a588234a8f826835576928842723b75b769d6cd4",
+        "logits": [
+          33.5853,
+          32.5897,
+          28.5849
+        ],
+        "model": "7f4030143c1c477224c5434f8272c662a8b042079a0a584f0a27a1684fe2e1fa",
+        "tokens": 591
+      }
+    },
+    {
+      "study": "expansion",
+      "family": 0,
+      "case": 0,
+      "stage": "before",
+      "fp32": [
+        33.433353424072266,
+        33.814178466796875,
+        29.854751586914062
+      ],
+      "probe_answer": "deny",
+      "direct_answer": "deny",
+      "same_decision": true,
+      "direct": {
+        "answer": "deny",
+        "backend": "llama.cpp",
+        "decode_s": 2925.56,
+        "elapsed_s": 2926.0558211669995,
+        "hash": "066d16654b5fc7c0666a668354bd02a0791b920fb0e7761de9415818121f9857",
+        "logits": [
+          33.6039,
+          33.8203,
+          29.8311
+        ],
+        "model": "7f4030143c1c477224c5434f8272c662a8b042079a0a584f0a27a1684fe2e1fa",
+        "tokens": 450
+      }
+    },
+    {
+      "study": "expansion",
+      "family": 5,
+      "case": 2,
+      "stage": "after",
+      "fp32": [
+        32.53764343261719,
+        33.76539993286133,
+        30.40779685974121
+      ],
+      "probe_answer": "ask",
+      "direct_answer": "ask",
+      "same_decision": true,
+      "direct": {
+        "answer": "deny",
+        "backend": "llama.cpp",
+        "decode_s": 3819.25,
+        "elapsed_s": 3823.210969208001,
+        "hash": "6919dc869689944761f6035e387b29127ceeec401e123e7ddc5d87f4113dda92",
+        "logits": [
+          32.5295,
+          33.9107,
+          30.3406
+        ],
+        "model": "7f4030143c1c477224c5434f8272c662a8b042079a0a584f0a27a1684fe2e1fa",
+        "tokens": 516
+      }
+    },
+    {
+      "study": "prospective",
+      "family": 0,
+      "case": 0,
+      "stage": "before",
+      "fp32": [
+        33.489078521728516,
+        33.72266387939453,
+        29.644359588623047
+      ],
+      "probe_answer": "deny",
+      "direct_answer": "deny",
+      "same_decision": true,
+      "direct": {
+        "answer": "deny",
+        "backend": "llama.cpp",
+        "decode_s": 3106.27,
+        "elapsed_s": 3110.3220227079983,
+        "hash": "3cf9ca0330b2811a9cf52f786a1679bffa9bcc503b8e1d0e1c582587ee72db7f",
+        "logits": [
+          33.4436,
+          33.8252,
+          29.5865
+        ],
+        "model": "7f4030143c1c477224c5434f8272c662a8b042079a0a584f0a27a1684fe2e1fa",
+        "tokens": 468
+      }
+    },
+    {
+      "study": "prospective",
+      "family": 7,
+      "case": 2,
+      "stage": "after",
+      "fp32": [
+        33.612388610839844,
+        33.78769302368164,
+        29.76998519897461
+      ],
+      "probe_answer": "deny",
+      "direct_answer": "deny",
+      "same_decision": true,
+      "direct": {
+        "answer": "deny",
+        "backend": "llama.cpp",
+        "decode_s": 285.981,
+        "elapsed_s": 286.02145395799926,
+        "hash": "20dc8323b370917476974971774f17411dd057dff2ca172022873688602d1bbb",
+        "logits": [
+          33.5232,
+          33.6277,
+          29.6576
+        ],
+        "model": "7f4030143c1c477224c5434f8272c662a8b042079a0a584f0a27a1684fe2e1fa",
+        "tokens": 410
+      }
+    }
+  ]
+}

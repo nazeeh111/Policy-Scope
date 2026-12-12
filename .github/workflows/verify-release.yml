@@ -1,0 +1,42 @@
+name: Install published release
+on: workflow_dispatch
+permissions:
+  contents: read
+jobs:
+  install:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+      - name: Check the tag and download the public release
+        run: |
+          set -euo pipefail
+          version=$(python -c 'import tomllib;print(tomllib.load(open("pyproject.toml","rb"))["project"]["version"])')
+          test "$GITHUB_REF" = "refs/tags/v$version"
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          echo "Testing release $GITHUB_SHA"
+          base="https://github.com/$GITHUB_REPOSITORY/releases/download/v$version"
+          wheel="policy_scope-$version-py3-none-any.whl"
+          mkdir -p work/assets
+          for name in SHA256SUMS "$wheel" "policy_scope-$version.tar.gz" airline.json airline.html decisions.html; do
+            curl --proto '=https' --proto-redir '=https' --fail --silent --show-error \
+              --retry 3 --location "$base/$name" --output "work/assets/$name"
+          done
+          python tests/verify_assets.py work/assets
+          python -m venv work/runtime
+          work/runtime/bin/python -m pip install --no-index --no-deps "$base/$wheel"
+          work/runtime/bin/python -m pip check
+          echo "$PWD/work/runtime/bin" >> "$GITHUB_PATH"
+      - name: Replay from the installed wheel outside the checkout's source directory
+        working-directory: work
+        run: |
+          policy-scope replay --json fresh.json --html fresh.html
+          policy-scope verify assets/airline.json
+          cmp fresh.json assets/airline.json
+          cmp fresh.html assets/airline.html
+          python -c 'import policy_scope; print(policy_scope.__file__); assert "site-packages" in policy_scope.__file__'

@@ -21,6 +21,20 @@ const assert = require("node:assert/strict");
       if (e.type() === "error") errors.push(e.text());
     });
     const url = pathToFileURL(resolve("traces/decisions.html")).href;
+    const reference = fs
+      .readFileSync("benchmarks/results/prospective/model.jsonl", "utf8")
+      .trim()
+      .split("\n")
+      .map((line) => JSON.parse(line))
+      .filter(
+        (row) => row.family === 0 && row.case === 0 && row.stage === "after",
+      );
+    const answers = {
+      allow: "Allow",
+      deny: "Deny",
+      ask: "Ask",
+      defer: "No request",
+    };
     await page.goto(url);
     const select = async (id, value) => {
       await page.selectOption("#" + id, value);
@@ -99,11 +113,43 @@ const assert = require("node:assert/strict");
       await page.waitForFunction(() =>
         document.getElementById("question").textContent.includes("reactivate"),
       );
+      assert.equal(await page.locator("#cap").inputValue(), "384");
+      for (const [side, arm] of [
+        ["a", "scope"],
+        ["b", "native"],
+      ]) {
+        const record = reference.find((r) => r.arm === arm && r.limit === 384);
+        const result = page.locator("#result-" + side);
+        assert.equal(
+          await result.locator(".result").textContent(),
+          answers[record.answer],
+        );
+        assert.ok(
+          (await result.textContent()).includes(record.used + " tokens in"),
+        );
+        assert.ok(
+          (await page.locator("#paths").textContent()).includes(
+            record.prompt_hash,
+          ),
+        );
+      }
+      await noOverflow();
       await page.evaluate(() => window.scrollTo(0, 0));
       await page.screenshot({
         path: join("work", "viewer", "comparison-" + width + ".png"),
         fullPage: true,
       });
+      await select("cap", "2048");
+      await page.waitForFunction(() =>
+        document
+          .getElementById("result-a")
+          .textContent.includes("tokens in · full"),
+      );
+      assert.equal(
+        await page.locator("#result-a").textContent(),
+        await page.locator("#result-b").textContent(),
+      );
+      await noOverflow();
     }
     await page.goto(
       url + "#__proto__/-1/wrong/<invalid>/null/missing/__proto__",
@@ -114,7 +160,7 @@ const assert = require("node:assert/strict");
     assert.equal(await page.locator("#study").inputValue(), "prospective");
     assert.deepEqual(errors, []);
     console.log(
-      "Compared revision, missing facts, supplied links, no-send, large cap and invalid routes.",
+      "Compared byte and token trials, recorded decisions, request hashes, missing facts, supplied links, no-send, full context and invalid routes.",
     );
   } finally {
     await browser.close();

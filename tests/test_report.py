@@ -1,7 +1,12 @@
+from copy import deepcopy
+from pathlib import Path
+
 import pytest
 
 pytest.importorskip("numpy")
+from benchmarks.replica import verify_comparison
 from benchmarks.report import ARMS, paired, summarize_arm, validate
+from policy_scope.provenance import loads
 
 
 def row(arm, family, expected, answer):
@@ -64,3 +69,23 @@ def test_paired_bootstrap_and_undefined_cost():
         validate(rows[:-1], model=True)
     with pytest.raises(ValueError):
         validate(rows + [rows[0]], model=True)
+
+
+@pytest.mark.parametrize("change", ["request", "budget", "cost", "comparator", "margin"])
+def test_hosted_aggregate_rejects_drift(change):
+    published = loads((Path(__file__).parents[1] / "benchmarks/results/hosted.json").read_bytes())
+    reference = deepcopy(published["summary"])
+    assert verify_comparison(published, reference)
+    trial = published["summary"]["budgets"]["384"]
+    if change == "request":
+        reference["requests_sha256"] = "0" * 64
+    if change == "budget":
+        trial["methods"]["scope"]["input_units"] += 1
+    if change == "cost":
+        trial["methods"]["native"]["setup_s"] += 1
+    if change == "comparator":
+        trial["comparison"]["best"] = "supplied"
+    if change == "margin":
+        trial["comparison"]["cost_gate"] = not trial["comparison"]["cost_gate"]
+    with pytest.raises(ValueError):
+        verify_comparison(published, reference)

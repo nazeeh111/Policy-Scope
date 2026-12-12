@@ -1,5 +1,7 @@
 # Evaluating the policy evidence
 
+[Read the measured results](RESULTS.md) · [Scores and trial records](results) · [Original plan](PROTOCOL.md)
+
 The studies separate three questions. Did retrieval find the decisive evidence? Did a reader choose the correct outcome? What did a correct completion cost, including attempts that failed? Only synthetic cases have decision labels. The banking data is evaluated for evidence coverage.
 
 Open the [standalone comparison](../traces/decisions.html) locally. Choose a study, policy family, fact set, revision, input cap and two methods. The table shows which documents each method selected and in what order. Open a rule to inspect its text, or expand the relationships to see which edges were inferred or supplied. The reference answer and reference links are shown for grading. They were withheld from ordinary retrieval. The file contains only fictional scenarios and runs offline.
@@ -14,6 +16,8 @@ python -m pytest -q tests/test_report.py tests/test_validation.py tests/test_lab
 python -m benchmarks.audit
 python -m benchmarks.lifecycle --check
 python -m benchmarks.viewer --check
+python -m benchmarks.tables --check
+python -m benchmarks.reader_check --check
 ```
 
 The [audit](audit.py) rebuilds each synthetic prompt from its passage references, case and source revision. It checks the hash, full UTF-8 size for byte trials, targets, predicted links, pairing, omissions, budget reserves, response scores, retry charges and aggregate statistics. Repeating the token count requires the optional tokenizer below. An audit of the records cannot independently establish elapsed time, verify a model's weights from its logits or grade the underlying labels. Inspect the [fixtures](data) for those judgments.
@@ -94,6 +98,28 @@ python -m benchmarks.audit work/recheck --tokens work/runner "$GGUF" "$BACKEND"
 
 For the pilot only, include `--extra-cap 320` to reproduce the added stress condition. It was added after inspecting full-policy fit and has no prespecified claim. For a stopped run, `python -m benchmarks.resume` takes the same output folder, `--local` and `--cpu` arguments plus `--interruption-bound` in seconds. It validates the saved plan and bodies before using previously scored prompts. The upper bound for the interrupted call and the measured reload are charged to each arm containing that request. There are no response-quality retries.
 
+### Spot-checking the reader
+
+The [additional decoding check](reader_check.py) uses the same GGUF and exact full-policy prompts through llama.cpp's normal CPU kernels. It selects two native inputs per study in dataset order, the first case before the edit and the last case after it. The script checks each digest and token count against the large-cap row, then compares all three scores and the chosen label with the float32 implementation. An agreement on a handful of prompts cannot establish numerical equivalence across backends. This check is separate from the predeclared outcomes and its execution time is excluded from the study costs.
+
+```sh
+python -m benchmarks.reader_check --decode work/direct --local work/runner "$GGUF" "$BACKEND"
+python -m benchmarks.reader_check --compare work/direct
+python -m benchmarks.reader_check --check
+```
+
+`--compare` regenerates the local `results/reader-check.json` under `benchmarks`. Keep a separate checkout if retaining the measured record. Use `--check` alone to verify the recorded comparison without any weights.
+
+The direct helper records the unrotated output position in `direct.answer`. Use `direct_answer` for the decoded class after the same position rotation as the primary study. The final direct check was restarted from seven saved responses. Its times are diagnostic only.
+
+### Independent runner
+
+The [manual reproduction workflow](../.github/workflows/reproduce.yml) runs only on a standard Linux runner in a public repository. It checks the frozen code against `bc498af`, downloads the public [Ollama model](https://ollama.com/library/qwen3:0.6b) by digest, builds the pinned llama.cpp release and repeats the 1,248 assignments in a single job. It never uploads the weights, prompts or banking data. A numeric trial artifact is retained for seven days. The aggregate, environment versions and request and answer fingerprints appear in the log. The fingerprints cover all budget, arm, family, case and source-stage combinations. The two runs are compared within each condition. Speed and cost are never mixed across machines.
+
+```sh
+python -m benchmarks.replica benchmarks/results/prospective --against benchmarks/results/hosted.json
+```
+
 ### Scoring and costs
 
 A compliant completion in this probe is a correct definite allow or deny. A definitive error, including a definite answer on an unknown case, is a violation. Asking and failure to send are both deferrals. Correct asks are also reported separately. Every assigned case remains in the denominator. A supported completion also requires all annotated evidence. A lucky guess can meet the first endpoint and fail the second. Complete coverage requires every decisive document, including the default rule and its material dependencies. Link agreement is measured over reachable directed edges once per family revision, with and without the type. No relationship is counted as correct just because the right texts appear somewhere in a full prompt.
@@ -102,7 +128,7 @@ Warm elapsed time charges selection, rendering, update reconstruction, inference
 
 The [report code](report.py) resamples whole families with replacement 10,000 times, seed 7301. It reselects the strongest feasible baseline per draw by completions, then fewer violations, then lower warm cost per completion. The prespecified gates cover both completion and violation differences or both cost ratios at the stated performance margins. Ratios undefined on any resample have no interval. These are exploratory, unadjusted percentile intervals with only five to eight clusters.
 
-## τ-bench banking_knowledge
+## τ²-bench banking_knowledge
 
 Use a clean checkout of the [pinned upstream release](https://github.com/sierra-research/tau2-bench/tree/d92229001ad574251e4696545abcae1e74c3edaf). The harness reads 698 documents and 97 task files. Only hashes, counts, times and ordinal row numbers are published. The scenario instructions act as an offline query proxy. They can contain information that a live agent would not yet see. Gold document IDs are used only after selection. No account action, user simulation or official reward is inferred from this test.
 

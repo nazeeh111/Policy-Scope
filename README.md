@@ -2,9 +2,13 @@
 
 **Which policy applies to the call the agent is about to make?** Policy Scope finds the passages behind an action, fits them into a chat request and checks the evidence again after a pause. The host controls access, authorization and dispatch.
 
-A passenger wants to cancel a Saver ticket six days after purchase. The fare rules prohibit it. A separate rider makes an exception for illness. While the review is paused the insurer replaces *illness* with *evacuation*. With the same booking, confirmation and facts, the old reading expires.
+[Download the airline viewer](https://github.com/nazeeh111/Policy-Scope/releases/download/v0.1.0/airline.html) · [Compare the experiments](https://github.com/nazeeh111/Policy-Scope/releases/download/v0.1.0/decisions.html) · [Results](benchmarks/RESULTS.md) · [Evidence contract](docs/contract.md)
 
-[Offline viewer source](traces/airline.html) · [Replay JSON](traces/airline.json) · [Evidence contract](docs/contract.md) · [Evaluation](benchmarks/README.md)
+**Experimental release.** On the [separate Linux run](benchmarks/RESULTS.md#timing-on-a-separate-linux-runner) at 384 tokens, native context, the default reader and optional term expansion each completed 7 of 48 decisions correctly. They produced 16, 18 and 20 violations respectively. The optional reader used less time per correct answer, but missed the safety margin. At 2,048 tokens all 48 scoped prompts matched the full native inputs. Use reviewed links for consequential exceptions.
+
+## A cancellation during review
+
+A passenger wants to cancel a Saver ticket six days after purchase. The fare rules prohibit it. A separate rider makes an exception for illness. While the review is paused the insurer replaces *illness* with *evacuation*. With the same booking, confirmation and facts, the old reading expires.
 
 | Replay | Evidence returned to the host |
 | --- | --- |
@@ -18,17 +22,17 @@ A passenger wants to cancel a Saver ticket six days after purchase. The fare rul
 
 ## Run the example
 
-From a checkout, use Python 3.11 or newer in a virtual environment. The core has no runtime dependencies.
+Use Python 3.11 or newer in a virtual environment. The [0.1.0 release](https://github.com/nazeeh111/Policy-Scope/releases/tag/v0.1.0) includes a wheel with no core runtime dependencies.
 
 ```sh
-python -m pip install .
+python -m pip install https://github.com/nazeeh111/Policy-Scope/releases/download/v0.1.0/policy_scope-0.1.0-py3-none-any.whl
 policy-scope replay --json replay.json --html replay.html
 policy-scope verify replay.json
 ```
 
-Open `replay.html` locally to compare the two revisions, inspect the quotes in their source files and check the bindings. The file works offline. The [viewer in the repository](traces/airline.html) is generated from the same public synthetic trace. GitHub displays its source.
+Open `replay.html` locally to compare the two revisions, inspect the quotes in their source files and check the bindings. Both downloadable viewers work offline. The [airline viewer](traces/airline.html) is generated from the [public synthetic trace](traces/airline.json). The [experiment viewer](traces/decisions.html) compares methods and shows each source passage at both revisions.
 
-Try the optional [LangGraph checkpoint example](examples/checkpoint.py) across two processes with a local SQLite saver.
+From a checkout, install the core with `python -m pip install .`. Try the optional [LangGraph checkpoint example](examples/checkpoint.py) across two processes with a local SQLite saver.
 
 ```sh
 python -m pip install '.[langgraph]' 'langgraph-checkpoint-sqlite>=3,<4'
@@ -125,4 +129,8 @@ This example uses a local reader for the fictional fare. In a host application, 
 
 This is an experimental English retrieval library. Its deterministic patterns can miss relationships or infer the wrong direction. The sample host handles the fictional fare and rider. General policy compliance and cost savings are unverified. Review inferred links before relying on them. No external policies, customer records or model weights ship with the package.
 
-To run tests, install `python -m pip install '.[langgraph,test]'` and run `python -m pytest`. Report reproducible issues with synthetic inputs only. [MIT license](LICENSE) · [nstack attribution](NOTICE.md)
+To run the library tests, install `python -m pip install '.[langgraph,test]'` and run `python -m pytest`. The [evaluation guide](benchmarks/README.md) lists the optional analysis dependencies and reproduction commands. Report reproducible issues with synthetic inputs only.
+
+## Origins
+
+Policy Scope began as Context Governor. [Tripwire](https://github.com/simonrueba/tripwire/tree/7e2d91194f836b807b21655f26813c869af32596) provided a reference for triggering context delivery at the point of use. Policy Scope uses the proposed action and the review boundary as its triggers. The library adapts nstack’s JSON evidence utilities, Markdown reference handling and checkpoint pattern. See [attribution](NOTICE.md) and the [MIT license](LICENSE).
