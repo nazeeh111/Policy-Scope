@@ -1,0 +1,995 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'"
+    />
+    <title>Policy Scope · Decision comparison</title>
+    <style>
+      :root {
+        --ink: #171f23;
+        --soft: #536168;
+        --line: #d7e0e3;
+        --frame: #f1f5f6;
+        --teal: #125f70;
+        --mint: #d7efec;
+        --rust: #884320;
+        --peach: #f9e9de;
+        font:
+          15px/1.45 -apple-system,
+          BlinkMacSystemFont,
+          "Segoe UI",
+          Arial,
+          sans-serif;
+        color: var(--ink);
+        background: var(--frame);
+        font-variant-numeric: tabular-nums;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body,
+      h1,
+      h2,
+      p,
+      dd,
+      dl,
+      blockquote {
+        margin: 0;
+      }
+      body {
+        padding: 0 clamp(10px, 3vw, 44px) 40px;
+      }
+      main,
+      header,
+      footer {
+        max-width: 1120px;
+        margin: auto;
+      }
+      header {
+        display: flex;
+        gap: 13px;
+        align-items: center;
+        min-height: 60px;
+      }
+      header svg {
+        color: var(--teal);
+        flex: none;
+      }
+      header strong {
+        font-size: 17px;
+        letter-spacing: -0.4px;
+      }
+      header span {
+        font-size: 13px;
+        color: var(--soft);
+        border-left: 1px solid #bfcccf;
+        padding-left: 13px;
+      }
+      header small {
+        margin-left: auto;
+        color: var(--soft);
+      }
+      main {
+        border: 1px solid var(--line);
+        background: white;
+        border-radius: 14px;
+      }
+      form,
+      .lead,
+      .rail,
+      .name,
+      .measures,
+      .key,
+      .readout,
+      .audit {
+        padding: 16px clamp(14px, 2.1vw, 25px);
+      }
+      form {
+        display: grid;
+        grid-template-columns: 1fr 1.55fr 0.7fr 1fr;
+        gap: 16px;
+        border-bottom: 1px solid var(--line);
+        background: #f9fbfb;
+        border-radius: 14px 14px 0 0;
+      }
+      label {
+        font-size: 12px;
+        font-weight: 600;
+        color: var(--soft);
+        min-width: 0;
+      }
+      select,
+      button {
+        color: var(--ink);
+        font: inherit;
+        cursor: pointer;
+        background: white;
+        font-weight: 500;
+      }
+      select {
+        display: block;
+        width: 100%;
+        text-overflow: ellipsis;
+        border: 1px solid #b9c9cd;
+        border-radius: 6px;
+        font-size: 14px;
+        margin-top: 5px;
+        padding: 6px 22px 6px 9px;
+        min-height: 39px;
+      }
+      summary {
+        cursor: pointer;
+      }
+      button:hover,
+      select:hover,
+      summary:hover {
+        background: #edf3f5;
+      }
+      :focus-visible {
+        outline: 3px solid var(--teal);
+        outline-offset: 3px;
+      }
+      code,
+      .ref {
+        font:
+          13px/1.45 ui-monospace,
+          Consolas,
+          monospace;
+        overflow-wrap: anywhere;
+      }
+      .lead {
+        padding-block: 22px 18px;
+      }
+      .top {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+      }
+      #action {
+        color: var(--teal);
+        font-size: 13px;
+        font-weight: 600;
+      }
+      .seg {
+        display: inline-flex;
+        flex: none;
+        border: 1px solid #bccacf;
+        border-radius: 7px;
+        padding: 3px;
+      }
+      .seg button {
+        border: 0;
+        border-radius: 4px;
+        min-height: 33px;
+        font-size: 14px;
+        padding: 4px 13px;
+      }
+      .seg [aria-pressed="true"] {
+        background: var(--teal);
+        color: white;
+      }
+      h1 {
+        font-size: clamp(21px, 2.3vw, 30px);
+        line-height: 1.23;
+        letter-spacing: -0.65px;
+        max-width: 920px;
+        margin: 8px 0 16px;
+        text-wrap: pretty;
+      }
+      #facts {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 12px 32px;
+      }
+      #facts div {
+        min-width: 0;
+        max-width: 100%;
+      }
+      dt {
+        color: var(--soft);
+        font-size: 13px;
+      }
+      dd {
+        font-weight: 600;
+        overflow-wrap: anywhere;
+      }
+      .rail {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 7px 14px;
+        align-items: center;
+        background: #f0f7f8;
+        border-block: 1px solid #d4e6e8;
+        color: #194d58;
+        font-size: 14px;
+        padding-block: 9px;
+      }
+      #truth {
+        font-size: 15px;
+      }
+      #change {
+        margin-left: auto;
+      }
+      .grid {
+        display: grid;
+        grid-template-columns: 42% 29% 29%;
+        align-items: stretch;
+      }
+      .grid > * {
+        min-width: 0;
+      }
+      .grid > * + * {
+        border-left: 1px solid var(--line);
+      }
+      .name {
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        gap: 6px;
+      }
+      h2 {
+        font-size: 18px;
+        line-height: 1.22;
+        letter-spacing: -0.3px;
+      }
+      .note,
+      .meta,
+      footer {
+        font-size: 13px;
+        color: var(--soft);
+        text-wrap: pretty;
+      }
+      .name .note {
+        max-width: 350px;
+      }
+      .measures {
+        background: #fbfcfc;
+      }
+      .measures select {
+        font-size: 15px;
+        font-weight: 600;
+        margin-bottom: 13px;
+      }
+      .bar {
+        height: 5px;
+        border-radius: 3px;
+        background: #e1e8ea;
+        margin: 8px 0;
+      }
+      .bar span {
+        display: block;
+        background: var(--teal);
+        height: 100%;
+        border-radius: 3px;
+      }
+      .result {
+        font-weight: 650;
+        font-size: 17px;
+        line-height: 1.2;
+        overflow-wrap: anywhere;
+      }
+      .result.bad,
+      .absent {
+        color: var(--rust);
+      }
+      .result.good,
+      .present {
+        color: var(--teal);
+      }
+      .metric {
+        margin: 7px 0 1px;
+        font-size: 14px;
+        font-weight: 600;
+      }
+      .meta {
+        overflow-wrap: anywhere;
+      }
+      thead {
+        font-weight: 500;
+      }
+      .key {
+        padding-block: 10px;
+        background: #f5f8f9;
+        color: var(--soft);
+        font-size: 12px;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+        font-weight: 600;
+      }
+      .labelrow {
+        border-block: 1px solid var(--line);
+      }
+      .doc {
+        border-bottom: 1px solid var(--line);
+      }
+      summary {
+        list-style: none;
+      }
+      summary::-webkit-details-marker {
+        display: none;
+      }
+      .readout {
+        padding-block: 14px;
+        overflow-wrap: anywhere;
+      }
+      .title {
+        font-weight: 600;
+        line-height: 1.34;
+      }
+      .ref {
+        display: block;
+        font-size: 12px;
+        color: var(--soft);
+        margin-top: 3px;
+      }
+      .new {
+        font-weight: 600;
+        color: var(--teal);
+      }
+      .left {
+        display: flex;
+        gap: 10px;
+        align-items: flex-start;
+      }
+      .left:before {
+        display: block;
+        content: "›";
+        font: 22px/19px Arial;
+        color: var(--teal);
+        transform-origin: center;
+        flex: none;
+        width: 10px;
+        text-align: center;
+      }
+      details[open] .left:before {
+        transform: rotate(90deg);
+      }
+      .inclusion {
+        font-weight: 600;
+        align-self: stretch;
+        display: flex;
+        align-items: center;
+        font-size: 14px;
+      }
+      .unused {
+        font-weight: 400;
+        color: #68777f;
+      }
+      .doc[open] summary {
+        background: #f7fafa;
+      }
+      .quotes {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr));
+        gap: 18px;
+        padding: 0 24px 16px 45px;
+        background: #f7fafa;
+      }
+      .quote {
+        border-left: 3px solid #a1bfc3;
+        padding: 2px 12px;
+        max-width: 75ch;
+      }
+      .quote.current {
+        border-left-color: var(--teal);
+        color: #102a33;
+      }
+      .quote span {
+        display: block;
+        color: var(--soft);
+        font-size: 12px;
+        margin-bottom: 6px;
+      }
+      blockquote {
+        white-space: pre-wrap;
+        font-size: 15px;
+        line-height: 1.55;
+        overflow-wrap: anywhere;
+      }
+      .audit {
+        padding-block: 14px;
+      }
+      .audit summary {
+        font-weight: 600;
+        color: var(--teal);
+        min-height: 32px;
+        align-content: center;
+      }
+      .audit summary:before {
+        content: "+ ";
+        font-size: 17px;
+      }
+      .audit[open] summary:before {
+        content: "− ";
+      }
+      #paths {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 15px;
+      }
+      #paths div {
+        padding: 12px 10px;
+        border-top: 1px solid var(--line);
+      }
+      #paths h3 {
+        font-size: 14px;
+        margin: 0 0 8px;
+      }
+      #paths p {
+        overflow-wrap: anywhere;
+        font-size: 13px;
+        margin-bottom: 8px;
+      }
+      #paths code {
+        display: block;
+        margin-top: 5px;
+        color: var(--soft);
+        font-size: 11px;
+      }
+      footer {
+        padding: 14px 2px;
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: space-between;
+        gap: 8px;
+      }
+      @media (max-width: 780px) {
+        form {
+          grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr);
+          gap: 12px;
+        }
+        .grid {
+          grid-template-columns: 38% 31% 31%;
+        }
+        .key,
+        .readout,
+        .measures {
+          padding-inline: 12px;
+        }
+        .top {
+          align-items: start;
+          flex-direction: column;
+        }
+        h1 {
+          margin-top: 14px;
+        }
+        #change {
+          margin-left: 0;
+        }
+        #paths {
+          grid-template-columns: 1fr;
+        }
+        .quotes {
+          padding: 0 12px 14px 26px;
+        }
+      }
+      @media (max-width: 580px) {
+        :root {
+          font-size: 14px;
+        }
+        body {
+          padding-inline: 8px;
+        }
+        header {
+          gap: 8px;
+          min-height: 49px;
+        }
+        header small {
+          display: none;
+        }
+        header span {
+          padding-left: 8px;
+          font-size: 12px;
+        }
+        header strong {
+          font-size: 15px;
+        }
+        .lead {
+          padding-block: 16px;
+        }
+        .top {
+          gap: 14px;
+        }
+        .grid {
+          grid-template-columns: 43% 28.5% 28.5%;
+        }
+        #readers {
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+        .name {
+          grid-column: 1/-1;
+          padding-block: 12px;
+        }
+        .name + .measures {
+          border-left: 0;
+        }
+        .measures {
+          border-top: 1px solid var(--line);
+        }
+        .measures select {
+          font-size: 13px;
+          padding-left: 6px;
+          padding-right: 8px;
+        }
+        .meta {
+          font-size: 12px;
+        }
+        .result {
+          font-size: 15px;
+        }
+        .readout,
+        .key {
+          padding: 10px 8px;
+        }
+        .key {
+          font-size: 11px;
+          letter-spacing: 0;
+        }
+        .left {
+          gap: 5px;
+        }
+        .title,
+        .inclusion {
+          font-size: 13px;
+        }
+        .ref {
+          font-size: 11px;
+        }
+        .seg {
+          width: 100%;
+        }
+        .seg button {
+          flex: 1;
+        }
+        #facts {
+          gap: 10px 16px;
+        }
+        #facts div {
+          flex: 1 1 41%;
+        }
+        .rail {
+          gap: 3px 11px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <svg
+        aria-hidden="true"
+        width="26"
+        height="26"
+        viewBox="0 0 26 26"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2"
+      >
+        <path d="M8 3H3v20h5m10 0h5V3h-5M7 9h12M7 13h9M7 17h6" /></svg
+      ><strong>Policy Scope</strong><span>Decision comparison</span
+      ><small id="count">Offline · Synthetic policies</small>
+    </header>
+    <main>
+      <form id="toolbar" aria-label="Choose a trial">
+        <label>Study<select id="study"></select></label>
+        <label>Policy family<select id="family"></select></label>
+        <label>Case<select id="scenario"></select></label>
+        <label>Input cap<select id="cap"></select></label>
+      </form>
+      <section class="lead">
+        <div class="top">
+          <code id="action"></code>
+          <div class="seg" aria-label="Revision">
+            <button type="button" id="before">Original</button
+            ><button type="button" id="after">Amended</button>
+          </div>
+        </div>
+        <h1 id="question"></h1>
+        <dl id="facts"></dl>
+      </section>
+      <div class="rail" aria-live="polite">
+        <span>Reference answer</span><strong id="truth"></strong
+        ><span id="change"></span>
+      </div>
+      <section class="grid" id="readers">
+        <div class="name">
+          <h2>Which rules reached the reader?</h2>
+          <p class="note" id="explain"></p>
+          <p class="note" id="reserve"></p>
+        </div>
+        <div class="measures">
+          <label>Method A<select id="a"></select></label>
+          <div id="result-a" aria-live="polite"></div>
+        </div>
+        <div class="measures">
+          <label>Method B<select id="b"></select></label>
+          <div id="result-b" aria-live="polite"></div>
+        </div>
+      </section>
+      <div class="grid labelrow">
+        <div class="key">Policy passage</div>
+        <div class="key">Method A</div>
+        <div class="key">Method B</div>
+      </div>
+      <section id="documents" aria-label="Evidence list"></section>
+      <details class="audit" id="relationships">
+        <summary>Relationships and request hashes</summary>
+        <div id="paths"></div>
+      </details>
+    </main>
+    <footer>
+      <span
+        >Reference evidence comes from the case author. Supplied links use those
+        annotations.</span
+      ><span>Illustrative tasks · No action is authorized.</span>
+    </footer>
+    <noscript
+      >This local file needs JavaScript to compare policy passages.</noscript
+    >
+    <script id="data" type="application/json">
+      __TRIAL_DATA__
+    </script>
+    <script>
+      "use strict";
+      const $ = (id) => document.getElementById(id);
+      const data = JSON.parse($("data").textContent);
+      const labels = {
+        allow: "Allow",
+        deny: "Deny",
+        ask: "Ask",
+        defer: "No request",
+      };
+      const methods = {
+        scope: "Policy Scope",
+        standard_scope: "Scope · default",
+        native: "Native",
+        bm25: "BM25",
+        hybrid: "Hybrid",
+        parent: "Parent section",
+        graph: "Similarity graph",
+        packing: "Packing",
+        full: "Full policy",
+        no_links: "No links",
+        inferred: "Inferred links",
+        standard_inferred: "Inferred · default",
+        supplied: "Supplied links",
+      };
+      function el(tag, text = "", cls = "") {
+        const x = document.createElement(tag);
+        x.textContent = text;
+        if (cls) x.className = cls;
+        return x;
+      }
+      function pretty(s) {
+        return s.replaceAll("_", " ");
+      }
+      function choose(id, opts, value) {
+        const node = $(id);
+        node.replaceChildren(
+          ...opts.map(([k, v]) => {
+            const o = el("option", v);
+            o.value = k;
+            return o;
+          }),
+        );
+        node.value = String(value);
+      }
+      function num(n) {
+        return n.toLocaleString("en-US");
+      }
+      function head(doc) {
+        return doc.split("\n")[0].slice(2);
+      }
+      function inclusion(row, id, required) {
+        const pos = row.docs.indexOf(id);
+        return pos >= 0
+          ? el("div", "✓  Included · " + (pos + 1), "readout inclusion present")
+          : el(
+              "div",
+              required ? "Missing" : "Omitted",
+              "readout inclusion " + (required ? "absent" : "unused"),
+            );
+      }
+      function showResult(id, arm, row, choice, block, cap, stage) {
+        const total = choice.decisive.length;
+        const present = choice.decisive.filter((k) =>
+          row.docs.includes(k),
+        ).length;
+        const outcome = row.answer;
+        const title = outcome
+          ? labels[outcome]
+          : row.mode === "none"
+            ? "No request"
+            : "Retrieval only";
+        const cls =
+          outcome === "defer" || !outcome
+            ? ""
+            : outcome === choice[stage]
+              ? "good"
+              : "bad";
+        const top = el("div", title, "result " + cls);
+        const meter = el("div", "", "bar");
+        const fill = el("span");
+        const fraction = (row.used + block.reserve) / Number(cap);
+        fill.style.width = (row.used ? 100 * fraction : 0) + "%";
+        meter.append(fill);
+        const units = block.tokens ? "tokens" : "bytes";
+        const how = row.used
+          ? num(row.used) + " " + units + " in · " + row.mode
+          : "No input sent";
+        const box = $("result-" + id);
+        box.replaceChildren(
+          top,
+          el("p", present + " of " + total + " decisive", "metric"),
+          meter,
+          el("p", how, "meta"),
+          el(
+            "p",
+            "Complete on " +
+              block.totals[arm] +
+              " / " +
+              block.n +
+              " in this set",
+            "meta",
+          ),
+        );
+      }
+      function source(text, version, active) {
+        const container = el("div", "", "quote" + (active ? " current" : ""));
+        container.append(
+          el(
+            "span",
+            "Revision " +
+              version +
+              " · Line 2" +
+              (active ? " · Selected revision" : ""),
+          ),
+          el("blockquote", text.slice(text.indexOf("\n") + 1)),
+        );
+        return container;
+      }
+      function linked(label, edges, docs, row) {
+        const box = el("div");
+        box.append(el("h3", label));
+        for (const [from, to, kind] of edges) {
+          box.append(
+            el("p", head(docs[from]) + " → " + head(docs[to]) + " · " + kind),
+          );
+        }
+        if (!edges.length)
+          box.append(el("p", "No dependency edges reported.", "note"));
+        if (row) {
+          if (row.flags.length)
+            box.append(
+              el("p", "Flags · " + row.flags.map(pretty).join(", "), "note"),
+            );
+          if (row.hash !== null)
+            box.append(
+              el("p", "Prompt SHA-256", "note"),
+              el("code", data.hashes[row.hash]),
+            );
+        }
+        return box;
+      }
+      function read() {
+        const [
+          s = "prospective",
+          i = "0",
+          j = "0",
+          revision = "before",
+          cap = "0",
+          a = "scope",
+          b = "native",
+        ] = location.hash.slice(1).split("/");
+        const study = Object.hasOwn(data.sets, s) ? s : "prospective";
+        const group = data.sets[study];
+        const family = Number.isInteger(+i) && group.families[+i] ? +i : 0;
+        const scenario =
+          Number.isInteger(+j) && group.families[family].cases[+j] ? +j : 0;
+        const stage = revision === "after" ? "after" : "before";
+        const size = Object.hasOwn(group.caps, cap)
+          ? cap
+          : data.modeled
+            ? group.primary
+            : "1536";
+        const has = (m) => Object.hasOwn(group.caps[size].totals, m);
+        return {
+          study,
+          family,
+          scenario,
+          stage,
+          cap: size,
+          a: has(a) ? a : "scope",
+          b: has(b) ? b : "native",
+        };
+      }
+      function render() {
+        const state = read();
+        const { study, family, scenario, stage, cap, a, b } = state;
+        const group = data.sets[study];
+        const f = group.families[family];
+        const c = f.cases[scenario];
+        const block = group.caps[cap];
+        const results = block.cases[[family, scenario, stage].join("/")];
+        const docs = f.documents;
+        const revised = f.changed;
+        const methodsHere = { ...methods };
+        if (Object.hasOwn(results, "standard_scope")) {
+          methodsHere.scope = "Scope + terms";
+          methodsHere.inferred = "Inferred + terms";
+        }
+        $("count").textContent =
+          "Offline · " +
+          Object.values(data.sets).reduce(
+            (acc, g) => acc + g.families.length,
+            0,
+          ) +
+          " policy families";
+        choose(
+          "study",
+          Object.entries(data.sets).map(([key, x]) => [key, x.name]),
+          study,
+        );
+        choose(
+          "family",
+          group.families.map((item, n) => [n, item.name]),
+          family,
+        );
+        choose(
+          "scenario",
+          f.cases.map((_, n) => [n, "Case " + (n + 1)]),
+          scenario,
+        );
+        const options = [
+          group.primary,
+          "2048",
+          "4096",
+          "320",
+          "1536",
+          "8192",
+        ].filter((k) => Object.hasOwn(group.caps, k));
+        choose(
+          "cap",
+          options.map((k) => [
+            k,
+            num(+k) +
+              (group.caps[k].tokens ? " tokens" : " bytes") +
+              (k === "320" ? " · stress" : ""),
+          ]),
+          cap,
+        );
+        for (const key of ["before", "after"])
+          $(key).setAttribute("aria-pressed", String(stage === key));
+        $("question").textContent = f.question;
+        $("action").textContent = f.action;
+        $("facts").replaceChildren(
+          ...Object.entries(c.facts).map(([k, v]) => {
+            const item = el("div");
+            item.append(el("dt", pretty(k)), el("dd", String(v)));
+            return item;
+          }),
+        );
+        $("truth").textContent = labels[c[stage]];
+        $("change").textContent = "Changed policy · " + head(f.replacement);
+        $("explain").textContent =
+          (block.tokens
+            ? "Qwen3 0.6B chose one of three answers. "
+            : "These byte trials measure retrieval only. ") +
+          "Open a passage to read the original text. Numbers indicate request order.";
+        $("reserve").textContent =
+          "The cap reserves " +
+          block.reserve +
+          (block.tokens ? " answer token." : " bytes.") +
+          " The bars include this reserve.";
+        for (const id of ["a", "b"]) {
+          const method = state[id];
+          choose(
+            id,
+            Object.entries(methodsHere).filter(([k]) =>
+              Object.hasOwn(results, k),
+            ),
+            method,
+          );
+          showResult(id, method, results[method], c, block, cap, stage);
+        }
+        const order = [
+          ...new Set([
+            revised,
+            ...c.decisive,
+            ...results[a].docs,
+            ...results[b].docs,
+            ...Object.keys(docs),
+          ]),
+        ];
+        const display = order.map((id) => {
+          const item = el("details", "", "doc");
+          item.dataset.doc = id;
+          const title = el("summary", "", "grid");
+          const needed = c.decisive.includes(id);
+          const first = el("div", "", "readout left");
+          const name = el("div");
+          const text =
+            stage === "after" && id === revised ? f.replacement : docs[id];
+          name.append(
+            el("div", head(text), "title"),
+            el(
+              "span",
+              id +
+                " · " +
+                (needed ? "Decisive" : "Additional") +
+                (id === revised ? " · Amended" : ""),
+              "ref" + (id === revised ? " new" : ""),
+            ),
+          );
+          first.append(name);
+          title.append(
+            first,
+            inclusion(results[a], id, needed),
+            inclusion(results[b], id, needed),
+          );
+          const q = el("div", "", "quotes");
+          q.append(source(docs[id], 1, stage === "before" || id !== revised));
+          if (id === revised) {
+            q.append(source(f.replacement, 2, stage === "after"));
+            item.open = true;
+          }
+          item.append(title, q);
+          return item;
+        });
+        $("documents").replaceChildren(...display);
+        const path = (id, key) => {
+          const row = results[key];
+          const kind =
+            key === "supplied"
+              ? " · Supplied"
+              : row.links.length
+                ? " · Inferred"
+                : "";
+          return linked(
+            id + " · " + methodsHere[key] + kind,
+            row.links,
+            docs,
+            row,
+          );
+        };
+        $("paths").replaceChildren(
+          linked("Reference links", f.links, docs),
+          path("A", a),
+          path("B", b),
+        );
+      }
+      function change(key, value) {
+        const x = read();
+        x[key] = value;
+        if (key === "study") {
+          x.family = 0;
+          x.cap = "0";
+        }
+        if (key === "study" || key === "family") {
+          x.scenario = 0;
+        }
+        const state = [
+          x.study,
+          x.family,
+          x.scenario,
+          x.stage,
+          x.cap,
+          x.a,
+          x.b,
+        ].join("/");
+        if (location.hash.slice(1) !== state) location.hash = state;
+        else render();
+      }
+      for (const id of ["study", "family", "scenario", "cap", "a", "b"])
+        $(id).addEventListener("change", (e) => change(id, e.target.value));
+      for (const id of ["before", "after"])
+        $(id).addEventListener("click", () => change("stage", id));
+      window.addEventListener("hashchange", render);
+      render();
+    </script>
+  </body>
+</html>

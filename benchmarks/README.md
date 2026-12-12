@@ -2,6 +2,8 @@
 
 The studies separate three questions. Did retrieval find the decisive evidence? Did a reader choose the correct outcome? What did a correct completion cost, including attempts that failed? Only synthetic cases have decision labels. The banking data is evaluated for evidence coverage.
 
+Open the [standalone comparison](../traces/decisions.html) locally. Choose a study, policy family, fact set, revision, input cap and two methods. The table shows which documents each method selected and in what order. Open a rule to inspect its text, or expand the relationships to see which edges were inferred or supplied. The reference answer and reference links are shown for grading. They were withheld from ordinary retrieval. The file contains only fictional scenarios and runs offline.
+
 ## Check the published records
 
 From a checkout with Python 3.12, use a fresh virtual environment. The analysis dependencies are separate from the library.
@@ -11,6 +13,7 @@ python -m pip install . pytest -r benchmarks/requirements.txt
 python -m pytest -q tests/test_report.py tests/test_validation.py tests/test_labels.py tests/test_public_records.py
 python -m benchmarks.audit
 python -m benchmarks.lifecycle --check
+python -m benchmarks.viewer --check
 ```
 
 The [audit](audit.py) rebuilds each synthetic prompt from its passage references, case and source revision. It checks the hash, full UTF-8 size for byte trials, targets, predicted links, pairing, omissions, budget reserves, response scores, retry charges and aggregate statistics. Repeating the token count requires the optional tokenizer below. An audit of the records cannot independently establish elapsed time, verify a model's weights from its logits or grade the underlying labels. Inspect the [fixtures](data) for those judgments.
