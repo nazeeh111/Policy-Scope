@@ -3,10 +3,10 @@
 from __future__ import annotations
 
 import re
-from collections import deque
+from collections import defaultdict, deque
+from collections.abc import Iterable
 from dataclasses import asdict, dataclass
 from threading import RLock
-from typing import Iterable
 
 from .model import (
     Budget,
@@ -19,6 +19,7 @@ from .model import (
     Receipt,
     Recheck,
     Test,
+    utf8_bytes,
 )
 from .prose import Index, infer
 from .provenance import canonical, fingerprint, sha
@@ -81,9 +82,23 @@ def _interpret(index: Index, refs, facts, supplied):
 def _conflicting(index, refs, links, states):
     excluded = {i.ref for i in states if i.state == "excluded"}
     active = set(refs) - excluded
-    displaced = {
-        e.source for e in links if e.kind in ("precedence", "exception") and e.target in active
-    }
+    # A cycle is unresolved. Dropping both ends would silently erase a conflict.
+    winners = defaultdict(set)
+    losing = defaultdict(set)
+    for edge in links:
+        if edge.kind in ("precedence", "exception") and {edge.source, edge.target} <= active:
+            winners[edge.source].add(edge.target)
+            losing[edge.target].add(edge.source)
+    displaced = set(winners)
+    queue = deque(active - displaced)
+    while queue:
+        winner = queue.popleft()
+        for source in losing[winner]:
+            winners[source].discard(winner)
+            if not winners[source]:
+                queue.append(source)
+    if any(winners.values()):
+        return True
     positive, negative = set(), set()
     for ref in active - displaced:
         text = index.passages[ref].text
@@ -117,23 +132,21 @@ class PolicyScope:
         self._lock = RLock()
         self._docs = {}
         self._history = {}
+        self._activations = {}
         self._views = {}
-        self._withdrawn = {}
-        self._links = tuple(links)
-        if any(e.origin != "supplied" for e in self._links):
-            raise ValueError("use supplied links for host input")
-        self._conditions = {ref: tuple(items) for ref, items in (conditions or {}).items()}
-        if any(
-            not group or any(not isinstance(t, Test) for t in group)
-            for group in self._conditions.values()
-        ):
-            raise ValueError("supply nonempty groups of fact tests")
+        self._losses = {}
+        self._stale = {}
+        self._links = ()
+        self._conditions = {}
+        if type(prefer_full) is not bool or type(infer_links) is not bool:
+            raise TypeError("expected boolean selection options")
         self._prefer_full = prefer_full
         self._infer_links = infer_links
         for doc in documents:
             if doc.id in self._docs:
                 raise ValueError("one current revision per document id")
             self.upsert(doc)
+        self.replace_annotations(links=links, conditions=conditions)
 
     def _view(self, caller: Caller) -> _View:
         # Filter before tokenization, ranking, graph expansion, budgeting and tracing.
@@ -146,21 +159,72 @@ class PolicyScope:
             self._views[grants] = _View(docs, index, Search(index.passages))
         return self._views[grants]
 
+    def replace_annotations(
+        self, *, links: Iterable[Link] = (), conditions: dict[str, tuple[Test, ...]] | None = None
+    ) -> None:
+        """Atomically replace the host annotations for this exact catalog.
+
+        A subsequent source change drops touching annotations. Call again only
+        after the host has reviewed all metadata against the current sources.
+        """
+        with self._lock:
+            edges = tuple(links)
+            if any(not isinstance(e, Link) or e.origin != "supplied" for e in edges):
+                raise ValueError("use supplied links for host input")
+            groups = {ref: tuple(items) for ref, items in (conditions or {}).items()}
+            if any(
+                not group or any(not isinstance(t, Test) for t in group)
+                for group in groups.values()
+            ):
+                raise ValueError("supply nonempty groups of fact tests")
+            if edges or groups:
+                from .prose import passages as split
+
+                approved_refs = {
+                    p.ref for doc in self._docs.values() if doc.approved for p in split(doc)
+                }
+                if not groups.keys() <= approved_refs:
+                    raise ValueError("tests must name an approved passage")
+                if any(edge.source not in approved_refs for edge in edges):
+                    raise ValueError("links must start at an approved passage")
+            self._links, self._conditions = edges, groups
+            self._stale.clear()
+            self._views.clear()
+
     def _remember_loss(self, doc: Document) -> None:
-        # Retain only the old dependency boundary, never withdrawn text.
+        # Retain only the dependency boundary. Never keep prior prose or tests.
         if not doc.approved:
             return
         all_docs = tuple(d for d in self._docs.values() if d.approved)
         index = infer(all_docs, self._links, infer_links=self._infer_links)
         refs = {p.ref for p in index.passages.values() if p.document == doc.id}
-        self._withdrawn[doc.id] = (
-            doc.requires,
-            frozenset(
-                origin
-                for origin, edges in index.links.items()
-                if origin not in refs and any(e.target in refs for e in edges)
-            ),
-        )
+        for origin, edges in index.links.items():
+            if origin in refs:
+                continue
+            for edge in edges:
+                if edge.target in refs:
+                    self._losses[(origin, edge.target, edge.kind)] = (
+                        doc.requires | self._docs[index.passages[origin].document].requires
+                    )
+
+    def _invalidate(self, doc: Document) -> None:
+        prefix = doc.id + "#"
+        # An edit to the referring source may itself remove a requirement.
+        self._losses = {
+            edge: grants for edge, grants in self._losses.items() if not edge[0].startswith(prefix)
+        }
+        self._remember_loss(doc)
+        for ref in tuple(self._conditions):
+            if ref.startswith(prefix):
+                del self._conditions[ref]
+                self._stale[ref] = doc.requires
+        valid = []
+        for edge in self._links:
+            if edge.source.startswith(prefix) or edge.target.startswith(prefix):
+                self._stale[edge.source] = doc.requires
+            else:
+                valid.append(edge)
+        self._links = tuple(valid)
 
     def upsert(self, document: Document) -> None:
         with self._lock:
@@ -170,12 +234,14 @@ class PolicyScope:
             previous = self._docs.get(document.id)
             if previous == document:
                 return
-            if previous and not document.approved:
-                self._remember_loss(previous)
-            elif document.approved:
-                self._withdrawn.pop(document.id, None)
+            if previous:
+                self._invalidate(previous)
+            elif any(edge.target.startswith(document.id + "#") for edge in self._links):
+                # Edges to an absent endpoint must not attach to an arbitrary later upload.
+                self._invalidate(document)
             self._docs[document.id] = document
             self._history[key] = document.digest
+            self._activations[key] = self._activations.get(key, 0) + 1
             self._views.clear()
 
     def withdraw(self, document_id: str, *, revision: str) -> None:
@@ -184,19 +250,27 @@ class PolicyScope:
             doc = self._docs[document_id]
             if doc.revision != revision:
                 raise ValueError("withdrawal revision is stale")
-            self._remember_loss(doc)
+            self._invalidate(doc)
             del self._docs[document_id]
             self._views.clear()
 
     def decide(self, decision: Decision, budget: Budget) -> Bundle:
         with self._lock:
             view = self._view(decision.caller)
-            withdrawn = frozenset(
-                ref
-                for grants, refs in self._withdrawn.values()
-                if grants <= decision.caller.grants
-                for ref in refs
+            present = (
+                {
+                    (e.source, e.target, e.kind)
+                    for origin in view.index.links
+                    for e in view.index.links[origin]
+                }
+                if self._losses
+                else set()
             )
+            withdrawn = {
+                edge[0]
+                for edge, grants in self._losses.items()
+                if grants <= decision.caller.grants and edge not in present
+            }
             result = self._collect(view, decision, budget, withdrawn)
             # A custom counter can re-enter the catalog through this same thread.
             if self._views.get(decision.caller.grants) is not view:
@@ -208,10 +282,16 @@ class PolicyScope:
         base = data["request"]
         validate_messages(base)
         roots = decision.roots or view.search.roots(decision.action, data["query"])
+        if not decision.roots:
+            roots = view.search.include_governing_rules(
+                roots, index, decision.action, data["query"]
+            )
         refs, links, gap = _closure(index, roots)
         states, missing, issues = _interpret(index, refs, data["facts"], self._conditions)
         if not refs or gap or withdrawn.intersection(refs):
             issues.add("missing_evidence")
+        if any(ref in self._stale and self._stale[ref] <= decision.caller.grants for ref in refs):
+            issues.add("stale_annotation")
         if _conflicting(index, refs, links, states):
             issues.add("conflicting_evidence")
 
@@ -222,10 +302,13 @@ class PolicyScope:
         if view.docs and (self._prefer_full or not refs or cost + budget.reserve > budget.limit):
             whole = render(base, (), documents=view.docs)
             full_cost = measure(whole, budget)
-            if full_cost + budget.reserve <= budget.limit:
+            if full_cost + budget.reserve <= budget.limit or (refs and full_cost < cost):
                 payload, cost, mode = whole, full_cost, "full"
                 passages = tuple(index.passages.values())
         required = cost + budget.reserve
+        if required <= budget.limit and budget.count is not utf8_bytes:
+            if measure(payload, budget) != cost:
+                raise ValueError("unstable rendered request count")
         if required > budget.limit:
             issues.add("insufficient_space")
             mode, payload, passages, cost = "none", None, (), 0
@@ -233,7 +316,7 @@ class PolicyScope:
         # Even a failed packing attempt depends on the exact evidence it tried to pack.
         sources = {index.passages[r].document for r in refs}
         revisions = [
-            [d.id, d.revision, d.digest, sorted(d.requires)]
+            [d.id, d.revision, d.digest, sorted(d.requires), self._activations[(d.id, d.revision)]]
             for d in view.docs
             if d.id in sources or mode == "full"
         ]
@@ -253,9 +336,10 @@ class PolicyScope:
                     [x.record() for x in states],
                     sorted(issues),
                     sha(canonical(payload)),
+                    required,
                 ]
             ),
-            budget=fingerprint([budget.limit, budget.reserve, budget.unit, required]),
+            budget=fingerprint([budget.limit, budget.reserve, budget.unit]),
         )
         return Bundle(
             mode,

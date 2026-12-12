@@ -72,3 +72,24 @@ class Search:
         if not ranking:
             return ()
         return tuple(ref for ref, score in ranking if score >= ranking[0][1] * 0.93)
+
+    def include_governing_rules(self, roots, index, action, query):
+        """A high-ranking exception without its governing rule is incomplete.
+
+        Expand only strongly relevant parents, not an entire glossary's readers.
+        Explicit roots deliberately bypass this heuristic.
+        """
+        result = list(roots)
+        if not roots:
+            return ()
+        scores = dict(self.rank(action + " " + action + " " + query))
+        peak = max((scores.get(ref, 0) for ref in roots), default=0)
+        for source, edges in index.links.items():
+            if source in roots or scores.get(source, 0) < max(peak * 0.30, 1e-9):
+                continue
+            if any(
+                e.target in roots and e.kind in ("exception", "precedence", "prerequisite")
+                for e in edges
+            ):
+                result.append(source)
+        return tuple(result)

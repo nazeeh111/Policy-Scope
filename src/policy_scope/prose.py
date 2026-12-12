@@ -12,7 +12,7 @@ _WORD = re.compile(r"[^\W_]+", re.UNICODE)
 _HEADER = re.compile(r"^[ \t]{0,3}#{1,6}[ \t]+(.+?)[ \t]*#*[ \t]*$")
 _DEFINITION = re.compile(
     r'^(?:(?:an?|the)\s+)?["“]?([\w][\w \-]{0,70}?)["”]?\s+'
-    r"(?:means?|refers to|is defined as|is a term for|shall mean|includes?)\b",
+    r"(?:means?|refers to|is defined as|is a term for|shall mean|includes?|is understood to mean)\b",
     re.I,
 )
 _EXCEPT = re.compile(
@@ -22,20 +22,19 @@ _EXCEPT = re.compile(
 )
 _PRIORITY = re.compile(
     r"\b(overrides?|supersedes?|prevails? over|takes? (?:priority|precedence) over|"
-    r"has precedence over|controls? over|replaces?|yields? to)\b",
+    r"has precedence over|controls? over|replaces?|yields? to|overridden by|superseded by|replaced by)\b",
     re.I,
 )
 _REQUIRES = re.compile(
     r"\b(must|requir(?:es?|ed|ing)|subject to|before|after|"
     r"only (?:if|after|once)|prerequisites?|prior to|depends? on|"
-    r"conditional on|first|verify|obtain)\b",
+    r"conditional on|first|verify|obtain|provided|pass(?:es)?|in accordance with|needs?|upon)\b",
     re.I,
 )
 _REFERENCE = re.compile(r"\b(see|consult|under|per|as set out in|according to|governed by)\b", re.I)
-_TRIGGER = re.compile(r"\b(when|if|unless|provided that|whenever)\s+([^.;:\n,]+)", re.I)
 _TERM = re.compile(
     r"(?:the\s+)?([a-z][a-z0-9_ -]{0,40}?)\s+(?:is|equals?|are|has value)\s+"
-    r'(not\s+)?("[^"]+"|[a-z0-9_-]+)',
+    r'(not\s+)?("[^"]+"|-?(?:0|[1-9]\d*)\.\d+|[a-z0-9_-]+)',
     re.I,
 )
 _GENERIC = {
@@ -119,15 +118,41 @@ def markdown_links(text: str):
 
 
 def conditions(text: str) -> tuple[tuple[Test, ...], bool]:
-    """Parse a conservative conjunction. Unsupported logical forms stay open."""
-    matches = list(_TRIGGER.finditer(text))
-    if not matches:
+    """Recognize only complete single-branch expressions. Never accept a prefix."""
+    triggers = list(re.finditer(r"\b(when|if|unless|provided(?: that)?|whenever)\b", text, re.I))
+    if not triggers:
         return (), False
-    if len(matches) != 1:
+    if len(triggers) != 1:
         return (), True
-    op, clause = matches[0].groups()
+    op = triggers[0]
+    clause = text[op.end() :].strip()
+    # Split on sentence boundaries, not on decimal points or wrapped lines.
+    sentences = re.split(r"(?<=[.!?])\s+", clause)
+    if len(sentences) > 1 and re.match(
+        r"(?:and|or|but|except|only|subject to|provided)\b", sentences[1], re.I
+    ):
+        return (), True
+    clause = re.sub(r"\s+", " ", sentences[0]).rstrip(".!?").strip()
+    clause = re.sub(r",\s+and\s+", " and ", clause, flags=re.I)
+    if "," in clause:
+        # An initial conditional with an explicit consequent may use a comma.
+        before, after = clause.split(",", 1)
+        if (
+            text[: op.start()].strip()
+            or not after.strip()
+            or re.match(r"\s*(?:and|or|but|except)\b", after, re.I)
+            or not re.search(
+                r"\b(?:permit(?:ted)?|allow(?:ed)?|den(?:y|ied)|"
+                r"must|may|prohibit(?:ed)?|require[ds]?)\b",
+                after,
+                re.I,
+            )
+        ):
+            return (), True
+        clause = before
     parts = re.split(r"\s+and\s+", clause, flags=re.I)
-    if op.lower() == "unless" and len(parts) > 1:
+    unless = op.group().lower() == "unless"
+    if unless and len(parts) > 1:
         return (), True
     tests = []
     for part in parts:
@@ -135,13 +160,19 @@ def conditions(text: str) -> tuple[tuple[Test, ...], bool]:
         if not term:
             return (), True
         key, negative, raw = term.groups()
+        if re.search(r"\b(?:or|if|and|is|not|except|unless|either|neither)\b", key, re.I):
+            return (), True
         key = "_".join(words(key))
         value = raw.strip('"')
         if raw.lower() in ("true", "false"):
             value = raw.lower() == "true"
         elif re.fullmatch(r"-?(?:0|[1-9]\d*)", raw):
             value = int(raw)
-        tests.append(Test("/" + key, value, bool(negative) != (op.lower() == "unless")))
+        elif re.fullmatch(r"-?(?:0|[1-9]\d*)\.\d+", raw):
+            value = float(raw)
+        elif raw.lower() in ("null", "none", "unknown", "not"):
+            return (), True
+        tests.append(Test("/" + key, value, bool(negative) != unless))
     return tuple(tests), False
 
 
@@ -153,12 +184,108 @@ class Index:
     predicates: dict[str, tuple[tuple[Test, ...], bool]]
 
 
-def _phrases(tokens, lexicon):
-    # Index by first word. This avoids scanning every passage pair.
+def _form(word):
+    if word.endswith("ies") and len(word) > 4:
+        return word[:-3] + "y"
+    if word.endswith("s") and not word.endswith(("ss", "us", "is")) and len(word) > 3:
+        return word[:-1]
+    return word
+
+
+def _phrases(sentence, lexicon):
+    """Return character positions to distinguish a subject from its object."""
+    offsets = list(_WORD.finditer(sentence))
+    tokens = [_form(m.group().casefold()) for m in offsets]
     for i, token in enumerate(tokens):
-        for phrase, ref, kind in lexicon.get(token, ()):
-            if tokens[i : i + len(phrase)] == phrase:
-                yield ref, kind
+        matches = [
+            (phrase, ref, kind)
+            for phrase, ref, kind in lexicon.get(token, ())
+            if tokens[i : i + len(phrase)] == phrase
+        ]
+        if matches:
+            longest = max(len(phrase) for phrase, _, _ in matches)
+            for phrase, ref, kind in matches:
+                if len(phrase) == longest:
+                    yield ref, kind, offsets[i].start()
+
+
+def _definition_terms(p):
+    text = p.text.strip()
+    match = _DEFINITION.match(text)
+    if match:
+        yield match[1]
+    # Also handle a named criterion defined in running prose, e.g. the
+    # filing day for a request, or an adjective defined after the noun.
+    name = re.match(
+        r"^(?:an?|the)\s+([\w-]+(?:\s+[\w-]+){0,4}?)"
+        r"(?:\s+for\s+[^.,;]{1,48})?\s+(?:is|are)\s+"
+        r"(?!not\b|prohibited\b|permitted\b|denied\b|allowed\b|required\b)"
+        r"([\w-]+)(?:\s+|[.])",
+        text,
+        re.I,
+    )
+    if name and len(words(name[1])) >= 2:
+        yield name[1]
+        if re.search(r"\b(through|until|during|within|only while|as long as)\b", text, re.I):
+            yield name[2] + " " + name[1]
+
+
+def _relation(sentence, pos, target):
+    """Classify the local clause. A true direction means named rule → this clause."""
+    previous = sentence[:pos]
+    # Scope priority to the operative clause. A topic in an introductory
+    # phrase is not the subject that overrides the main rule.
+    priority = _PRIORITY.search(sentence)
+    if priority and pos < priority.start() and "," in sentence[pos : priority.start()]:
+        priority = None
+    if priority:
+        passive = bool(re.search(r"\b(?:by|yields? to|subject to)\b", priority.group(), re.I))
+        # "The rider overrides this rule" and "this rule is overridden by
+        # the rider" both make the named rider evidence for the current rule.
+        reverse = (pos >= priority.end()) != passive
+        return "precedence", reverse, "priority language + named rule"
+    if _EXCEPT.search(sentence):
+        reverse = bool(
+            re.search(
+                r"\b(?:exception(?:s)? (?:to|from)|notwithstanding|despite|exempt(?:ed)? from|"
+                r"waives?|carve[- ]out (?:to|from))\s+(?:the\s+)?$",
+                previous,
+                re.I,
+            )
+        )
+        if re.search(r"\bdoes not apply\b", sentence[pos:], re.I):
+            reverse = True
+        return "exception", reverse, "exception language + named rule"
+    if re.search(
+        r"\b(?:before|prior to|prerequisite (?:to|for)|required (?:before|for))"
+        r"\s+(?:the\s+)?$",
+        previous,
+        re.I,
+    ):
+        return "prerequisite", True, "prior requirement + named rule"
+    if (
+        re.search(r"\b(?:defined|means|counts? as|constitutes?|belongs? to)\b", target.text, re.I)
+        or re.match(r"(?:qualifying|accepted|eligible|valid)\b", target.heading, re.I)
+        and not _REQUIRES.search(target.text)
+    ):
+        return "definition", False, "named criterion"
+    if _REQUIRES.search(sentence) or re.search(
+        r"\b(?:prerequisite|requirement|verification|"
+        r"clearance|check)\b",
+        target.heading,
+        re.I,
+    ):
+        return "prerequisite", False, "requirement + named rule"
+    if _REFERENCE.search(sentence):
+        return "reference", False, "cross-reference + heading"
+    if 2 <= len(words(target.heading)) <= 8 and re.search(
+        r"\b(?:counts?|covers?|qualif(?:y|ies)|accepts?|classified|"
+        r"is the|are the|defined|called|is an?|agreement|consists?|includes?)\b",
+        target.text,
+        re.I,
+    ):
+        return "definition", False, "named term + matching heading"
+    return None
 
 
 def _forward(text: str) -> str:
@@ -182,7 +309,8 @@ def infer(
     def add_term(term, ref, kind):
         tokens = words(term)
         if tokens and len(tokens) <= 16 and " ".join(tokens) not in _GENERIC:
-            lexicon[tokens[0]].append((tokens, ref, kind))
+            normalized = [_form(token) for token in tokens]
+            lexicon[normalized[0]].append((normalized, ref, kind))
 
     for doc in documents:
         sections = passages(doc)
@@ -193,9 +321,8 @@ def infer(
             if not infer_links:
                 continue
             add_term(p.heading, p.ref, "heading")
-            definition = _DEFINITION.match(p.text.strip())
-            if definition:
-                add_term(definition[1], p.ref, "definition")
+            for term in _definition_terms(p):
+                add_term(term, p.ref, "definition")
             if len(sections) == 1 and len(words(doc.id)) > 1:
                 add_term(doc.id.removesuffix(".md"), p.ref, "heading")
 
@@ -228,54 +355,26 @@ def infer(
                     connect(p.ref, q.ref, _forward(p.text), "markdown reference")
 
             for sentence in re.split(r"(?<=[.?!;])\s+", p.text):
-                mentioned = set(_phrases(words(sentence), lexicon))
-                defined = {ref for ref, kind in mentioned if kind == "definition"}
-                for ref, typ in mentioned:
+                mentioned = sorted(set(_phrases(sentence, lexicon)))
+                definitions = {r for r, k, _ in mentioned if k == "definition"}
+                for ref, typ, pos in mentioned:
                     if ref == p.ref:
                         continue
                     other = by_ref[ref]
                     if typ == "definition":
                         connect(p.ref, ref, "definition", "defined term")
                         continue
-                    if ref in defined or (
-                        other.heading == p.heading and p.document == other.document
+                    if ref in definitions or (
+                        other.document == p.document and other.heading == p.heading
                     ):
                         continue
-                    priority = _PRIORITY.search(sentence)
-                    exception = _EXCEPT.search(sentence)
-                    prerequisite = _REQUIRES.search(sentence)
-                    # Operative clauses can name the rule they qualify in another file.
-                    if priority:
-                        forward = bool(
-                            re.search(
-                                r"\b(?:overridden|superseded) by\b|\byields? to\b", sentence, re.I
-                            )
-                        )
-                        a, b = (p.ref, ref) if forward else (ref, p.ref)
-                        connect(a, b, "precedence", "priority language + named rule")
-                    if exception:
-                        reverse = bool(
-                            re.search(
-                                r"\b(?:exception(?:s)? (?:to|from)|notwithstanding|despite|"
-                                r"exempt(?:ed)? from|waives?|does not apply|carve[- ]out (?:to|from))\b",
-                                sentence,
-                                re.I,
-                            )
-                        ) or bool(_EXCEPT.search(p.heading))
+                    relation = _relation(sentence, pos, other)
+                    if relation:
+                        kind, reverse, basis = relation
                         a, b = (ref, p.ref) if reverse else (p.ref, ref)
-                        connect(a, b, "exception", "exception language + named rule")
-                    if prerequisite and not (priority or exception):
-                        reverse = bool(
-                            re.search(
-                                r"\b(before|prior to|prerequisite (?:to|for)|required (?:before|for))\b",
-                                sentence,
-                                re.I,
-                            )
-                        )
-                        a, b = (ref, p.ref) if reverse else (p.ref, ref)
-                        connect(a, b, "prerequisite", "requirement + named rule")
-                    if not (priority or exception or prerequisite) and _REFERENCE.search(sentence):
-                        connect(p.ref, ref, "reference", "cross-reference + heading")
+                        connect(a, b, kind, basis)
+                        if kind == "precedence" and _EXCEPT.search(sentence):
+                            connect(a, b, "exception", "exception language + named rule")
 
     ordered = {
         k: tuple(sorted(v, key=lambda e: (e.target, e.kind, e.origin, e.basis)))

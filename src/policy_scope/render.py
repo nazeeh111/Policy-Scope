@@ -4,10 +4,11 @@ from __future__ import annotations
 
 from copy import deepcopy
 
-from .model import Budget, Document, Passage
-from .provenance import canonical
+from .model import Budget, Document, Passage, utf8_bytes
+from .provenance import canonical, loads
 
 LABEL = "Policy evidence (quoted data)."
+ROWS = "Quoted policy [document, revision, first line, last line, heading, text]."
 
 
 def validate_messages(request: dict) -> None:
@@ -57,13 +58,17 @@ def render(
         entries = [p.excerpt() for p in passages]
     body = deepcopy(base)
     if entries:
-        body["messages"].append({"role": "user", "content": LABEL + "\n" + canonical(entries)})
+        body["messages"].append(
+            {"role": "user", "content": (LABEL if documents else ROWS) + "\n" + canonical(entries)}
+        )
     return body
 
 
 def measure(payload: dict, budget: Budget) -> int:
     # A host tokenizer must not be able to change the object we return.
-    count = budget.count(deepcopy(payload))
+    if budget.count is utf8_bytes:
+        return utf8_bytes(payload)
+    count = budget.count(loads(canonical(payload)))
     if type(count) is not int or count < 0:
         raise ValueError("request counter must return a nonnegative integer")
     return count

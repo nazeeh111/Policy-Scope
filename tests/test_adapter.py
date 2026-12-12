@@ -8,43 +8,84 @@ from policy_scope.langgraph import EvidenceNode
 
 
 def test_binding_snapshot_and_redispatch():
-    scope=PolicyScope(documents())
-    current=[cancellation()]
-    node=EvidenceNode(lambda key:(scope,current[0],STANDARD))
-    state=node({"key":"123"})
+    scope = PolicyScope(documents())
+    current = [cancellation()]
+    node = EvidenceNode(lambda key: (scope, current[0], STANDARD))
+    state = node({"key": "123"})
     assert not state["reconsider"] and "Q7J4" not in str(state)
-    current[0]=cancellation(booking="ZZ41")
-    result=node.before_dispatch("123", state["reviewed"])
-    assert {"arguments","confirmations","request"}<=set(result.changed)
+    current[0] = cancellation(booking="ZZ41")
+    result = node.before_dispatch("123", state["reviewed"])
+    assert {"arguments", "confirmations", "request"} <= set(result.changed)
     assert result.reconsider
-    assert state["reviewed"]!=asdict(result.bundle.receipt)
+    assert state["reviewed"] != asdict(result.bundle.receipt)
 
 
-@pytest.mark.parametrize("amended,reply",[(False,True),(True,True),(False,False)])
-def test_real_interrupt_resume(amended,reply):
+@pytest.mark.parametrize("amended,reply", [(False, True), (True, True), (False, False)])
+def test_real_interrupt_resume(amended, reply):
     pytest.importorskip("langgraph")
     from langgraph.checkpoint.memory import InMemorySaver
     from langgraph.types import Command
-    scope=PolicyScope(documents())
-    node=EvidenceNode(lambda key:(scope,cancellation(),STANDARD))
-    graph=node.compile(InMemorySaver())
-    config={"configurable":{"thread_id":"x"}}
-    paused=graph.invoke({"key":"k"},config)
-    event=paused["__interrupt__"][0].value
+
+    scope = PolicyScope(documents())
+    node = EvidenceNode(lambda key: (scope, cancellation(), STANDARD))
+    graph = node.compile(InMemorySaver())
+    config = {"configurable": {"thread_id": "x"}}
+    paused = graph.invoke({"key": "k"}, config)
+    event = paused["__interrupt__"][0].value
     if amended:
         scope.upsert(AMENDED)
-    result=graph.invoke(Command(resume=event["receipt"] if reply else {"approved":True}),config)
-    assert result["reconsider"]==(amended or not reply)
-    assert ("sources" in result["changed"])==amended
-    assert ("review_receipt_mismatch" in result["issues"])!=reply
+    result = graph.invoke(Command(resume=event["receipt"] if reply else {"approved": True}), config)
+    assert result["reconsider"] == (amended or not reply)
+    assert ("sources" in result["changed"]) == amended
+    assert ("review_receipt_mismatch" in result["issues"]) != reply
 
 
 def test_sqlite_checkpoint_reopen(tmp_path):
     pytest.importorskip("langgraph.checkpoint.sqlite")
     from examples.checkpoint import step
-    db=tmp_path/"state.sqlite"
-    before=step(db,resume=False)
-    after=step(db,resume=True)
-    assert before["reading"]=="Medical waiver applies"
-    assert after["reading"]=="Fare restriction stands" and after["reconsider"]
-    assert before["receipt"]!=after["receipt"]
+
+    db = tmp_path / "state.sqlite"
+    before = step(db, resume=False)
+    after = step(db, resume=True)
+    assert before["reading"] == "Medical waiver applies"
+    assert after["reading"] == "Fare restriction stands" and after["reconsider"]
+    assert before["receipt"] != after["receipt"]
+
+
+def test_context_node_delivers_exact_budgeted_payload_in_real_graph():
+    pytest.importorskip("langgraph")
+    from langgraph.graph import END, START, StateGraph
+
+    from policy_scope import utf8_bytes
+    from policy_scope.langgraph import ReviewState
+
+    class ReaderState(ReviewState, total=False):
+        reading: str
+
+    scope = PolicyScope(documents())
+    node = EvidenceNode(lambda k: (scope, cancellation(), STANDARD))
+    received = []
+
+    def reader(bundle):
+        assert not bundle.issues and bundle.request is not None
+        assert utf8_bytes(bundle.request) == bundle.used
+        assert bundle.request["messages"][:-1] == cancellation().data()["request"]["messages"]
+        received.append(bundle.request)
+        return {"reading": "illness" if "reason is illness" in str(bundle.request) else "amended"}
+
+    workflow = StateGraph(ReaderState)
+    workflow.add_node("supply", node.context_node(reader))
+    workflow.add_edge(START, "supply")
+    workflow.add_edge("supply", END)
+    result = workflow.compile().invoke({"key": "r17"})
+    assert result["reading"] == "illness" and len(received) == 1
+    assert "insurance#medical-waiver" not in str(result)
+    scope.upsert(AMENDED)
+    assert node.before_dispatch("r17", result["reviewed"]).reconsider
+
+
+def test_model_callback_cannot_replace_host_bindings():
+    scope = PolicyScope(documents())
+    node = EvidenceNode(lambda k: (scope, cancellation(), STANDARD))
+    with pytest.raises(ValueError, match="separate"):
+        node.context_node(lambda b: {"reviewed": {}})({"key": "test"})

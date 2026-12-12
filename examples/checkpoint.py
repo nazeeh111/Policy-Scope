@@ -1,4 +1,5 @@
 """Pause a real SQLite-backed LangGraph and reload it against amended prose."""
+
 from __future__ import annotations
 
 import argparse
@@ -11,7 +12,14 @@ from langgraph.checkpoint.sqlite import SqliteSaver
 from langgraph.types import Command
 
 from policy_scope import PolicyScope
-from policy_scope.airline import AMENDED, RIDER, STANDARD, cancellation, documents, host_reading
+from policy_scope.airline import (
+    AMENDED,
+    RIDER,
+    STANDARD,
+    cancellation,
+    documents,
+    host_reading,
+)
 from policy_scope.langgraph import EvidenceNode
 
 
@@ -43,9 +51,13 @@ def step(database: Path, *, resume: bool) -> dict:
         # Check the originally reviewed receipt again, even after the graph returns.
         result = node.before_dispatch("order-17", state["reviewed"])
         assert state["reconsider"] and result.reconsider and "sources" in result.changed
-        return {"stage": "resumed", "reading": host_reading(result.bundle, cancellation()),
-                "changed": list(result.changed), "reconsider": result.reconsider,
-                "receipt": result.bundle.receipt.digest}
+        return {
+            "stage": "resumed",
+            "reading": host_reading(result.bundle, cancellation()),
+            "changed": list(result.changed),
+            "reconsider": result.reconsider,
+            "receipt": result.bundle.receipt.digest,
+        }
 
 
 def main():

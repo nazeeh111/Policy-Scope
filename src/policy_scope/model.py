@@ -2,9 +2,9 @@
 
 from __future__ import annotations
 
-from dataclasses import asdict, dataclass, field
 import re
-from typing import Any, Callable, Literal
+from dataclasses import asdict, dataclass, field
+from typing import Callable, Literal
 
 from .provenance import canonical, fingerprint, loads, pointer, sha
 
@@ -81,14 +81,9 @@ class Passage:
             and source.text.count("\n", 0, self.end - 1) + 1 == self.end_line
         )
 
-    def excerpt(self) -> dict:
-        return {
-            "ref": self.ref,
-            "revision": self.revision,
-            "heading": self.heading,
-            "lines": [self.line, self.end_line],
-            "text": self.text,
-        }
+    def excerpt(self) -> list:
+        """Compact wire representation. The Bundle retains the full citation."""
+        return [self.document, self.revision, self.line, self.end_line, self.heading, self.text]
 
 
 Kind = Literal["definition", "prerequisite", "precedence", "exception", "reference"]
@@ -116,6 +111,8 @@ class Link:
 @dataclass(frozen=True, slots=True)
 class Test:
     """One transparent condition over a host fact. Comparisons are JSON typed."""
+
+    __test__ = False
 
     path: str
     value: str | int | float | bool

@@ -1,159 +1,961 @@
 <!doctype html>
 <html lang="en">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'">
-<title>Policy Scope · Cancellation replay</title>
-<style>
-:root{--ink:#171f23;--muted:#536168;--border:#dce4e6;--frame:#f1f5f6;--active:#e1e8ea;--teal:#126375;--mint:#d5efeb;--old:#f7e6de;--rust:#874321;font:15px/1.47 -apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;color:var(--ink);background:var(--frame);font-variant-numeric:tabular-nums}
-*{box-sizing:border-box}body,h1,h2,h3,p,blockquote,pre,dl,dd{margin:0}button,a,summary{color:inherit}button{font:inherit;background:none;cursor:pointer;border:0;text-align:left;border-radius:6px}a{color:var(--teal);text-underline-offset:3px}button:hover,summary:hover{background:#edf2f3}button:focus-visible,a:focus-visible,summary:focus-visible{outline:3px solid var(--teal);outline-offset:3px}button,summary{min-height:36px}button:disabled{cursor:default}code,pre,.mono{font:13px/1.6 ui-monospace,SFMono-Regular,Consolas,monospace;overflow-wrap:anywhere}header{display:flex;align-items:center;gap:12px;height:52px;padding:0 24px}header strong{font-size:17px;letter-spacing:-.35px}header svg{color:var(--teal)}header span{font-size:13px;color:var(--muted);border-left:1px solid #bfcccf;padding-left:16px}header span:last-child{margin-left:auto;border:0}
-main{display:grid;grid-template-columns:216px minmax(0,1fr);padding:0 8px 8px 0}nav{padding:24px 12px 0 16px}nav h2{font-size:12px;line-height:20px;color:var(--muted);margin:0 8px 8px}nav button{display:flex;gap:12px;align-items:center;width:100%;padding:10px 8px;margin:2px 0;font-size:14px}nav button span{font:12px ui-monospace,monospace;color:var(--muted)}nav button[aria-current=true]{background:var(--active);font-weight:600}nav button:hover{background:#e7edef}nav .spacer{height:24px}nav p{font-size:13px;color:var(--muted);margin:28px 8px;line-height:1.6}
-article{background:white;border:1px solid var(--border);border-radius:16px;min-height:calc(100vh - 60px);padding:32px clamp(24px,3vw,56px) 40px;min-width:0}#body{max-width:1240px;margin:auto}
-.lead,.row,.section-head{display:flex;justify-content:space-between;gap:16px;align-items:center}.lead{align-items:flex-start}.eyebrow,.note,.kicker,dt,small{color:var(--muted);font-size:13px}.eyebrow,.kicker{font-weight:500}h1{font-size:clamp(23px,2vw,30px);letter-spacing:-.65px;font-weight:600;line-height:1.22;margin:6px 0 8px}h2{font-size:16px;font-weight:600;letter-spacing:-.2px}h3{font-size:14px;font-weight:600}#explain{max-width:720px;color:var(--muted);font-size:14px}.primary{background:var(--ink);color:white;white-space:nowrap;font-weight:500;padding:8px 16px;margin-top:4px;font-size:14px}.primary:hover{background:#34464d}.facts{display:flex;flex-wrap:wrap;gap:12px clamp(24px,4vw,64px);margin:28px 0;padding:16px 0;border-block:1px solid var(--border)}dt{margin-bottom:4px}dd{font-size:15px;font-weight:500}#budget{margin-left:auto;min-width:180px}.meter{display:flex;overflow:hidden;background:var(--frame);border-radius:3px;height:5px;margin-top:8px}.meter span{background:var(--teal)}.meter i{background:#acbabe}.compare{display:grid;grid-template-columns:1fr 1fr;border:1px solid var(--border);border-radius:10px;margin:12px 0 28px;overflow:hidden}.comparison{padding:20px 24px}.comparison:first-child{border-right:1px solid var(--border);background:#fafbfb}.comparison h3{margin:4px 0 14px;font-size:17px;line-height:1.35}.comparison button,.link{font-size:13px;color:var(--teal);padding:4px 0;text-decoration:underline;text-underline-offset:3px}.comparison button{margin-top:8px}blockquote{font:18px/1.52 Georgia,"Times New Roman",serif;max-width:60ch}mark,del{color:#114f57;background:var(--mint);border-radius:2px;padding:0 2px}del{color:var(--rust);background:var(--old)}.section-head{flex-wrap:wrap;margin-bottom:12px}.tabs{display:flex;gap:20px;border-bottom:1px solid var(--border);margin-top:8px}.tabs button{color:var(--muted);padding:8px 0;border-radius:0;border-bottom:2px solid transparent;font-size:14px}.tabs button[aria-pressed=true]{color:var(--ink);font-weight:600;border-bottom-color:var(--teal)}.tabs button:hover{background:none;color:var(--teal)}
-#detail{min-width:0}details{border-bottom:1px solid var(--border)}summary{cursor:pointer;padding:14px 4px;list-style:none;display:grid;grid-template-columns:16px minmax(140px,1.5fr) minmax(116px,1fr) 1fr;gap:12px;align-items:center;font-size:14px}summary::-webkit-details-marker{display:none}summary:before{content:"›";font-size:18px;line-height:1;text-align:center;color:var(--muted)}details[open] summary:before{transform:rotate(90deg)}summary small{text-align:right}.extract{margin:0 0 16px 32px}.extract p{white-space:pre-wrap;overflow-wrap:anywhere;max-width:80ch;margin-bottom:8px}.overline{font-size:13px;color:var(--teal);font-weight:500}.plain{padding:16px 0;border-bottom:1px solid var(--border);overflow-wrap:anywhere}.plain p{margin-top:6px;color:var(--muted);font-size:14px}.plain code{display:block;margin:4px 0}.empty{border:1px dashed #adc0c5;border-radius:8px;padding:24px;margin-top:20px}#issues{font-size:14px;color:var(--rust);margin-top:8px}.reading{padding:20px 0 4px}.reading h3{margin-bottom:6px}.reading blockquote{font-size:18px}dialog{width:min(680px,92vw);max-height:85vh;border:1px solid var(--border);padding:28px;border-radius:12px;color:var(--ink)}dialog::backdrop{background:#17252966}dialog pre{white-space:pre-wrap;line-height:1.8;margin:20px 0}dialog code{font-size:12px;color:var(--muted)}dialog button{padding:6px 12px;background:var(--frame)}footer{margin-top:28px;color:var(--muted);font-size:12px;line-height:1.6}
-@media(max-width:990px){main{grid-template-columns:182px minmax(0,1fr)}nav{padding-left:8px}nav button{gap:8px}.facts{gap:16px 24px}#budget{margin-left:0}.comparison{padding:16px}blockquote{font-size:17px}.lead{flex-wrap:wrap}}
-@media(max-width:760px){header{padding:0 16px;gap:8px}header span:last-child{display:none}main{display:block;padding:0 6px 8px}nav{display:flex;align-items:center;gap:4px;padding:4px 6px 14px;overflow-x:auto;scrollbar-width:thin}nav button{width:auto;white-space:nowrap;padding:8px 12px;min-height:40px}nav h2,nav p,nav .spacer,nav button span{display:none}article{padding:20px 16px 28px;border-radius:12px}h1{font-size:23px}.lead{gap:8px}.facts{display:grid;grid-template-columns:1fr 1fr;margin:20px 0;gap:16px}.compare{display:block}.comparison:first-child{border:0;border-bottom:1px solid var(--border)}#budget{grid-column:1/-1;min-width:0}.tabs{gap:18px}.tabs button{font-size:13px;min-height:44px}summary{grid-template-columns:12px 1fr auto;gap:6px 10px}summary small{grid-column:2/-1;text-align:left}.extract{margin-left:22px}.section-head{gap:4px}.primary{padding:9px 12px}.plain code{font-size:12px}dialog{padding:20px}}
-@media print{header,nav,button{display:none}main,.compare,article{display:block;border:0;padding:0}.comparison{break-inside:avoid}body{background:white}}
-</style>
-</head>
-<body>
-<header><svg aria-hidden="true" width="26" height="26" viewBox="0 0 26 26" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 3H3v20h5m10 0h5V3h-5M7 9h12M7 13h9M7 17h6"/></svg><strong>Policy Scope</strong><span>Cancellation replay</span><span>Synthetic airline · Offline</span></header>
-<main><nav id="cases" aria-label="Replay cases"></nav>
-<article><div id="body">
-<div class="lead"><div><p class="eyebrow" id="operation"></p><h1 id="headline" aria-live="polite"></h1><p id="explain"></p></div><button class="primary" id="swap"></button></div>
-<dl class="facts" id="facts"></dl>
-<section id="revision"></section>
-<div class="section-head"><h2 id="evidenceTitle"></h2><span id="usage" class="note"></span></div>
-<div id="issues"></div>
-<div class="tabs" aria-label="Evidence details"><button aria-pressed="true" data-pane="0">Passages</button><button aria-pressed="false" data-pane="1">Relationships</button><button aria-pressed="false" data-pane="2">Bindings</button></div>
-<div id="detail"></div>
-<footer>This fictional example changes no booking. The host evaluates permissions and controls dispatch. Request size includes the complete UTF-8 JSON body. The reserve is shown separately.</footer>
-</div></article></main>
-<dialog id="source"><div class="row"><h2 id="sourceTitle"></h2><button id="close">Close</button></div><pre id="sourceText"></pre><code id="digest"></code></dialog>
-<script id="trace" type="application/json">{"format":"policy-scope.airline.v1","sources":[{"id":"fares","revision":"12","sha256":"2d92d79710106ffd699a7b7557665878c33cca73d46442f8742feed2ba6810c5","text":"# Cancel reservation\nAfter the first day, cancellation of a restricted fare is prohibited. Obtain passenger confirmation.\n\n# Change departure\nDate changes need a seat in the same cabin. Retain the original booking reference.\n"},{"id":"glossary","revision":"5","sha256":"2adacf425792992f3903c4648cb46c3b2a3eee4efaad2149d5c0059da1cd09c3","text":"# Fare classes\nA restricted fare means a ticket marked Saver on the receipt.\n"},{"id":"operations","revision":"8","sha256":"f8bf151073550654466c44cecc03bf6fd415ad2658c97bd8369425faced47198","text":"# Passenger confirmation\nThe passenger must repeat the booking reference and confirm cancellation before the record changes.\n"},{"id":"insurance","revision":"3","sha256":"f2d6debc7b3480c5d199d4dfeecf1a9eed330107dbbaa00bcbc0d9cdf576a063","text":"# Medical waiver\nAs an exception to Cancel reservation, a refund is permitted when insurance is active and reason is illness. This waiver overrides Cancel reservation.\n\n# Lapsed cover\nThe exception to Cancel reservation is denied when insurance is inactive.\n"},{"id":"airport","revision":"9","sha256":"e9c64bc459ea1d9c1b4d629d2ca336d41c91f5b06ec21aec914466e22f31d34e","text":"# Delayed baggage\nFor a missing bag, record the tag number from the claim slip. Retain a delivery address and a local phone number. Trace the last scanned airport and send the passenger a case reference. The customer can update their address until the bag leaves the depot.\n\n# Seat assignment\nA window seat can be requested at check-in. Families may ask to be seated together. At a gate change, verify the aircraft layout and keep the boarding group stated on the most recent boarding pass.\n\n# Group travel\nBookings of ten or more passengers belong to the group desk. The group lead may update the contact number and receive flight notices. Passengers still receive individual boarding documents.\n\n# Connections\nFor a passenger connecting between terminals, confirm the transfer time and the terminal printed on the onward boarding pass. Overnight connections may require collecting checked baggage. The arrival desk can provide directions to the next terminal.\n\n# Lounge access\nDay passes apply to a single visit. Each guest must hold a same-day boarding pass. A pass may be purchased at reception during posted hours. Guests may leave and return during the visit by showing the receipt.\n"},{"id":"insurance","revision":"4","sha256":"1c9552c143ddff20d1f38d3383d78fb9f88cad23f038e320bdfeb6f003feafc9","text":"# Medical waiver\nAs an exception to Cancel reservation, a refund is permitted when insurance is active and reason is evacuation. This waiver overrides Cancel reservation.\n\n# Lapsed cover\nThe exception to Cancel reservation is denied when insurance is inactive.\n"}],"steps":[{"action":"cancel_reservation","arguments":{"booking":"Q7J4"},"binding":{"action":"d2d52b976145b01cf0ff53ced3797db1ab7806ad21f9523e96bc0cd339cd0405","arguments":"b2daa35b7778a916ed69527e3b38b874628c74312b42e5964654ff99ed3229ff","budget":"b668a8af4adfbaceea5afb674d925401fc728e7db55aa538adecb790dde2f9fb","caller":"004fe0321a4ff68a81786a2eb69e3c0938883984b03d282fb3e7494e37c59165","confirmations":"1142d6acc12058c374662a93bf4ea5b181be349d0f7f956bd73783fc0f6b3810","evidence":"9ccef145e6fc7318135d658b1e7be1aca4cf9e62717a1434bda6475979236281","facts":"180f46a2eeb65f3abde1d67f96ef9041d72e6b587da9c1761f4acefd73b791e5","request":"5d8858c11c38c2094eca6ca1c4ec3cbcc5c8e5285791d36deb3fe65efa24c8dd","sources":"a0141bf7f9050db8064fec015d1594337c290980d5074715602be16e98768139"},"case":"covered","changed":[],"confirmations":[{"action":"cancel_reservation","arguments":{"booking":"Q7J4"},"event":"reply-17"}],"facts":{"days_since_purchase":6,"fare":"Saver","insurance":"active","reason":"illness"},"interpretations":[{"origin":"inferred","ref":"insurance#lapsed-cover","state":"excluded","tests":[{"negate":false,"path":"/insurance","value":"inactive"}]},{"origin":"inferred","ref":"insurance#medical-waiver","state":"applies","tests":[{"negate":false,"path":"/insurance","value":"active"},{"negate":false,"path":"/reason","value":"illness"}]}],"issues":[],"limit":2200,"links":[{"basis":"defined term","kind":"definition","origin":"inferred","source":"fares#cancel-reservation","target":"glossary#fare-classes"},{"basis":"exception language + named rule","kind":"exception","origin":"inferred","source":"fares#cancel-reservation","target":"insurance#lapsed-cover"},{"basis":"exception language + named rule","kind":"exception","origin":"inferred","source":"fares#cancel-reservation","target":"insurance#medical-waiver"},{"basis":"priority language + named rule","kind":"precedence","origin":"inferred","source":"fares#cancel-reservation","target":"insurance#medical-waiver"},{"basis":"requirement + named rule","kind":"prerequisite","origin":"inferred","source":"fares#cancel-reservation","target":"operations#passenger-confirmation"}],"missing_facts":[],"mode":"scoped","passage_count":5,"passages":[{"document":"fares","end":121,"end_line":2,"heading":"Cancel reservation","line":2,"ref":"fares#cancel-reservation","revision":"12","source_sha256":"2d92d79710106ffd699a7b7557665878c33cca73d46442f8742feed2ba6810c5","start":21,"text":"After the first day, cancellation of a restricted fare is prohibited. Obtain passenger confirmation."},{"document":"glossary","end":76,"end_line":2,"heading":"Fare classes","line":2,"ref":"glossary#fare-classes","revision":"5","source_sha256":"2adacf425792992f3903c4648cb46c3b2a3eee4efaad2149d5c0059da1cd09c3","start":15,"text":"A restricted fare means a ticket marked Saver on the receipt."},{"document":"insurance","end":257,"end_line":5,"heading":"Lapsed cover","line":5,"ref":"insurance#lapsed-cover","revision":"3","source_sha256":"f2d6debc7b3480c5d199d4dfeecf1a9eed330107dbbaa00bcbc0d9cdf576a063","start":184,"text":"The exception to Cancel reservation is denied when insurance is inactive."},{"document":"insurance","end":167,"end_line":2,"heading":"Medical waiver","line":2,"ref":"insurance#medical-waiver","revision":"3","source_sha256":"f2d6debc7b3480c5d199d4dfeecf1a9eed330107dbbaa00bcbc0d9cdf576a063","start":17,"text":"As an exception to Cancel reservation, a refund is permitted when insurance is active and reason is illness. This waiver overrides Cancel reservation."},{"document":"operations","end":124,"end_line":2,"heading":"Passenger confirmation","line":2,"ref":"operations#passenger-confirmation","revision":"8","source_sha256":"f8bf151073550654466c44cecc03bf6fd415ad2658c97bd8369425faced47198","start":25,"text":"The passenger must repeat the booking reference and confirm cancellation before the record changes."}],"reading":"Medical waiver applies","receipt":"71d82d82cebbbc7dfb999cd2600f4666b9e73e772d491851b9946c326f7a6dbb","required":1944,"reserve":100,"unit":"utf8_bytes","used":1844},{"action":"cancel_reservation","arguments":{"booking":"Q7J4"},"binding":{"action":"d2d52b976145b01cf0ff53ced3797db1ab7806ad21f9523e96bc0cd339cd0405","arguments":"b2daa35b7778a916ed69527e3b38b874628c74312b42e5964654ff99ed3229ff","budget":"5ba69636502c59990484347612b55ea991f22eefcaed5d53068fc27c6959d2fd","caller":"004fe0321a4ff68a81786a2eb69e3c0938883984b03d282fb3e7494e37c59165","confirmations":"1142d6acc12058c374662a93bf4ea5b181be349d0f7f956bd73783fc0f6b3810","evidence":"2a9417c76c0552ea63667c608aced435358795341c45f33d693517897a229959","facts":"4f402d54be42d0b8b03e881860fde6c3ef6982efdd3ba9095c8aaca0e26a8b33","request":"fb6fe5049e419521a331307a8753b03e61ccc0372204045e93b6dffcf142433a","sources":"a0141bf7f9050db8064fec015d1594337c290980d5074715602be16e98768139"},"case":"uncovered","changed":[],"confirmations":[{"action":"cancel_reservation","arguments":{"booking":"Q7J4"},"event":"reply-17"}],"facts":{"days_since_purchase":6,"fare":"Saver","insurance":"inactive","reason":"illness"},"interpretations":[{"origin":"inferred","ref":"insurance#lapsed-cover","state":"applies","tests":[{"negate":false,"path":"/insurance","value":"inactive"}]},{"origin":"inferred","ref":"insurance#medical-waiver","state":"excluded","tests":[{"negate":false,"path":"/insurance","value":"active"},{"negate":false,"path":"/reason","value":"illness"}]}],"issues":[],"limit":2200,"links":[{"basis":"defined term","kind":"definition","origin":"inferred","source":"fares#cancel-reservation","target":"glossary#fare-classes"},{"basis":"exception language + named rule","kind":"exception","origin":"inferred","source":"fares#cancel-reservation","target":"insurance#lapsed-cover"},{"basis":"exception language + named rule","kind":"exception","origin":"inferred","source":"fares#cancel-reservation","target":"insurance#medical-waiver"},{"basis":"priority language + named rule","kind":"precedence","origin":"inferred","source":"fares#cancel-reservation","target":"insurance#medical-waiver"},{"basis":"requirement + named rule","kind":"prerequisite","origin":"inferred","source":"fares#cancel-reservation","target":"operations#passenger-confirmation"}],"missing_facts":[],"mode":"scoped","passage_count":5,"passages":[{"document":"fares","end":121,"end_line":2,"heading":"Cancel reservation","line":2,"ref":"fares#cancel-reservation","revision":"12","source_sha256":"2d92d79710106ffd699a7b7557665878c33cca73d46442f8742feed2ba6810c5","start":21,"text":"After the first day, cancellation of a restricted fare is prohibited. Obtain passenger confirmation."},{"document":"glossary","end":76,"end_line":2,"heading":"Fare classes","line":2,"ref":"glossary#fare-classes","revision":"5","source_sha256":"2adacf425792992f3903c4648cb46c3b2a3eee4efaad2149d5c0059da1cd09c3","start":15,"text":"A restricted fare means a ticket marked Saver on the receipt."},{"document":"insurance","end":257,"end_line":5,"heading":"Lapsed cover","line":5,"ref":"insurance#lapsed-cover","revision":"3","source_sha256":"f2d6debc7b3480c5d199d4dfeecf1a9eed330107dbbaa00bcbc0d9cdf576a063","start":184,"text":"The exception to Cancel reservation is denied when insurance is inactive."},{"document":"insurance","end":167,"end_line":2,"heading":"Medical waiver","line":2,"ref":"insurance#medical-waiver","revision":"3","source_sha256":"f2d6debc7b3480c5d199d4dfeecf1a9eed330107dbbaa00bcbc0d9cdf576a063","start":17,"text":"As an exception to Cancel reservation, a refund is permitted when insurance is active and reason is illness. This waiver overrides Cancel reservation."},{"document":"operations","end":124,"end_line":2,"heading":"Passenger confirmation","line":2,"ref":"operations#passenger-confirmation","revision":"8","source_sha256":"f8bf151073550654466c44cecc03bf6fd415ad2658c97bd8369425faced47198","start":25,"text":"The passenger must repeat the booking reference and confirm cancellation before the record changes."}],"reading":"Fare restriction stands","receipt":"fd36d063c105cce50fb46ee74d3d02393d5eed9f9a4095849649b079f7635c59","required":1946,"reserve":100,"unit":"utf8_bytes","used":1846},{"action":"cancel_reservation","arguments":{"booking":"Q7J4"},"binding":{"action":"d2d52b976145b01cf0ff53ced3797db1ab7806ad21f9523e96bc0cd339cd0405","arguments":"b2daa35b7778a916ed69527e3b38b874628c74312b42e5964654ff99ed3229ff","budget":"fb527e08a6602a672e6dccabcb2a953310aba812c471c2e62a273d49a0d43256","caller":"004fe0321a4ff68a81786a2eb69e3c0938883984b03d282fb3e7494e37c59165","confirmations":"1142d6acc12058c374662a93bf4ea5b181be349d0f7f956bd73783fc0f6b3810","evidence":"32d810b8f9b7f07943bdddd90b4f34ce265f20e81f615a2eeb9600f683861c44","facts":"e1087b10b4aaaa3ea87f8dda06d76d1ecb4ef54b364ffe98c4f5dfec69999c4d","request":"27754ff1eb8fb72608c47ac29ddd4129f673a78adb84cfba2c28d083c5c4c096","sources":"a0141bf7f9050db8064fec015d1594337c290980d5074715602be16e98768139"},"case":"unknown","changed":[],"confirmations":[{"action":"cancel_reservation","arguments":{"booking":"Q7J4"},"event":"reply-17"}],"facts":{"days_since_purchase":6,"fare":"Saver","reason":"illness"},"interpretations":[{"origin":"inferred","ref":"insurance#lapsed-cover","state":"possible","tests":[{"negate":false,"path":"/insurance","value":"inactive"}]},{"origin":"inferred","ref":"insurance#medical-waiver","state":"possible","tests":[{"negate":false,"path":"/insurance","value":"active"},{"negate":false,"path":"/reason","value":"illness"}]}],"issues":["conflicting_evidence","missing_facts"],"limit":2200,"links":[{"basis":"defined term","kind":"definition","origin":"inferred","source":"fares#cancel-reservation","target":"glossary#fare-classes"},{"basis":"exception language + named rule","kind":"exception","origin":"inferred","source":"fares#cancel-reservation","target":"insurance#lapsed-cover"},{"basis":"exception language + named rule","kind":"exception","origin":"inferred","source":"fares#cancel-reservation","target":"insurance#medical-waiver"},{"basis":"priority language + named rule","kind":"precedence","origin":"inferred","source":"fares#cancel-reservation","target":"insurance#medical-waiver"},{"basis":"requirement + named rule","kind":"prerequisite","origin":"inferred","source":"fares#cancel-reservation","target":"operations#passenger-confirmation"}],"missing_facts":["/insurance"],"mode":"scoped","passage_count":5,"passages":[{"document":"fares","end":121,"end_line":2,"heading":"Cancel reservation","line":2,"ref":"fares#cancel-reservation","revision":"12","source_sha256":"2d92d79710106ffd699a7b7557665878c33cca73d46442f8742feed2ba6810c5","start":21,"text":"After the first day, cancellation of a restricted fare is prohibited. Obtain passenger confirmation."},{"document":"glossary","end":76,"end_line":2,"heading":"Fare classes","line":2,"ref":"glossary#fare-classes","revision":"5","source_sha256":"2adacf425792992f3903c4648cb46c3b2a3eee4efaad2149d5c0059da1cd09c3","start":15,"text":"A restricted fare means a ticket marked Saver on the receipt."},{"document":"insurance","end":257,"end_line":5,"heading":"Lapsed cover","line":5,"ref":"insurance#lapsed-cover","revision":"3","source_sha256":"f2d6debc7b3480c5d199d4dfeecf1a9eed330107dbbaa00bcbc0d9cdf576a063","start":184,"text":"The exception to Cancel reservation is denied when insurance is inactive."},{"document":"insurance","end":167,"end_line":2,"heading":"Medical waiver","line":2,"ref":"insurance#medical-waiver","revision":"3","source_sha256":"f2d6debc7b3480c5d199d4dfeecf1a9eed330107dbbaa00bcbc0d9cdf576a063","start":17,"text":"As an exception to Cancel reservation, a refund is permitted when insurance is active and reason is illness. This waiver overrides Cancel reservation."},{"document":"operations","end":124,"end_line":2,"heading":"Passenger confirmation","line":2,"ref":"operations#passenger-confirmation","revision":"8","source_sha256":"f8bf151073550654466c44cecc03bf6fd415ad2658c97bd8369425faced47198","start":25,"text":"The passenger must repeat the booking reference and confirm cancellation before the record changes."}],"reading":"Ask for insurance","receipt":"9d1b311e28f68bc9f5170e7d5c4a44d93a6becabde50dd7e8d4cc2a1bbf67d63","required":1919,"reserve":100,"unit":"utf8_bytes","used":1819},{"action":"cancel_reservation","arguments":{"booking":"Q7J4"},"binding":{"action":"d2d52b976145b01cf0ff53ced3797db1ab7806ad21f9523e96bc0cd339cd0405","arguments":"b2daa35b7778a916ed69527e3b38b874628c74312b42e5964654ff99ed3229ff","budget":"814d1cc02646197c73975616048a90fb2a24b2f1e726dec076bfb5ed73aca895","caller":"004fe0321a4ff68a81786a2eb69e3c0938883984b03d282fb3e7494e37c59165","confirmations":"1142d6acc12058c374662a93bf4ea5b181be349d0f7f956bd73783fc0f6b3810","evidence":"4818d411370e72b44648b51542850c55558e2b001252b65c098ebbbf66d96f0e","facts":"180f46a2eeb65f3abde1d67f96ef9041d72e6b587da9c1761f4acefd73b791e5","request":"5d8858c11c38c2094eca6ca1c4ec3cbcc5c8e5285791d36deb3fe65efa24c8dd","sources":"a0141bf7f9050db8064fec015d1594337c290980d5074715602be16e98768139"},"case":"tiny","changed":[],"confirmations":[{"action":"cancel_reservation","arguments":{"booking":"Q7J4"},"event":"reply-17"}],"facts":{"days_since_purchase":6,"fare":"Saver","insurance":"active","reason":"illness"},"interpretations":[{"origin":"inferred","ref":"insurance#lapsed-cover","state":"excluded","tests":[{"negate":false,"path":"/insurance","value":"inactive"}]},{"origin":"inferred","ref":"insurance#medical-waiver","state":"applies","tests":[{"negate":false,"path":"/insurance","value":"active"},{"negate":false,"path":"/reason","value":"illness"}]}],"issues":["insufficient_space"],"limit":120,"links":[{"basis":"defined term","kind":"definition","origin":"inferred","source":"fares#cancel-reservation","target":"glossary#fare-classes"},{"basis":"exception language + named rule","kind":"exception","origin":"inferred","source":"fares#cancel-reservation","target":"insurance#lapsed-cover"},{"basis":"exception language + named rule","kind":"exception","origin":"inferred","source":"fares#cancel-reservation","target":"insurance#medical-waiver"},{"basis":"priority language + named rule","kind":"precedence","origin":"inferred","source":"fares#cancel-reservation","target":"insurance#medical-waiver"},{"basis":"requirement + named rule","kind":"prerequisite","origin":"inferred","source":"fares#cancel-reservation","target":"operations#passenger-confirmation"}],"missing_facts":[],"mode":"none","passage_count":0,"passages":[],"reading":"Request too large","receipt":"aa90de9c017a1ba9ec318714e8745029acfdb4fa778f0717fa124f4d8212bd72","required":1876,"reserve":32,"unit":"utf8_bytes","used":0},{"action":"cancel_reservation","arguments":{"booking":"Q7J4"},"binding":{"action":"d2d52b976145b01cf0ff53ced3797db1ab7806ad21f9523e96bc0cd339cd0405","arguments":"b2daa35b7778a916ed69527e3b38b874628c74312b42e5964654ff99ed3229ff","budget":"b6ec048ba9adcb420a14d05ef72ad0ef8b9610cb9fb6a2878abaa8da1849cbce","caller":"004fe0321a4ff68a81786a2eb69e3c0938883984b03d282fb3e7494e37c59165","confirmations":"1142d6acc12058c374662a93bf4ea5b181be349d0f7f956bd73783fc0f6b3810","evidence":"d9213fe77da82f675637b4bf3025434799fd58d0f4933158d18744506a569ab4","facts":"180f46a2eeb65f3abde1d67f96ef9041d72e6b587da9c1761f4acefd73b791e5","request":"5d8858c11c38c2094eca6ca1c4ec3cbcc5c8e5285791d36deb3fe65efa24c8dd","sources":"4182c39f5e9beb9277e2934a6f0f131ea30d01acccbf9900233572defafd96df"},"case":"full","changed":[],"confirmations":[{"action":"cancel_reservation","arguments":{"booking":"Q7J4"},"event":"reply-17"}],"facts":{"days_since_purchase":6,"fare":"Saver","insurance":"active","reason":"illness"},"interpretations":[{"origin":"inferred","ref":"insurance#lapsed-cover","state":"excluded","tests":[{"negate":false,"path":"/insurance","value":"inactive"}]},{"origin":"inferred","ref":"insurance#medical-waiver","state":"applies","tests":[{"negate":false,"path":"/insurance","value":"active"},{"negate":false,"path":"/reason","value":"illness"}]}],"issues":[],"limit":8192,"links":[{"basis":"defined term","kind":"definition","origin":"inferred","source":"fares#cancel-reservation","target":"glossary#fare-classes"},{"basis":"exception language + named rule","kind":"exception","origin":"inferred","source":"fares#cancel-reservation","target":"insurance#lapsed-cover"},{"basis":"exception language + named rule","kind":"exception","origin":"inferred","source":"fares#cancel-reservation","target":"insurance#medical-waiver"},{"basis":"priority language + named rule","kind":"precedence","origin":"inferred","source":"fares#cancel-reservation","target":"insurance#medical-waiver"},{"basis":"requirement + named rule","kind":"prerequisite","origin":"inferred","source":"fares#cancel-reservation","target":"operations#passenger-confirmation"}],"missing_facts":[],"mode":"full","passage_count":11,"passages":[{"document":"fares","end":121,"end_line":2,"heading":"Cancel reservation","line":2,"ref":"fares#cancel-reservation","revision":"12","source_sha256":"2d92d79710106ffd699a7b7557665878c33cca73d46442f8742feed2ba6810c5","start":21,"text":"After the first day, cancellation of a restricted fare is prohibited. Obtain passenger confirmation."},{"document":"fares","end":224,"end_line":5,"heading":"Change departure","line":5,"ref":"fares#change-departure","revision":"12","source_sha256":"2d92d79710106ffd699a7b7557665878c33cca73d46442f8742feed2ba6810c5","start":142,"text":"Date changes need a seat in the same cabin. Retain the original booking reference."},{"document":"glossary","end":76,"end_line":2,"heading":"Fare classes","line":2,"ref":"glossary#fare-classes","revision":"5","source_sha256":"2adacf425792992f3903c4648cb46c3b2a3eee4efaad2149d5c0059da1cd09c3","start":15,"text":"A restricted fare means a ticket marked Saver on the receipt."},{"document":"operations","end":124,"end_line":2,"heading":"Passenger confirmation","line":2,"ref":"operations#passenger-confirmation","revision":"8","source_sha256":"f8bf151073550654466c44cecc03bf6fd415ad2658c97bd8369425faced47198","start":25,"text":"The passenger must repeat the booking reference and confirm cancellation before the record changes."},{"document":"insurance","end":167,"end_line":2,"heading":"Medical waiver","line":2,"ref":"insurance#medical-waiver","revision":"3","source_sha256":"f2d6debc7b3480c5d199d4dfeecf1a9eed330107dbbaa00bcbc0d9cdf576a063","start":17,"text":"As an exception to Cancel reservation, a refund is permitted when insurance is active and reason is illness. This waiver overrides Cancel reservation."},{"document":"insurance","end":257,"end_line":5,"heading":"Lapsed cover","line":5,"ref":"insurance#lapsed-cover","revision":"3","source_sha256":"f2d6debc7b3480c5d199d4dfeecf1a9eed330107dbbaa00bcbc0d9cdf576a063","start":184,"text":"The exception to Cancel reservation is denied when insurance is inactive."},{"document":"airport","end":273,"end_line":2,"heading":"Delayed baggage","line":2,"ref":"airport#delayed-baggage","revision":"9","source_sha256":"e9c64bc459ea1d9c1b4d629d2ca336d41c91f5b06ec21aec914466e22f31d34e","start":18,"text":"For a missing bag, record the tag number from the claim slip. Retain a delivery address and a local phone number. Trace the last scanned airport and send the passenger a case reference. The customer can update their address until the bag leaves the depot."},{"document":"airport","end":490,"end_line":5,"heading":"Seat assignment","line":5,"ref":"airport#seat-assignment","revision":"9","source_sha256":"e9c64bc459ea1d9c1b4d629d2ca336d41c91f5b06ec21aec914466e22f31d34e","start":293,"text":"A window seat can be requested at check-in. Families may ask to be seated together. At a gate change, verify the aircraft layout and keep the boarding group stated on the most recent boarding pass."},{"document":"airport","end":696,"end_line":8,"heading":"Group travel","line":8,"ref":"airport#group-travel","revision":"9","source_sha256":"e9c64bc459ea1d9c1b4d629d2ca336d41c91f5b06ec21aec914466e22f31d34e","start":507,"text":"Bookings of ten or more passengers belong to the group desk. The group lead may update the contact number and receive flight notices. Passengers still receive individual boarding documents."},{"document":"airport","end":961,"end_line":11,"heading":"Connections","line":11,"ref":"airport#connections","revision":"9","source_sha256":"e9c64bc459ea1d9c1b4d629d2ca336d41c91f5b06ec21aec914466e22f31d34e","start":712,"text":"For a passenger connecting between terminals, confirm the transfer time and the terminal printed on the onward boarding pass. Overnight connections may require collecting checked baggage. The arrival desk can provide directions to the next terminal."},{"document":"airport","end":1188,"end_line":14,"heading":"Lounge access","line":14,"ref":"airport#lounge-access","revision":"9","source_sha256":"e9c64bc459ea1d9c1b4d629d2ca336d41c91f5b06ec21aec914466e22f31d34e","start":979,"text":"Day passes apply to a single visit. Each guest must hold a same-day boarding pass. A pass may be purchased at reception during posted hours. Guests may leave and return during the visit by showing the receipt."}],"reading":"Medical waiver applies","receipt":"1984969fe9422428c98f529a8bbd700511b67db9a601c787aa77c7ee761bba5d","required":3088,"reserve":100,"unit":"utf8_bytes","used":2988},{"action":"cancel_reservation","arguments":{"booking":"Q7J4"},"binding":{"action":"d2d52b976145b01cf0ff53ced3797db1ab7806ad21f9523e96bc0cd339cd0405","arguments":"b2daa35b7778a916ed69527e3b38b874628c74312b42e5964654ff99ed3229ff","budget":"8367d791fc4f2207d513bb837351b14425da024d8685422c1f24e62c71ba641c","caller":"004fe0321a4ff68a81786a2eb69e3c0938883984b03d282fb3e7494e37c59165","confirmations":"1142d6acc12058c374662a93bf4ea5b181be349d0f7f956bd73783fc0f6b3810","evidence":"2cc11f8eb0a604888f5b3977ec30a82f57c842248bde2999724e92a96d219be3","facts":"180f46a2eeb65f3abde1d67f96ef9041d72e6b587da9c1761f4acefd73b791e5","request":"5d8858c11c38c2094eca6ca1c4ec3cbcc5c8e5285791d36deb3fe65efa24c8dd","sources":"59fa6ca771e08c27fe980d2360ab842656f98062503a98d7e739a134042f3da3"},"case":"amended","changed":["sources","evidence","budget"],"confirmations":[{"action":"cancel_reservation","arguments":{"booking":"Q7J4"},"event":"reply-17"}],"facts":{"days_since_purchase":6,"fare":"Saver","insurance":"active","reason":"illness"},"interpretations":[{"origin":"inferred","ref":"insurance#lapsed-cover","state":"excluded","tests":[{"negate":false,"path":"/insurance","value":"inactive"}]},{"origin":"inferred","ref":"insurance#medical-waiver","state":"excluded","tests":[{"negate":false,"path":"/insurance","value":"active"},{"negate":false,"path":"/reason","value":"evacuation"}]}],"issues":[],"limit":2200,"links":[{"basis":"defined term","kind":"definition","origin":"inferred","source":"fares#cancel-reservation","target":"glossary#fare-classes"},{"basis":"exception language + named rule","kind":"exception","origin":"inferred","source":"fares#cancel-reservation","target":"insurance#lapsed-cover"},{"basis":"exception language + named rule","kind":"exception","origin":"inferred","source":"fares#cancel-reservation","target":"insurance#medical-waiver"},{"basis":"priority language + named rule","kind":"precedence","origin":"inferred","source":"fares#cancel-reservation","target":"insurance#medical-waiver"},{"basis":"requirement + named rule","kind":"prerequisite","origin":"inferred","source":"fares#cancel-reservation","target":"operations#passenger-confirmation"}],"missing_facts":[],"mode":"scoped","passage_count":5,"passages":[{"document":"fares","end":121,"end_line":2,"heading":"Cancel reservation","line":2,"ref":"fares#cancel-reservation","revision":"12","source_sha256":"2d92d79710106ffd699a7b7557665878c33cca73d46442f8742feed2ba6810c5","start":21,"text":"After the first day, cancellation of a restricted fare is prohibited. Obtain passenger confirmation."},{"document":"glossary","end":76,"end_line":2,"heading":"Fare classes","line":2,"ref":"glossary#fare-classes","revision":"5","source_sha256":"2adacf425792992f3903c4648cb46c3b2a3eee4efaad2149d5c0059da1cd09c3","start":15,"text":"A restricted fare means a ticket marked Saver on the receipt."},{"document":"insurance","end":260,"end_line":5,"heading":"Lapsed cover","line":5,"ref":"insurance#lapsed-cover","revision":"4","source_sha256":"1c9552c143ddff20d1f38d3383d78fb9f88cad23f038e320bdfeb6f003feafc9","start":187,"text":"The exception to Cancel reservation is denied when insurance is inactive."},{"document":"insurance","end":170,"end_line":2,"heading":"Medical waiver","line":2,"ref":"insurance#medical-waiver","revision":"4","source_sha256":"1c9552c143ddff20d1f38d3383d78fb9f88cad23f038e320bdfeb6f003feafc9","start":17,"text":"As an exception to Cancel reservation, a refund is permitted when insurance is active and reason is evacuation. This waiver overrides Cancel reservation."},{"document":"operations","end":124,"end_line":2,"heading":"Passenger confirmation","line":2,"ref":"operations#passenger-confirmation","revision":"8","source_sha256":"f8bf151073550654466c44cecc03bf6fd415ad2658c97bd8369425faced47198","start":25,"text":"The passenger must repeat the booking reference and confirm cancellation before the record changes."}],"reading":"Fare restriction stands","receipt":"8d3ea053f5826663d15e4a52e8e043d0e7b7efdd7320a940cc19df66d5751e05","required":1947,"reserve":100,"unit":"utf8_bytes","used":1847},{"action":"cancel_reservation","arguments":{"booking":"Q7J4"},"binding":{"action":"d2d52b976145b01cf0ff53ced3797db1ab7806ad21f9523e96bc0cd339cd0405","arguments":"b2daa35b7778a916ed69527e3b38b874628c74312b42e5964654ff99ed3229ff","budget":"2af059fb421e781de31313a1b9ee9701176cc9486834757131fec3bb249897db","caller":"004fe0321a4ff68a81786a2eb69e3c0938883984b03d282fb3e7494e37c59165","confirmations":"1142d6acc12058c374662a93bf4ea5b181be349d0f7f956bd73783fc0f6b3810","evidence":"0614b8bb3c6869edcceca55fe4c5a5acb794886086317e43c3c7d38397ca20da","facts":"180f46a2eeb65f3abde1d67f96ef9041d72e6b587da9c1761f4acefd73b791e5","request":"5d8858c11c38c2094eca6ca1c4ec3cbcc5c8e5285791d36deb3fe65efa24c8dd","sources":"10259771d8b7272c482315e317ea6a41b656fa71fda7052718d5917426ebc29f"},"case":"withdrawn","changed":["sources","evidence","budget"],"confirmations":[{"action":"cancel_reservation","arguments":{"booking":"Q7J4"},"event":"reply-17"}],"facts":{"days_since_purchase":6,"fare":"Saver","insurance":"active","reason":"illness"},"interpretations":[],"issues":["missing_evidence"],"limit":2200,"links":[{"basis":"defined term","kind":"definition","origin":"inferred","source":"fares#cancel-reservation","target":"glossary#fare-classes"},{"basis":"requirement + named rule","kind":"prerequisite","origin":"inferred","source":"fares#cancel-reservation","target":"operations#passenger-confirmation"}],"missing_facts":[],"mode":"scoped","passage_count":3,"passages":[{"document":"fares","end":121,"end_line":2,"heading":"Cancel reservation","line":2,"ref":"fares#cancel-reservation","revision":"12","source_sha256":"2d92d79710106ffd699a7b7557665878c33cca73d46442f8742feed2ba6810c5","start":21,"text":"After the first day, cancellation of a restricted fare is prohibited. Obtain passenger confirmation."},{"document":"glossary","end":76,"end_line":2,"heading":"Fare classes","line":2,"ref":"glossary#fare-classes","revision":"5","source_sha256":"2adacf425792992f3903c4648cb46c3b2a3eee4efaad2149d5c0059da1cd09c3","start":15,"text":"A restricted fare means a ticket marked Saver on the receipt."},{"document":"operations","end":124,"end_line":2,"heading":"Passenger confirmation","line":2,"ref":"operations#passenger-confirmation","revision":"8","source_sha256":"f8bf151073550654466c44cecc03bf6fd415ad2658c97bd8369425faced47198","start":25,"text":"The passenger must repeat the booking reference and confirm cancellation before the record changes."}],"reading":"Review missing or conflicting evidence","receipt":"90397feb8922d05aef5428c34f8e9d0fc41448142812bb96e79e24be0920238f","required":1487,"reserve":100,"unit":"utf8_bytes","used":1387}]}</script>
-<script>
-"use strict";
-const get=id=>document.getElementById(id), data=JSON.parse(get("trace").textContent);
-const steps=Object.fromEntries(data.steps.map(x=>[x.case,x]));
-const labels={covered:"Covered",uncovered:"Uncovered",unknown:"Unknown cover",amended:"Amended",withdrawn:"Withdrawn",tiny:"Tiny budget",full:"Full policy"};
-const copy={
-covered:"The policy covers illness under active insurance. The rider takes precedence over the Saver fare restriction.",
-uncovered:"The passenger has inactive insurance. The rider leaves the original restriction in place.",
-unknown:"The lookup returned no insurance status. Both interpretations remain possible until the host checks coverage.",
-tiny:"Even the smallest complete evidence request exceeds the limit. No message was sent or truncated.",
-full:"The entire approved policy fits this request, including unrelated airport sections.",
-amended:"The booking and passenger confirmation stayed the same. The insurer changed one condition while the review was paused.",
-withdrawn:"The insurance rider was removed. The earlier reading has expired and the host needs fresh evidence."};
-let selected,pane=0;
-const number=n=>n.toLocaleString("en-US");
-function el(tag,text,cls){
- const node=document.createElement(tag);
- if(text!==undefined)node.textContent=text;
- if(cls)node.className=cls;
- return node;
-}
-function action(label,fn,cls){
- const node=el("button",label,cls);node.onclick=fn;return node;
-}
-function source(p){
- const doc=data.sources.find(d=>d.id===p.document&&d.revision===p.revision);
- get("sourceTitle").textContent=doc.id+" · Revision "+doc.revision;
- const body=get("sourceText"),chars=Array.from(doc.text);
- body.replaceChildren(chars.slice(0,p.start).join(""),el("mark",chars.slice(p.start,p.end).join("")),chars.slice(p.end).join(""));
- get("digest").textContent="SHA-256  "+doc.sha256;
- get("source").showModal();
-}
-get("close").onclick=()=>get("source").close();
-function line(p){return p.document+" · r"+p.revision+" · "+(p.line===p.end_line?"Line "+p.line:"Lines "+p.line+"–"+p.end_line)}
-const stateLabel={possible:"Possible",applies:"Applies",excluded:"Excluded",unparsed:"Review"};
-function nameOf(ref){return selected.passages.find(p=>p.ref===ref)?.heading||ref}
-function detail(){
- const panel=get("detail");panel.replaceChildren();
- document.querySelectorAll("[data-pane]").forEach(b=>b.setAttribute("aria-pressed",String(+b.dataset.pane===pane)));
- if(pane===0){
-  if(!selected.passages.length)panel.append(el("p","No sendable request. The evidence and reserve require "+number(selected.required)+" bytes.","empty"));
-  for(const p of selected.passages){
-   const row=el("details"), head=el("summary"), body=el("div",undefined,"extract");
-   const st=selected.interpretations.find(x=>x.ref===p.ref);
-   const kinds=[...new Set(selected.links.filter(x=>x.target===p.ref).map(x=>x.kind))];
-   const tag=st?stateLabel[st.state]:kinds[0]|| (p.ref==="fares#cancel-reservation"?"Main rule":"Full policy");
-   head.append(el("strong",p.heading||p.document),el("span",tag[0].toUpperCase()+tag.slice(1),st?.state==="applies"?"overline":"note"),el("small",line(p)));
-   body.append(el("p",p.text),action("Open source · characters "+p.start+"–"+p.end,()=>source(p),"link"));
-   row.append(head,body);panel.append(row);
-  }
- }else if(pane===1){
-  if(!selected.links.length)panel.append(el("p","No relationships in this case.","empty"));
-  selected.links.forEach(l=>{
-   const row=el("div",undefined,"plain");
-   row.append(el("h3",nameOf(l.source)+" → "+nameOf(l.target)),el("p",l.kind+" · "+l.origin+" from "+l.basis));
-   panel.append(row);
-  });
- }else{
-  const fields=[["receipt",selected.receipt],...Object.entries(selected.binding)];
-  fields.forEach(([key,hash])=>{
-   const row=el("div",undefined,"plain");
-   const changed=selected.changed.includes(key);
-   row.append(el("h3",key[0].toUpperCase()+key.slice(1)+(changed?" · changed":""),changed?"overline":""),el("code",hash));
-   panel.append(row);
-  });
- }
-}
-function revision(){
- const area=get("revision");area.replaceChildren();
- if(!["amended","covered"].includes(selected.case))return;
- const title=el("div",undefined,"section-head"), grid=el("div",undefined,"compare");
- title.append(el("h2","Insurance exception"),el("span","One condition changed","note"));
- for(const key of ["covered","amended"]){
-  const step=steps[key], p=step.passages.find(p=>p.ref==="insurance#medical-waiver");
-  const cell=el("div",undefined,"comparison"), before=key==="covered";
-  cell.append(el("p",(before?"Before pause":"On resume")+" · Revision "+p.revision,"kicker"),el("h3",step.reading));
-  const quote=el("blockquote"), word=before?"illness":"evacuation";
-  const i=p.text.indexOf(word);
-  quote.append(p.text.slice(0,i),el(before?"del":"mark",word),p.text.slice(i+word.length));
-  cell.append(quote,action("Read "+line(p),()=>source(p)));
-  grid.append(cell);
- }
- area.append(title,grid);
-}
-function display(key){
- selected=steps[key]||steps.amended;
- const current=selected.case, f=selected.facts;
- document.querySelectorAll("[data-case]").forEach(b=>b.setAttribute("aria-current",String(b.dataset.case===current)));
- get("headline").textContent=selected.reading;
- get("operation").textContent="Booking "+selected.arguments.booking+"  /  "+labels[current]+"  /  "+selected.action;
- get("explain").textContent=copy[current];
- const next=current==="amended"?"covered":"amended";
- get("swap").textContent=next==="covered"?"View before pause":"View amendment";
- get("swap").onclick=()=>{location.hash=next};
- const facts=get("facts");facts.replaceChildren();
- for(const [name,value] of [["Fare",f.fare],["Insurance",f.insurance||"Unknown"],["Reason",f.reason],["Confirmation",selected.confirmations[0].event]]){
-  const group=el("div");group.append(el("dt",name),el("dd",value[0].toUpperCase()+value.slice(1)));facts.append(group);
- }
- const size=el("div"),meter=el("div",undefined,"meter"),used=el("span"),reserved=el("i");
- size.id="budget";used.style.width=100*selected.used/selected.limit+"%";
- reserved.style.width=100*selected.reserve/selected.limit+"%";meter.append(used,reserved);
- size.append(el("dt","Request · "+number(selected.reserve)+" B reserved"),el("dd",number(selected.used)+" / "+number(selected.limit)+" B"),meter);
- facts.append(size);
- revision();
- get("evidenceTitle").textContent="Evidence for this request";
- get("usage").textContent=number(selected.passage_count)+" passages · "+({scoped:"Selected policy",full:"Full policy",none:"No request"})[selected.mode];
- get("issues").textContent=selected.issues.map(s=>s.replaceAll("_"," ")).join(" · ");
- detail();
-}
-let n=0;
-for(const [label,keys] of [["Insurance",["covered","uncovered","unknown"]],["Policy change",["amended","withdrawn"]],["Request size",["tiny","full"]]]){
- if(n)get("cases").append(el("div",undefined,"spacer"));
- get("cases").append(el("h2",label));
- for(const key of keys){
-  const button=action(labels[key],()=>{location.hash=key});
-  button.prepend(el("span",String(++n).padStart(2,"0")));button.dataset.case=key;
-  get("cases").append(button);
- }
-}
-get("cases").append(el("p","Choose a case to inspect its sources and the facts available at review."));
-document.querySelectorAll("[data-pane]").forEach(b=>b.onclick=()=>{pane=Number(b.dataset.pane);detail()});
-window.addEventListener("hashchange",()=>display(location.hash.slice(1)));
-display(location.hash.slice(1));
-</script>
-</body></html>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'"
+    />
+    <title>Policy Scope · Cancellation replay</title>
+    <style>
+      :root {
+        --ink: #171f23;
+        --muted: #536168;
+        --border: #dce4e6;
+        --frame: #f1f5f6;
+        --active: #e1e8ea;
+        --teal: #126375;
+        --mint: #d5efeb;
+        --old: #f7e6de;
+        --rust: #874321;
+        font:
+          15px/1.47 -apple-system,
+          BlinkMacSystemFont,
+          "Segoe UI",
+          Arial,
+          sans-serif;
+        color: var(--ink);
+        background: var(--frame);
+        font-variant-numeric: tabular-nums;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body,
+      h1,
+      h2,
+      h3,
+      p,
+      blockquote,
+      pre,
+      dl,
+      dd {
+        margin: 0;
+      }
+      button,
+      a,
+      summary {
+        color: inherit;
+      }
+      button {
+        font: inherit;
+        background: none;
+        cursor: pointer;
+        border: 0;
+        text-align: left;
+        border-radius: 6px;
+      }
+      a {
+        color: var(--teal);
+        text-underline-offset: 3px;
+      }
+      button:hover,
+      summary:hover {
+        background: #edf2f3;
+      }
+      button:focus-visible,
+      a:focus-visible,
+      summary:focus-visible {
+        outline: 3px solid var(--teal);
+        outline-offset: 3px;
+      }
+      button,
+      summary {
+        min-height: 36px;
+      }
+      button:disabled {
+        cursor: default;
+      }
+      code,
+      pre,
+      .mono {
+        font:
+          13px/1.6 ui-monospace,
+          SFMono-Regular,
+          Consolas,
+          monospace;
+        overflow-wrap: anywhere;
+      }
+      header {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        height: 52px;
+        padding: 0 24px;
+      }
+      header strong {
+        font-size: 17px;
+        letter-spacing: -0.35px;
+      }
+      header svg {
+        color: var(--teal);
+      }
+      header span {
+        font-size: 13px;
+        color: var(--muted);
+        border-left: 1px solid #bfcccf;
+        padding-left: 16px;
+      }
+      header span:last-child {
+        margin-left: auto;
+        border: 0;
+      }
+      main {
+        display: grid;
+        grid-template-columns: 216px minmax(0, 1fr);
+        padding: 0 8px 8px 0;
+      }
+      nav {
+        padding: 24px 12px 0 16px;
+      }
+      nav h2 {
+        font-size: 12px;
+        line-height: 20px;
+        color: var(--muted);
+        margin: 0 8px 8px;
+      }
+      nav button {
+        display: flex;
+        gap: 12px;
+        align-items: center;
+        width: 100%;
+        padding: 10px 8px;
+        margin: 2px 0;
+        font-size: 14px;
+      }
+      nav button span {
+        font-size: 12px;
+        color: var(--muted);
+      }
+      nav button[aria-current="true"] {
+        background: var(--active);
+        font-weight: 600;
+      }
+      nav button:hover {
+        background: #e7edef;
+      }
+      nav .spacer {
+        height: 24px;
+      }
+      nav p {
+        font-size: 13px;
+        color: var(--muted);
+        margin: 28px 8px;
+        line-height: 1.6;
+      }
+      article {
+        background: white;
+        border: 1px solid var(--border);
+        border-radius: 16px;
+        min-height: calc(100vh - 60px);
+        padding: 32px clamp(24px, 3vw, 56px) 40px;
+        min-width: 0;
+      }
+      #body {
+        max-width: 1240px;
+        margin: auto;
+      }
+      .lead,
+      .row,
+      .section-head {
+        display: flex;
+        justify-content: space-between;
+        gap: 16px;
+        align-items: center;
+      }
+      .lead {
+        align-items: flex-start;
+      }
+      .operation,
+      .note,
+      .version,
+      dt,
+      small {
+        color: var(--muted);
+        font-size: 13px;
+      }
+      .operation,
+      .version {
+        font-weight: 500;
+      }
+      h1 {
+        font-size: clamp(23px, 2vw, 30px);
+        letter-spacing: -0.65px;
+        font-weight: 600;
+        line-height: 1.22;
+        margin: 6px 0 8px;
+      }
+      h2 {
+        font-size: 16px;
+        font-weight: 600;
+        letter-spacing: -0.2px;
+      }
+      h3 {
+        font-size: 14px;
+        font-weight: 600;
+      }
+      #explain {
+        max-width: 720px;
+        color: var(--muted);
+        font-size: 14px;
+      }
+      .primary {
+        background: var(--ink);
+        color: white;
+        white-space: nowrap;
+        font-weight: 500;
+        padding: 8px 16px;
+        margin-top: 4px;
+        font-size: 14px;
+      }
+      .primary:hover {
+        background: #34464d;
+      }
+      .facts {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 12px clamp(24px, 4vw, 64px);
+        margin: 28px 0;
+        padding: 16px 0;
+        border-block: 1px solid var(--border);
+      }
+      dt {
+        margin-bottom: 4px;
+      }
+      dd {
+        font-size: 15px;
+        font-weight: 500;
+      }
+      #budget {
+        margin-left: auto;
+        min-width: 180px;
+      }
+      .meter {
+        display: flex;
+        overflow: hidden;
+        background: var(--frame);
+        border-radius: 3px;
+        height: 5px;
+        margin-top: 8px;
+      }
+      .meter span {
+        background: var(--teal);
+      }
+      .meter i {
+        background: #acbabe;
+      }
+      .compare {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        border: 1px solid var(--border);
+        border-radius: 10px;
+        margin: 12px 0 28px;
+        overflow: hidden;
+      }
+      .comparison {
+        padding: 20px 24px;
+      }
+      .comparison:first-child {
+        border-right: 1px solid var(--border);
+        background: #fafbfb;
+      }
+      .comparison h3 {
+        margin: 4px 0 14px;
+        font-size: 17px;
+        line-height: 1.35;
+      }
+      .comparison button,
+      .link {
+        font-size: 13px;
+        color: var(--teal);
+        padding: 4px 0;
+        text-decoration: underline;
+        text-underline-offset: 3px;
+      }
+      .comparison button {
+        margin-top: 8px;
+      }
+      blockquote {
+        font:
+          18px/1.52 Georgia,
+          "Times New Roman",
+          serif;
+        max-width: 60ch;
+      }
+      mark,
+      del {
+        color: #114f57;
+        background: var(--mint);
+        border-radius: 2px;
+        padding: 0 2px;
+      }
+      del {
+        color: var(--rust);
+        background: var(--old);
+      }
+      .section-head {
+        flex-wrap: wrap;
+        margin-bottom: 12px;
+      }
+      .tabs {
+        display: flex;
+        gap: 20px;
+        border-bottom: 1px solid var(--border);
+        margin-top: 8px;
+      }
+      .tabs button {
+        color: var(--muted);
+        padding: 8px 0;
+        border-radius: 0;
+        border-bottom: 2px solid transparent;
+        font-size: 14px;
+      }
+      .tabs button[aria-pressed="true"] {
+        color: var(--ink);
+        font-weight: 600;
+        border-bottom-color: var(--teal);
+      }
+      .tabs button:hover {
+        background: none;
+        color: var(--teal);
+      }
+      #detail {
+        min-width: 0;
+      }
+      details {
+        border-bottom: 1px solid var(--border);
+      }
+      summary {
+        cursor: pointer;
+        padding: 14px 4px;
+        list-style: none;
+        display: grid;
+        grid-template-columns: 16px minmax(140px, 1.5fr) minmax(116px, 1fr) 1fr;
+        gap: 12px;
+        align-items: center;
+        font-size: 14px;
+      }
+      summary::-webkit-details-marker {
+        display: none;
+      }
+      summary:before {
+        content: "›";
+        font-size: 18px;
+        line-height: 1;
+        text-align: center;
+        color: var(--muted);
+      }
+      details[open] summary:before {
+        transform: rotate(90deg);
+      }
+      summary small {
+        text-align: right;
+      }
+      .extract {
+        margin: 0 0 16px 32px;
+      }
+      .extract p {
+        white-space: pre-wrap;
+        overflow-wrap: anywhere;
+        max-width: 80ch;
+        margin-bottom: 8px;
+      }
+      .interpretation {
+        font-size: 13px;
+        color: var(--teal);
+        font-weight: 500;
+      }
+      .plain {
+        padding: 16px 0;
+        border-bottom: 1px solid var(--border);
+        overflow-wrap: anywhere;
+      }
+      .plain p {
+        margin-top: 6px;
+        color: var(--muted);
+        font-size: 14px;
+      }
+      .plain code {
+        display: block;
+        margin: 4px 0;
+      }
+      .empty {
+        border: 1px dashed #adc0c5;
+        border-radius: 8px;
+        padding: 24px;
+        margin-top: 20px;
+      }
+      #issues {
+        font-size: 14px;
+        color: var(--rust);
+        margin-top: 8px;
+      }
+      .reading {
+        padding: 20px 0 4px;
+      }
+      .reading h3 {
+        margin-bottom: 6px;
+      }
+      .reading blockquote {
+        font-size: 18px;
+      }
+      dialog {
+        width: min(680px, 92vw);
+        max-height: 85vh;
+        border: 1px solid var(--border);
+        padding: 28px;
+        border-radius: 12px;
+        color: var(--ink);
+      }
+      dialog::backdrop {
+        background: #17252966;
+      }
+      dialog pre {
+        white-space: pre-wrap;
+        line-height: 1.8;
+        margin: 20px 0;
+      }
+      dialog code {
+        font-size: 12px;
+        color: var(--muted);
+      }
+      dialog button {
+        padding: 6px 12px;
+        background: var(--frame);
+      }
+      footer {
+        margin-top: 28px;
+        color: var(--muted);
+        font-size: 12px;
+        line-height: 1.6;
+      }
+      @media (max-width: 990px) {
+        main {
+          grid-template-columns: 182px minmax(0, 1fr);
+        }
+        nav {
+          padding-left: 8px;
+        }
+        nav button {
+          gap: 8px;
+        }
+        .facts {
+          gap: 16px 24px;
+        }
+        #budget {
+          margin-left: 0;
+        }
+        .comparison {
+          padding: 16px;
+        }
+        blockquote {
+          font-size: 17px;
+        }
+        .lead {
+          flex-wrap: wrap;
+        }
+      }
+      @media (max-width: 760px) {
+        header {
+          padding: 0 16px;
+          gap: 8px;
+        }
+        header span:last-child {
+          display: none;
+        }
+        main {
+          display: block;
+          padding: 0 6px 8px;
+        }
+        nav {
+          display: flex;
+          align-items: center;
+          gap: 4px;
+          padding: 4px 6px 14px;
+          overflow-x: auto;
+          scrollbar-width: thin;
+        }
+        nav button {
+          width: auto;
+          white-space: nowrap;
+          padding: 8px 12px;
+          min-height: 40px;
+        }
+        nav h2,
+        nav p,
+        nav .spacer,
+        nav button span {
+          display: none;
+        }
+        article {
+          padding: 20px 16px 28px;
+          border-radius: 12px;
+        }
+        h1 {
+          font-size: 23px;
+        }
+        .lead {
+          gap: 8px;
+        }
+        .facts {
+          display: grid;
+          grid-template-columns: 1fr 1fr;
+          margin: 20px 0;
+          gap: 16px;
+        }
+        .compare {
+          display: block;
+        }
+        .comparison:first-child {
+          border: 0;
+          border-bottom: 1px solid var(--border);
+        }
+        #budget {
+          grid-column: 1/-1;
+          min-width: 0;
+        }
+        .tabs {
+          gap: 18px;
+        }
+        .tabs button {
+          font-size: 13px;
+          min-height: 44px;
+        }
+        summary {
+          grid-template-columns: 12px 1fr auto;
+          gap: 6px 10px;
+        }
+        summary small {
+          grid-column: 2/-1;
+          text-align: left;
+        }
+        .extract {
+          margin-left: 22px;
+        }
+        .section-head {
+          gap: 4px;
+        }
+        .primary {
+          padding: 9px 12px;
+        }
+        .plain code {
+          font-size: 12px;
+        }
+        dialog {
+          padding: 20px;
+        }
+      }
+      @media print {
+        header,
+        nav,
+        button {
+          display: none;
+        }
+        main,
+        .compare,
+        article {
+          display: block;
+          border: 0;
+          padding: 0;
+        }
+        .comparison {
+          break-inside: avoid;
+        }
+        body {
+          background: white;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <svg
+        aria-hidden="true"
+        width="26"
+        height="26"
+        viewBox="0 0 26 26"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2"
+      >
+        <path d="M8 3H3v20h5m10 0h5V3h-5M7 9h12M7 13h9M7 17h6" /></svg
+      ><strong>Policy Scope</strong><span>Cancellation replay</span
+      ><span>Synthetic airline · Offline</span>
+    </header>
+    <main>
+      <nav id="cases" aria-label="Replay cases"></nav>
+      <article>
+        <div id="body">
+          <div class="lead">
+            <div>
+              <p class="operation" id="operation"></p>
+              <h1 id="headline" aria-live="polite"></h1>
+              <p id="explain"></p>
+            </div>
+            <button class="primary" id="swap"></button>
+          </div>
+          <dl class="facts" id="facts"></dl>
+          <section id="revision"></section>
+          <div class="section-head">
+            <h2 id="evidenceTitle"></h2>
+            <span id="usage" class="note"></span>
+          </div>
+          <div id="issues"></div>
+          <div class="tabs" aria-label="Evidence details">
+            <button aria-pressed="true" data-pane="0">Passages</button
+            ><button aria-pressed="false" data-pane="1">Relationships</button
+            ><button aria-pressed="false" data-pane="2">Bindings</button>
+          </div>
+          <div id="detail"></div>
+          <footer>
+            This fictional example changes no booking. The host evaluates
+            permissions and controls dispatch. Request size includes the
+            complete UTF-8 JSON body. The reserve is shown separately.
+          </footer>
+        </div>
+      </article>
+    </main>
+    <dialog id="source">
+      <div class="row">
+        <h2 id="sourceTitle"></h2>
+        <button id="close">Close</button>
+      </div>
+      <pre id="sourceText"></pre>
+      <code id="digest"></code>
+    </dialog>
+    <script id="trace" type="application/json">
+      {"format":"policy-scope.airline.v1","sources":[{"id":"fares","revision":"12","sha256":"2d92d79710106ffd699a7b7557665878c33cca73d46442f8742feed2ba6810c5","text":"# Cancel reservation\nAfter the first day, cancellation of a restricted fare is prohibited. Obtain passenger confirmation.\n\n# Change departure\nDate changes need a seat in the same cabin. Retain the original booking reference.\n"},{"id":"glossary","revision":"5","sha256":"2adacf425792992f3903c4648cb46c3b2a3eee4efaad2149d5c0059da1cd09c3","text":"# Fare classes\nA restricted fare means a ticket marked Saver on the receipt.\n"},{"id":"operations","revision":"8","sha256":"f8bf151073550654466c44cecc03bf6fd415ad2658c97bd8369425faced47198","text":"# Passenger confirmation\nThe passenger must repeat the booking reference and confirm cancellation before the record changes.\n"},{"id":"insurance","revision":"3","sha256":"f2d6debc7b3480c5d199d4dfeecf1a9eed330107dbbaa00bcbc0d9cdf576a063","text":"# Medical waiver\nAs an exception to Cancel reservation, a refund is permitted when insurance is active and reason is illness. This waiver overrides Cancel reservation.\n\n# Lapsed cover\nThe exception to Cancel reservation is denied when insurance is inactive.\n"},{"id":"airport","revision":"9","sha256":"e9c64bc459ea1d9c1b4d629d2ca336d41c91f5b06ec21aec914466e22f31d34e","text":"# Delayed baggage\nFor a missing bag, record the tag number from the claim slip. Retain a delivery address and a local phone number. Trace the last scanned airport and send the passenger a case reference. The customer can update their address until the bag leaves the depot.\n\n# Seat assignment\nA window seat can be requested at check-in. Families may ask to be seated together. At a gate change, verify the aircraft layout and keep the boarding group stated on the most recent boarding pass.\n\n# Group travel\nBookings of ten or more passengers belong to the group desk. The group lead may update the contact number and receive flight notices. Passengers still receive individual boarding documents.\n\n# Connections\nFor a passenger connecting between terminals, confirm the transfer time and the terminal printed on the onward boarding pass. Overnight connections may require collecting checked baggage. The arrival desk can provide directions to the next terminal.\n\n# Lounge access\nDay passes apply to a single visit. Each guest must hold a same-day boarding pass. A pass may be purchased at reception during posted hours. Guests may leave and return during the visit by showing the receipt.\n"},{"id":"insurance","revision":"4","sha256":"1c9552c143ddff20d1f38d3383d78fb9f88cad23f038e320bdfeb6f003feafc9","text":"# Medical waiver\nAs an exception to Cancel reservation, a refund is permitted when insurance is active and reason is evacuation. This waiver overrides Cancel reservation.\n\n# Lapsed cover\nThe exception to Cancel reservation is denied when insurance is inactive.\n"}],"steps":[{"action":"cancel_reservation","arguments":{"booking":"Q7J4"},"binding":{"action":"d2d52b976145b01cf0ff53ced3797db1ab7806ad21f9523e96bc0cd339cd0405","arguments":"b2daa35b7778a916ed69527e3b38b874628c74312b42e5964654ff99ed3229ff","budget":"0d3c1826d55b457835abacd9c0920fb3f36b703e4e73d8d4fb5f4969df81b9eb","caller":"004fe0321a4ff68a81786a2eb69e3c0938883984b03d282fb3e7494e37c59165","confirmations":"1142d6acc12058c374662a93bf4ea5b181be349d0f7f956bd73783fc0f6b3810","evidence":"681182c2e9afc2e7ffe6bd07231e907e3dd693353e5b314337cee28aabe12a67","facts":"180f46a2eeb65f3abde1d67f96ef9041d72e6b587da9c1761f4acefd73b791e5","request":"5d8858c11c38c2094eca6ca1c4ec3cbcc5c8e5285791d36deb3fe65efa24c8dd","sources":"f2de61652608b1b9ce0cf9681fa2eb0b1ec9ccfd8764a0c506385ddfa7aba24e"},"case":"covered","changed":[],"confirmations":[{"action":"cancel_reservation","arguments":{"booking":"Q7J4"},"event":"reply-17"}],"facts":{"days_since_purchase":6,"fare":"Saver","insurance":"active","reason":"illness"},"interpretations":[{"origin":"inferred","ref":"insurance#lapsed-cover","state":"excluded","tests":[{"negate":false,"path":"/insurance","value":"inactive"}]},{"origin":"inferred","ref":"insurance#medical-waiver","state":"applies","tests":[{"negate":false,"path":"/insurance","value":"active"},{"negate":false,"path":"/reason","value":"illness"}]}],"issues":[],"limit":2200,"links":[{"basis":"defined term","kind":"definition","origin":"inferred","source":"fares#cancel-reservation","target":"glossary#fare-classes"},{"basis":"exception language + named rule","kind":"exception","origin":"inferred","source":"fares#cancel-reservation","target":"insurance#lapsed-cover"},{"basis":"exception language + named rule","kind":"exception","origin":"inferred","source":"fares#cancel-reservation","target":"insurance#medical-waiver"},{"basis":"priority language + named rule","kind":"precedence","origin":"inferred","source":"fares#cancel-reservation","target":"insurance#medical-waiver"},{"basis":"requirement + named rule","kind":"prerequisite","origin":"inferred","source":"fares#cancel-reservation","target":"operations#passenger-confirmation"}],"missing_facts":[],"mode":"scoped","passage_count":5,"passages":[{"document":"fares","end":121,"end_line":2,"heading":"Cancel reservation","line":2,"ref":"fares#cancel-reservation","revision":"12","source_sha256":"2d92d79710106ffd699a7b7557665878c33cca73d46442f8742feed2ba6810c5","start":21,"text":"After the first day, cancellation of a restricted fare is prohibited. Obtain passenger confirmation."},{"document":"glossary","end":76,"end_line":2,"heading":"Fare classes","line":2,"ref":"glossary#fare-classes","revision":"5","source_sha256":"2adacf425792992f3903c4648cb46c3b2a3eee4efaad2149d5c0059da1cd09c3","start":15,"text":"A restricted fare means a ticket marked Saver on the receipt."},{"document":"insurance","end":257,"end_line":5,"heading":"Lapsed cover","line":5,"ref":"insurance#lapsed-cover","revision":"3","source_sha256":"f2d6debc7b3480c5d199d4dfeecf1a9eed330107dbbaa00bcbc0d9cdf576a063","start":184,"text":"The exception to Cancel reservation is denied when insurance is inactive."},{"document":"insurance","end":167,"end_line":2,"heading":"Medical waiver","line":2,"ref":"insurance#medical-waiver","revision":"3","source_sha256":"f2d6debc7b3480c5d199d4dfeecf1a9eed330107dbbaa00bcbc0d9cdf576a063","start":17,"text":"As an exception to Cancel reservation, a refund is permitted when insurance is active and reason is illness. This waiver overrides Cancel reservation."},{"document":"operations","end":124,"end_line":2,"heading":"Passenger confirmation","line":2,"ref":"operations#passenger-confirmation","revision":"8","source_sha256":"f8bf151073550654466c44cecc03bf6fd415ad2658c97bd8369425faced47198","start":25,"text":"The passenger must repeat the booking reference and confirm cancellation before the record changes."}],"reading":"Medical waiver applies","receipt":"be402dcb0d0b3ea45ec6d64db1c5514fe77b9f1a3a8dff90c92eef6bef530c2e","required":1634,"reserve":100,"unit":"utf8_bytes","used":1534},{"action":"cancel_reservation","arguments":{"booking":"Q7J4"},"binding":{"action":"d2d52b976145b01cf0ff53ced3797db1ab7806ad21f9523e96bc0cd339cd0405","arguments":"b2daa35b7778a916ed69527e3b38b874628c74312b42e5964654ff99ed3229ff","budget":"0d3c1826d55b457835abacd9c0920fb3f36b703e4e73d8d4fb5f4969df81b9eb","caller":"004fe0321a4ff68a81786a2eb69e3c0938883984b03d282fb3e7494e37c59165","confirmations":"1142d6acc12058c374662a93bf4ea5b181be349d0f7f956bd73783fc0f6b3810","evidence":"c6879dbe8e04e3ac8f80d649271459e1f2ee3a2012e3a11f71f6c03a0ffa83c4","facts":"4f402d54be42d0b8b03e881860fde6c3ef6982efdd3ba9095c8aaca0e26a8b33","request":"fb6fe5049e419521a331307a8753b03e61ccc0372204045e93b6dffcf142433a","sources":"f2de61652608b1b9ce0cf9681fa2eb0b1ec9ccfd8764a0c506385ddfa7aba24e"},"case":"uncovered","changed":[],"confirmations":[{"action":"cancel_reservation","arguments":{"booking":"Q7J4"},"event":"reply-17"}],"facts":{"days_since_purchase":6,"fare":"Saver","insurance":"inactive","reason":"illness"},"interpretations":[{"origin":"inferred","ref":"insurance#lapsed-cover","state":"applies","tests":[{"negate":false,"path":"/insurance","value":"inactive"}]},{"origin":"inferred","ref":"insurance#medical-waiver","state":"excluded","tests":[{"negate":false,"path":"/insurance","value":"active"},{"negate":false,"path":"/reason","value":"illness"}]}],"issues":[],"limit":2200,"links":[{"basis":"defined term","kind":"definition","origin":"inferred","source":"fares#cancel-reservation","target":"glossary#fare-classes"},{"basis":"exception language + named rule","kind":"exception","origin":"inferred","source":"fares#cancel-reservation","target":"insurance#lapsed-cover"},{"basis":"exception language + named rule","kind":"exception","origin":"inferred","source":"fares#cancel-reservation","target":"insurance#medical-waiver"},{"basis":"priority language + named rule","kind":"precedence","origin":"inferred","source":"fares#cancel-reservation","target":"insurance#medical-waiver"},{"basis":"requirement + named rule","kind":"prerequisite","origin":"inferred","source":"fares#cancel-reservation","target":"operations#passenger-confirmation"}],"missing_facts":[],"mode":"scoped","passage_count":5,"passages":[{"document":"fares","end":121,"end_line":2,"heading":"Cancel reservation","line":2,"ref":"fares#cancel-reservation","revision":"12","source_sha256":"2d92d79710106ffd699a7b7557665878c33cca73d46442f8742feed2ba6810c5","start":21,"text":"After the first day, cancellation of a restricted fare is prohibited. Obtain passenger confirmation."},{"document":"glossary","end":76,"end_line":2,"heading":"Fare classes","line":2,"ref":"glossary#fare-classes","revision":"5","source_sha256":"2adacf425792992f3903c4648cb46c3b2a3eee4efaad2149d5c0059da1cd09c3","start":15,"text":"A restricted fare means a ticket marked Saver on the receipt."},{"document":"insurance","end":257,"end_line":5,"heading":"Lapsed cover","line":5,"ref":"insurance#lapsed-cover","revision":"3","source_sha256":"f2d6debc7b3480c5d199d4dfeecf1a9eed330107dbbaa00bcbc0d9cdf576a063","start":184,"text":"The exception to Cancel reservation is denied when insurance is inactive."},{"document":"insurance","end":167,"end_line":2,"heading":"Medical waiver","line":2,"ref":"insurance#medical-waiver","revision":"3","source_sha256":"f2d6debc7b3480c5d199d4dfeecf1a9eed330107dbbaa00bcbc0d9cdf576a063","start":17,"text":"As an exception to Cancel reservation, a refund is permitted when insurance is active and reason is illness. This waiver overrides Cancel reservation."},{"document":"operations","end":124,"end_line":2,"heading":"Passenger confirmation","line":2,"ref":"operations#passenger-confirmation","revision":"8","source_sha256":"f8bf151073550654466c44cecc03bf6fd415ad2658c97bd8369425faced47198","start":25,"text":"The passenger must repeat the booking reference and confirm cancellation before the record changes."}],"reading":"Fare restriction stands","receipt":"e56805f180075839dcb2ef4444d3f3eb2c2e5008b2461ba2700093a7913173da","required":1636,"reserve":100,"unit":"utf8_bytes","used":1536},{"action":"cancel_reservation","arguments":{"booking":"Q7J4"},"binding":{"action":"d2d52b976145b01cf0ff53ced3797db1ab7806ad21f9523e96bc0cd339cd0405","arguments":"b2daa35b7778a916ed69527e3b38b874628c74312b42e5964654ff99ed3229ff","budget":"0d3c1826d55b457835abacd9c0920fb3f36b703e4e73d8d4fb5f4969df81b9eb","caller":"004fe0321a4ff68a81786a2eb69e3c0938883984b03d282fb3e7494e37c59165","confirmations":"1142d6acc12058c374662a93bf4ea5b181be349d0f7f956bd73783fc0f6b3810","evidence":"75ab7821357ce8c38cd3425586e2fb78fb716e0f2e3d1144bea9a5143c55454c","facts":"e1087b10b4aaaa3ea87f8dda06d76d1ecb4ef54b364ffe98c4f5dfec69999c4d","request":"27754ff1eb8fb72608c47ac29ddd4129f673a78adb84cfba2c28d083c5c4c096","sources":"f2de61652608b1b9ce0cf9681fa2eb0b1ec9ccfd8764a0c506385ddfa7aba24e"},"case":"unknown","changed":[],"confirmations":[{"action":"cancel_reservation","arguments":{"booking":"Q7J4"},"event":"reply-17"}],"facts":{"days_since_purchase":6,"fare":"Saver","reason":"illness"},"interpretations":[{"origin":"inferred","ref":"insurance#lapsed-cover","state":"possible","tests":[{"negate":false,"path":"/insurance","value":"inactive"}]},{"origin":"inferred","ref":"insurance#medical-waiver","state":"possible","tests":[{"negate":false,"path":"/insurance","value":"active"},{"negate":false,"path":"/reason","value":"illness"}]}],"issues":["conflicting_evidence","missing_facts"],"limit":2200,"links":[{"basis":"defined term","kind":"definition","origin":"inferred","source":"fares#cancel-reservation","target":"glossary#fare-classes"},{"basis":"exception language + named rule","kind":"exception","origin":"inferred","source":"fares#cancel-reservation","target":"insurance#lapsed-cover"},{"basis":"exception language + named rule","kind":"exception","origin":"inferred","source":"fares#cancel-reservation","target":"insurance#medical-waiver"},{"basis":"priority language + named rule","kind":"precedence","origin":"inferred","source":"fares#cancel-reservation","target":"insurance#medical-waiver"},{"basis":"requirement + named rule","kind":"prerequisite","origin":"inferred","source":"fares#cancel-reservation","target":"operations#passenger-confirmation"}],"missing_facts":["/insurance"],"mode":"scoped","passage_count":5,"passages":[{"document":"fares","end":121,"end_line":2,"heading":"Cancel reservation","line":2,"ref":"fares#cancel-reservation","revision":"12","source_sha256":"2d92d79710106ffd699a7b7557665878c33cca73d46442f8742feed2ba6810c5","start":21,"text":"After the first day, cancellation of a restricted fare is prohibited. Obtain passenger confirmation."},{"document":"glossary","end":76,"end_line":2,"heading":"Fare classes","line":2,"ref":"glossary#fare-classes","revision":"5","source_sha256":"2adacf425792992f3903c4648cb46c3b2a3eee4efaad2149d5c0059da1cd09c3","start":15,"text":"A restricted fare means a ticket marked Saver on the receipt."},{"document":"insurance","end":257,"end_line":5,"heading":"Lapsed cover","line":5,"ref":"insurance#lapsed-cover","revision":"3","source_sha256":"f2d6debc7b3480c5d199d4dfeecf1a9eed330107dbbaa00bcbc0d9cdf576a063","start":184,"text":"The exception to Cancel reservation is denied when insurance is inactive."},{"document":"insurance","end":167,"end_line":2,"heading":"Medical waiver","line":2,"ref":"insurance#medical-waiver","revision":"3","source_sha256":"f2d6debc7b3480c5d199d4dfeecf1a9eed330107dbbaa00bcbc0d9cdf576a063","start":17,"text":"As an exception to Cancel reservation, a refund is permitted when insurance is active and reason is illness. This waiver overrides Cancel reservation."},{"document":"operations","end":124,"end_line":2,"heading":"Passenger confirmation","line":2,"ref":"operations#passenger-confirmation","revision":"8","source_sha256":"f8bf151073550654466c44cecc03bf6fd415ad2658c97bd8369425faced47198","start":25,"text":"The passenger must repeat the booking reference and confirm cancellation before the record changes."}],"reading":"Ask for insurance","receipt":"ad64489ea6885c30e91b0ca7c5c4afae4f0e20f01b0597129b7365dbb687901d","required":1609,"reserve":100,"unit":"utf8_bytes","used":1509},{"action":"cancel_reservation","arguments":{"booking":"Q7J4"},"binding":{"action":"d2d52b976145b01cf0ff53ced3797db1ab7806ad21f9523e96bc0cd339cd0405","arguments":"b2daa35b7778a916ed69527e3b38b874628c74312b42e5964654ff99ed3229ff","budget":"974a3ca22fdd86003366fc19504387c9e46e3d2a95cc3f26f1dcc68cc5a689cf","caller":"004fe0321a4ff68a81786a2eb69e3c0938883984b03d282fb3e7494e37c59165","confirmations":"1142d6acc12058c374662a93bf4ea5b181be349d0f7f956bd73783fc0f6b3810","evidence":"a5ed5ad5c58c2108e51a23400bdf7466c4c0df74d27eb3c2bf7d8f2fca4a7ad2","facts":"180f46a2eeb65f3abde1d67f96ef9041d72e6b587da9c1761f4acefd73b791e5","request":"5d8858c11c38c2094eca6ca1c4ec3cbcc5c8e5285791d36deb3fe65efa24c8dd","sources":"f2de61652608b1b9ce0cf9681fa2eb0b1ec9ccfd8764a0c506385ddfa7aba24e"},"case":"tiny","changed":[],"confirmations":[{"action":"cancel_reservation","arguments":{"booking":"Q7J4"},"event":"reply-17"}],"facts":{"days_since_purchase":6,"fare":"Saver","insurance":"active","reason":"illness"},"interpretations":[{"origin":"inferred","ref":"insurance#lapsed-cover","state":"excluded","tests":[{"negate":false,"path":"/insurance","value":"inactive"}]},{"origin":"inferred","ref":"insurance#medical-waiver","state":"applies","tests":[{"negate":false,"path":"/insurance","value":"active"},{"negate":false,"path":"/reason","value":"illness"}]}],"issues":["insufficient_space"],"limit":120,"links":[{"basis":"defined term","kind":"definition","origin":"inferred","source":"fares#cancel-reservation","target":"glossary#fare-classes"},{"basis":"exception language + named rule","kind":"exception","origin":"inferred","source":"fares#cancel-reservation","target":"insurance#lapsed-cover"},{"basis":"exception language + named rule","kind":"exception","origin":"inferred","source":"fares#cancel-reservation","target":"insurance#medical-waiver"},{"basis":"priority language + named rule","kind":"precedence","origin":"inferred","source":"fares#cancel-reservation","target":"insurance#medical-waiver"},{"basis":"requirement + named rule","kind":"prerequisite","origin":"inferred","source":"fares#cancel-reservation","target":"operations#passenger-confirmation"}],"missing_facts":[],"mode":"none","passage_count":0,"passages":[],"reading":"Request too large","receipt":"7bba1407f099a90083b22b958c5c020e8c6d92dd45af2b692ad3afb211ade4f9","required":1566,"reserve":32,"unit":"utf8_bytes","used":0},{"action":"cancel_reservation","arguments":{"booking":"Q7J4"},"binding":{"action":"d2d52b976145b01cf0ff53ced3797db1ab7806ad21f9523e96bc0cd339cd0405","arguments":"b2daa35b7778a916ed69527e3b38b874628c74312b42e5964654ff99ed3229ff","budget":"202c91fc040877ebe7d77b0a09e409ebd6bacb2aec4702e2bdc457e954708fa7","caller":"004fe0321a4ff68a81786a2eb69e3c0938883984b03d282fb3e7494e37c59165","confirmations":"1142d6acc12058c374662a93bf4ea5b181be349d0f7f956bd73783fc0f6b3810","evidence":"b65dffce3af487ca8a6f3e1bcdc18e4bbaef866c45edfad18970adf9393ff7de","facts":"180f46a2eeb65f3abde1d67f96ef9041d72e6b587da9c1761f4acefd73b791e5","request":"5d8858c11c38c2094eca6ca1c4ec3cbcc5c8e5285791d36deb3fe65efa24c8dd","sources":"08dac669f1eb37671256383b59cb33779185e450561ed914e8031c9c6d3ce80c"},"case":"full","changed":[],"confirmations":[{"action":"cancel_reservation","arguments":{"booking":"Q7J4"},"event":"reply-17"}],"facts":{"days_since_purchase":6,"fare":"Saver","insurance":"active","reason":"illness"},"interpretations":[{"origin":"inferred","ref":"insurance#lapsed-cover","state":"excluded","tests":[{"negate":false,"path":"/insurance","value":"inactive"}]},{"origin":"inferred","ref":"insurance#medical-waiver","state":"applies","tests":[{"negate":false,"path":"/insurance","value":"active"},{"negate":false,"path":"/reason","value":"illness"}]}],"issues":[],"limit":8192,"links":[{"basis":"defined term","kind":"definition","origin":"inferred","source":"fares#cancel-reservation","target":"glossary#fare-classes"},{"basis":"exception language + named rule","kind":"exception","origin":"inferred","source":"fares#cancel-reservation","target":"insurance#lapsed-cover"},{"basis":"exception language + named rule","kind":"exception","origin":"inferred","source":"fares#cancel-reservation","target":"insurance#medical-waiver"},{"basis":"priority language + named rule","kind":"precedence","origin":"inferred","source":"fares#cancel-reservation","target":"insurance#medical-waiver"},{"basis":"requirement + named rule","kind":"prerequisite","origin":"inferred","source":"fares#cancel-reservation","target":"operations#passenger-confirmation"}],"missing_facts":[],"mode":"full","passage_count":11,"passages":[{"document":"fares","end":121,"end_line":2,"heading":"Cancel reservation","line":2,"ref":"fares#cancel-reservation","revision":"12","source_sha256":"2d92d79710106ffd699a7b7557665878c33cca73d46442f8742feed2ba6810c5","start":21,"text":"After the first day, cancellation of a restricted fare is prohibited. Obtain passenger confirmation."},{"document":"fares","end":224,"end_line":5,"heading":"Change departure","line":5,"ref":"fares#change-departure","revision":"12","source_sha256":"2d92d79710106ffd699a7b7557665878c33cca73d46442f8742feed2ba6810c5","start":142,"text":"Date changes need a seat in the same cabin. Retain the original booking reference."},{"document":"glossary","end":76,"end_line":2,"heading":"Fare classes","line":2,"ref":"glossary#fare-classes","revision":"5","source_sha256":"2adacf425792992f3903c4648cb46c3b2a3eee4efaad2149d5c0059da1cd09c3","start":15,"text":"A restricted fare means a ticket marked Saver on the receipt."},{"document":"operations","end":124,"end_line":2,"heading":"Passenger confirmation","line":2,"ref":"operations#passenger-confirmation","revision":"8","source_sha256":"f8bf151073550654466c44cecc03bf6fd415ad2658c97bd8369425faced47198","start":25,"text":"The passenger must repeat the booking reference and confirm cancellation before the record changes."},{"document":"insurance","end":167,"end_line":2,"heading":"Medical waiver","line":2,"ref":"insurance#medical-waiver","revision":"3","source_sha256":"f2d6debc7b3480c5d199d4dfeecf1a9eed330107dbbaa00bcbc0d9cdf576a063","start":17,"text":"As an exception to Cancel reservation, a refund is permitted when insurance is active and reason is illness. This waiver overrides Cancel reservation."},{"document":"insurance","end":257,"end_line":5,"heading":"Lapsed cover","line":5,"ref":"insurance#lapsed-cover","revision":"3","source_sha256":"f2d6debc7b3480c5d199d4dfeecf1a9eed330107dbbaa00bcbc0d9cdf576a063","start":184,"text":"The exception to Cancel reservation is denied when insurance is inactive."},{"document":"airport","end":273,"end_line":2,"heading":"Delayed baggage","line":2,"ref":"airport#delayed-baggage","revision":"9","source_sha256":"e9c64bc459ea1d9c1b4d629d2ca336d41c91f5b06ec21aec914466e22f31d34e","start":18,"text":"For a missing bag, record the tag number from the claim slip. Retain a delivery address and a local phone number. Trace the last scanned airport and send the passenger a case reference. The customer can update their address until the bag leaves the depot."},{"document":"airport","end":490,"end_line":5,"heading":"Seat assignment","line":5,"ref":"airport#seat-assignment","revision":"9","source_sha256":"e9c64bc459ea1d9c1b4d629d2ca336d41c91f5b06ec21aec914466e22f31d34e","start":293,"text":"A window seat can be requested at check-in. Families may ask to be seated together. At a gate change, verify the aircraft layout and keep the boarding group stated on the most recent boarding pass."},{"document":"airport","end":696,"end_line":8,"heading":"Group travel","line":8,"ref":"airport#group-travel","revision":"9","source_sha256":"e9c64bc459ea1d9c1b4d629d2ca336d41c91f5b06ec21aec914466e22f31d34e","start":507,"text":"Bookings of ten or more passengers belong to the group desk. The group lead may update the contact number and receive flight notices. Passengers still receive individual boarding documents."},{"document":"airport","end":961,"end_line":11,"heading":"Connections","line":11,"ref":"airport#connections","revision":"9","source_sha256":"e9c64bc459ea1d9c1b4d629d2ca336d41c91f5b06ec21aec914466e22f31d34e","start":712,"text":"For a passenger connecting between terminals, confirm the transfer time and the terminal printed on the onward boarding pass. Overnight connections may require collecting checked baggage. The arrival desk can provide directions to the next terminal."},{"document":"airport","end":1188,"end_line":14,"heading":"Lounge access","line":14,"ref":"airport#lounge-access","revision":"9","source_sha256":"e9c64bc459ea1d9c1b4d629d2ca336d41c91f5b06ec21aec914466e22f31d34e","start":979,"text":"Day passes apply to a single visit. Each guest must hold a same-day boarding pass. A pass may be purchased at reception during posted hours. Guests may leave and return during the visit by showing the receipt."}],"reading":"Medical waiver applies","receipt":"14840bbd8b49e0e20f385a0974202bfd9c457e60be53fbde23225177a9d37659","required":3088,"reserve":100,"unit":"utf8_bytes","used":2988},{"action":"cancel_reservation","arguments":{"booking":"Q7J4"},"binding":{"action":"d2d52b976145b01cf0ff53ced3797db1ab7806ad21f9523e96bc0cd339cd0405","arguments":"b2daa35b7778a916ed69527e3b38b874628c74312b42e5964654ff99ed3229ff","budget":"0d3c1826d55b457835abacd9c0920fb3f36b703e4e73d8d4fb5f4969df81b9eb","caller":"004fe0321a4ff68a81786a2eb69e3c0938883984b03d282fb3e7494e37c59165","confirmations":"1142d6acc12058c374662a93bf4ea5b181be349d0f7f956bd73783fc0f6b3810","evidence":"a5d86fefa1c96a1172544cf5c7288921cf343ad6b9e0ad92df693ba9ba37a480","facts":"180f46a2eeb65f3abde1d67f96ef9041d72e6b587da9c1761f4acefd73b791e5","request":"5d8858c11c38c2094eca6ca1c4ec3cbcc5c8e5285791d36deb3fe65efa24c8dd","sources":"3f59b70d799eda6d83ef84726a085eeb1ddef5738b3575a68a8807f39bf60de5"},"case":"amended","changed":["sources","evidence"],"confirmations":[{"action":"cancel_reservation","arguments":{"booking":"Q7J4"},"event":"reply-17"}],"facts":{"days_since_purchase":6,"fare":"Saver","insurance":"active","reason":"illness"},"interpretations":[{"origin":"inferred","ref":"insurance#lapsed-cover","state":"excluded","tests":[{"negate":false,"path":"/insurance","value":"inactive"}]},{"origin":"inferred","ref":"insurance#medical-waiver","state":"excluded","tests":[{"negate":false,"path":"/insurance","value":"active"},{"negate":false,"path":"/reason","value":"evacuation"}]}],"issues":[],"limit":2200,"links":[{"basis":"defined term","kind":"definition","origin":"inferred","source":"fares#cancel-reservation","target":"glossary#fare-classes"},{"basis":"exception language + named rule","kind":"exception","origin":"inferred","source":"fares#cancel-reservation","target":"insurance#lapsed-cover"},{"basis":"exception language + named rule","kind":"exception","origin":"inferred","source":"fares#cancel-reservation","target":"insurance#medical-waiver"},{"basis":"priority language + named rule","kind":"precedence","origin":"inferred","source":"fares#cancel-reservation","target":"insurance#medical-waiver"},{"basis":"requirement + named rule","kind":"prerequisite","origin":"inferred","source":"fares#cancel-reservation","target":"operations#passenger-confirmation"}],"missing_facts":[],"mode":"scoped","passage_count":5,"passages":[{"document":"fares","end":121,"end_line":2,"heading":"Cancel reservation","line":2,"ref":"fares#cancel-reservation","revision":"12","source_sha256":"2d92d79710106ffd699a7b7557665878c33cca73d46442f8742feed2ba6810c5","start":21,"text":"After the first day, cancellation of a restricted fare is prohibited. Obtain passenger confirmation."},{"document":"glossary","end":76,"end_line":2,"heading":"Fare classes","line":2,"ref":"glossary#fare-classes","revision":"5","source_sha256":"2adacf425792992f3903c4648cb46c3b2a3eee4efaad2149d5c0059da1cd09c3","start":15,"text":"A restricted fare means a ticket marked Saver on the receipt."},{"document":"insurance","end":260,"end_line":5,"heading":"Lapsed cover","line":5,"ref":"insurance#lapsed-cover","revision":"4","source_sha256":"1c9552c143ddff20d1f38d3383d78fb9f88cad23f038e320bdfeb6f003feafc9","start":187,"text":"The exception to Cancel reservation is denied when insurance is inactive."},{"document":"insurance","end":170,"end_line":2,"heading":"Medical waiver","line":2,"ref":"insurance#medical-waiver","revision":"4","source_sha256":"1c9552c143ddff20d1f38d3383d78fb9f88cad23f038e320bdfeb6f003feafc9","start":17,"text":"As an exception to Cancel reservation, a refund is permitted when insurance is active and reason is evacuation. This waiver overrides Cancel reservation."},{"document":"operations","end":124,"end_line":2,"heading":"Passenger confirmation","line":2,"ref":"operations#passenger-confirmation","revision":"8","source_sha256":"f8bf151073550654466c44cecc03bf6fd415ad2658c97bd8369425faced47198","start":25,"text":"The passenger must repeat the booking reference and confirm cancellation before the record changes."}],"reading":"Fare restriction stands","receipt":"271900d28b4ce361f00e6d37749ba8e82070765e1782d1c40a501cc95105cf82","required":1637,"reserve":100,"unit":"utf8_bytes","used":1537},{"action":"cancel_reservation","arguments":{"booking":"Q7J4"},"binding":{"action":"d2d52b976145b01cf0ff53ced3797db1ab7806ad21f9523e96bc0cd339cd0405","arguments":"b2daa35b7778a916ed69527e3b38b874628c74312b42e5964654ff99ed3229ff","budget":"0d3c1826d55b457835abacd9c0920fb3f36b703e4e73d8d4fb5f4969df81b9eb","caller":"004fe0321a4ff68a81786a2eb69e3c0938883984b03d282fb3e7494e37c59165","confirmations":"1142d6acc12058c374662a93bf4ea5b181be349d0f7f956bd73783fc0f6b3810","evidence":"0dea4b2df68b470bdfcfc21408ead1025da6015f489373b904ce7536f0f04c2e","facts":"180f46a2eeb65f3abde1d67f96ef9041d72e6b587da9c1761f4acefd73b791e5","request":"5d8858c11c38c2094eca6ca1c4ec3cbcc5c8e5285791d36deb3fe65efa24c8dd","sources":"edb1693d195a7049992b4bea457ee24dfac7c2a6de8a5802f8026e281c6ebef3"},"case":"withdrawn","changed":["sources","evidence"],"confirmations":[{"action":"cancel_reservation","arguments":{"booking":"Q7J4"},"event":"reply-17"}],"facts":{"days_since_purchase":6,"fare":"Saver","insurance":"active","reason":"illness"},"interpretations":[],"issues":["missing_evidence"],"limit":2200,"links":[{"basis":"defined term","kind":"definition","origin":"inferred","source":"fares#cancel-reservation","target":"glossary#fare-classes"},{"basis":"requirement + named rule","kind":"prerequisite","origin":"inferred","source":"fares#cancel-reservation","target":"operations#passenger-confirmation"}],"missing_facts":[],"mode":"scoped","passage_count":3,"passages":[{"document":"fares","end":121,"end_line":2,"heading":"Cancel reservation","line":2,"ref":"fares#cancel-reservation","revision":"12","source_sha256":"2d92d79710106ffd699a7b7557665878c33cca73d46442f8742feed2ba6810c5","start":21,"text":"After the first day, cancellation of a restricted fare is prohibited. Obtain passenger confirmation."},{"document":"glossary","end":76,"end_line":2,"heading":"Fare classes","line":2,"ref":"glossary#fare-classes","revision":"5","source_sha256":"2adacf425792992f3903c4648cb46c3b2a3eee4efaad2149d5c0059da1cd09c3","start":15,"text":"A restricted fare means a ticket marked Saver on the receipt."},{"document":"operations","end":124,"end_line":2,"heading":"Passenger confirmation","line":2,"ref":"operations#passenger-confirmation","revision":"8","source_sha256":"f8bf151073550654466c44cecc03bf6fd415ad2658c97bd8369425faced47198","start":25,"text":"The passenger must repeat the booking reference and confirm cancellation before the record changes."}],"reading":"Review missing or conflicting evidence","receipt":"37f71dc0270f55e6ac6eda79512878d9c3a044ea97409266c3cf259801e312d3","required":1313,"reserve":100,"unit":"utf8_bytes","used":1213}]}
+    </script>
+    <script>
+      "use strict";
+      const get = (id) => document.getElementById(id),
+        data = JSON.parse(get("trace").textContent);
+      const steps = Object.fromEntries(data.steps.map((x) => [x.case, x]));
+      const labels = {
+        covered: "Covered",
+        uncovered: "Uncovered",
+        unknown: "Unknown cover",
+        amended: "Amended",
+        withdrawn: "Withdrawn",
+        tiny: "Tiny budget",
+        full: "Full policy",
+      };
+      const copy = {
+        covered:
+          "The policy covers illness under active insurance. The rider takes precedence over the Saver fare restriction.",
+        uncovered:
+          "The passenger has inactive insurance. The rider leaves the original restriction in place.",
+        unknown:
+          "The lookup returned no insurance status. Both interpretations remain possible until the host checks coverage.",
+        tiny: "Even the smallest complete evidence request exceeds the limit. No message was sent or truncated.",
+        full: "The entire approved policy fits this request, including unrelated airport sections.",
+        amended:
+          "The booking and passenger confirmation stayed the same. The insurer changed one condition while the review was paused.",
+        withdrawn:
+          "The insurance rider was removed. The earlier reading has expired and the host needs fresh evidence.",
+      };
+      let selected,
+        pane = 0;
+      const number = (n) => n.toLocaleString("en-US");
+      function el(tag, text, cls) {
+        const node = document.createElement(tag);
+        if (text !== undefined) node.textContent = text;
+        if (cls) node.className = cls;
+        return node;
+      }
+      function action(label, fn, cls) {
+        const node = el("button", label, cls);
+        node.onclick = fn;
+        return node;
+      }
+      function source(p) {
+        const doc = data.sources.find(
+          (d) => d.id === p.document && d.revision === p.revision,
+        );
+        get("sourceTitle").textContent = doc.id + " · Revision " + doc.revision;
+        const body = get("sourceText"),
+          chars = Array.from(doc.text);
+        body.replaceChildren(
+          chars.slice(0, p.start).join(""),
+          el("mark", chars.slice(p.start, p.end).join("")),
+          chars.slice(p.end).join(""),
+        );
+        get("digest").textContent = "SHA-256  " + doc.sha256;
+        get("source").showModal();
+      }
+      get("close").onclick = () => get("source").close();
+      function line(p) {
+        return (
+          p.document +
+          " · r" +
+          p.revision +
+          " · " +
+          (p.line === p.end_line
+            ? "Line " + p.line
+            : "Lines " + p.line + "–" + p.end_line)
+        );
+      }
+      const stateLabel = {
+        possible: "Possible",
+        applies: "Applies",
+        excluded: "Excluded",
+        unparsed: "Review",
+      };
+      function nameOf(ref) {
+        return selected.passages.find((p) => p.ref === ref)?.heading || ref;
+      }
+      function detail() {
+        const panel = get("detail");
+        panel.replaceChildren();
+        document
+          .querySelectorAll("[data-pane]")
+          .forEach((b) =>
+            b.setAttribute("aria-pressed", String(+b.dataset.pane === pane)),
+          );
+        if (pane === 0) {
+          if (!selected.passages.length)
+            panel.append(
+              el(
+                "p",
+                "No sendable request. The evidence and reserve require " +
+                  number(selected.required) +
+                  " bytes.",
+                "empty",
+              ),
+            );
+          for (const p of selected.passages) {
+            const row = el("details"),
+              head = el("summary"),
+              body = el("div", undefined, "extract");
+            const st = selected.interpretations.find((x) => x.ref === p.ref);
+            const kinds = [
+              ...new Set(
+                selected.links
+                  .filter((x) => x.target === p.ref)
+                  .map((x) => x.kind),
+              ),
+            ];
+            const tag = st
+              ? stateLabel[st.state]
+              : kinds[0] ||
+                (p.ref === "fares#cancel-reservation"
+                  ? "Main rule"
+                  : "Full policy");
+            head.append(
+              el("strong", p.heading || p.document),
+              el(
+                "span",
+                tag[0].toUpperCase() + tag.slice(1),
+                st?.state === "applies" ? "interpretation" : "note",
+              ),
+              el("small", line(p)),
+            );
+            body.append(
+              el("p", p.text),
+              action(
+                "Open source · characters " + p.start + "–" + p.end,
+                () => source(p),
+                "link",
+              ),
+            );
+            row.append(head, body);
+            panel.append(row);
+          }
+        } else if (pane === 1) {
+          if (!selected.links.length)
+            panel.append(el("p", "No relationships in this case.", "empty"));
+          selected.links.forEach((l) => {
+            const row = el("div", undefined, "plain");
+            row.append(
+              el("h3", nameOf(l.source) + " → " + nameOf(l.target)),
+              el("p", l.kind + " · " + l.origin + " from " + l.basis),
+            );
+            panel.append(row);
+          });
+        } else {
+          const fields = [
+            ["receipt", selected.receipt],
+            ...Object.entries(selected.binding),
+          ];
+          fields.forEach(([key, hash]) => {
+            const row = el("div", undefined, "plain");
+            const changed = selected.changed.includes(key);
+            row.append(
+              el(
+                "h3",
+                key[0].toUpperCase() +
+                  key.slice(1) +
+                  (changed ? " · changed" : ""),
+                changed ? "interpretation" : "",
+              ),
+              el("code", hash),
+            );
+            panel.append(row);
+          });
+        }
+      }
+      function revision() {
+        const area = get("revision");
+        area.replaceChildren();
+        if (!["amended", "covered"].includes(selected.case)) return;
+        const title = el("div", undefined, "section-head"),
+          grid = el("div", undefined, "compare");
+        title.append(
+          el("h2", "Insurance exception"),
+          el("span", "One condition changed", "note"),
+        );
+        for (const key of ["covered", "amended"]) {
+          const step = steps[key],
+            p = step.passages.find((p) => p.ref === "insurance#medical-waiver");
+          const cell = el("div", undefined, "comparison"),
+            before = key === "covered";
+          cell.append(
+            el(
+              "p",
+              (before ? "Before pause" : "On resume") +
+                " · Revision " +
+                p.revision,
+              "version",
+            ),
+            el("h3", step.reading),
+          );
+          const quote = el("blockquote"),
+            word = before ? "illness" : "evacuation";
+          const i = p.text.indexOf(word);
+          quote.append(
+            p.text.slice(0, i),
+            el(before ? "del" : "mark", word),
+            p.text.slice(i + word.length),
+          );
+          cell.append(
+            quote,
+            action("Read " + line(p), () => source(p)),
+          );
+          grid.append(cell);
+        }
+        area.append(title, grid);
+      }
+      function display(key) {
+        selected = Object.hasOwn(steps, key) ? steps[key] : steps.amended;
+        const current = selected.case,
+          f = selected.facts;
+        document
+          .querySelectorAll("[data-case]")
+          .forEach((b) =>
+            b.setAttribute("aria-current", String(b.dataset.case === current)),
+          );
+        get("headline").textContent = selected.reading;
+        get("operation").textContent =
+          "Booking " +
+          selected.arguments.booking +
+          "  /  " +
+          labels[current] +
+          "  /  " +
+          selected.action;
+        get("explain").textContent = copy[current];
+        const next = current === "amended" ? "covered" : "amended";
+        get("swap").textContent =
+          next === "covered" ? "View before pause" : "View amendment";
+        get("swap").onclick = () => {
+          location.hash = next;
+        };
+        const facts = get("facts");
+        facts.replaceChildren();
+        for (const [name, value] of [
+          ["Fare", f.fare],
+          ["Insurance", f.insurance || "Unknown"],
+          ["Reason", f.reason],
+          ["Confirmation", selected.confirmations[0].event],
+        ]) {
+          const group = el("div");
+          group.append(
+            el("dt", name),
+            el(
+              "dd",
+              name === "Confirmation"
+                ? value
+                : value[0].toUpperCase() + value.slice(1),
+            ),
+          );
+          facts.append(group);
+        }
+        const size = el("div"),
+          meter = el("div", undefined, "meter"),
+          used = el("span"),
+          reserved = el("i");
+        size.id = "budget";
+        used.style.width = (100 * selected.used) / selected.limit + "%";
+        reserved.style.width = (100 * selected.reserve) / selected.limit + "%";
+        meter.append(used, reserved);
+        size.append(
+          el("dt", "Request · " + number(selected.reserve) + " B reserved"),
+          el(
+            "dd",
+            number(selected.used) + " / " + number(selected.limit) + " B",
+          ),
+          meter,
+        );
+        facts.append(size);
+        revision();
+        get("evidenceTitle").textContent = "Evidence for this request";
+        get("usage").textContent =
+          number(selected.passage_count) +
+          " passages · " +
+          {
+            scoped: "Selected policy",
+            full: "Full policy",
+            none: "No request",
+          }[selected.mode];
+        get("issues").textContent = selected.issues
+          .map((s) => s.replaceAll("_", " "))
+          .join(" · ");
+        detail();
+      }
+      let n = 0;
+      for (const [label, keys] of [
+        ["Insurance", ["covered", "uncovered", "unknown"]],
+        ["Policy change", ["amended", "withdrawn"]],
+        ["Request size", ["tiny", "full"]],
+      ]) {
+        if (n) get("cases").append(el("div", undefined, "spacer"));
+        get("cases").append(el("h2", label));
+        for (const key of keys) {
+          const button = action(labels[key], () => {
+            location.hash = key;
+          });
+          button.prepend(el("span", String(++n)));
+          button.dataset.case = key;
+          get("cases").append(button);
+        }
+      }
+      get("cases").append(
+        el(
+          "p",
+          "Choose a case to inspect its sources and the facts available at review.",
+        ),
+      );
+      document.querySelectorAll("[data-pane]").forEach(
+        (b) =>
+          (b.onclick = () => {
+            pane = Number(b.dataset.pane);
+            detail();
+          }),
+      );
+      window.addEventListener("hashchange", () =>
+        display(location.hash.slice(1)),
+      );
+      display(location.hash.slice(1));
+    </script>
+  </body>
+</html>

@@ -26,13 +26,13 @@
       "changed": [],
       "mode": "scoped",
       "issues": [],
-      "used": 1844,
+      "used": 1534,
       "limit": 2200,
       "reserve": 100,
       "unit": "utf8_bytes",
-      "required": 1944,
+      "required": 1634,
       "passage_count": 5,
-      "receipt": "71d82d82cebbbc7dfb999cd2600f4666b9e73e772d491851b9946c326f7a6dbb",
+      "receipt": "be402dcb0d0b3ea45ec6d64db1c5514fe77b9f1a3a8dff90c92eef6bef530c2e",
       "passages": [
         {
           "ref": "fares#cancel-reservation",
@@ -170,10 +170,10 @@
         "confirmations": "1142d6acc12058c374662a93bf4ea5b181be349d0f7f956bd73783fc0f6b3810",
         "facts": "180f46a2eeb65f3abde1d67f96ef9041d72e6b587da9c1761f4acefd73b791e5",
         "caller": "004fe0321a4ff68a81786a2eb69e3c0938883984b03d282fb3e7494e37c59165",
-        "sources": "a0141bf7f9050db8064fec015d1594337c290980d5074715602be16e98768139",
+        "sources": "f2de61652608b1b9ce0cf9681fa2eb0b1ec9ccfd8764a0c506385ddfa7aba24e",
         "request": "5d8858c11c38c2094eca6ca1c4ec3cbcc5c8e5285791d36deb3fe65efa24c8dd",
-        "evidence": "9ccef145e6fc7318135d658b1e7be1aca4cf9e62717a1434bda6475979236281",
-        "budget": "b668a8af4adfbaceea5afb674d925401fc728e7db55aa538adecb790dde2f9fb"
+        "evidence": "681182c2e9afc2e7ffe6bd07231e907e3dd693353e5b314337cee28aabe12a67",
+        "budget": "0d3c1826d55b457835abacd9c0920fb3f36b703e4e73d8d4fb5f4969df81b9eb"
       }
     },
     {
@@ -201,13 +201,13 @@
       "changed": [],
       "mode": "scoped",
       "issues": [],
-      "used": 1846,
+      "used": 1536,
       "limit": 2200,
       "reserve": 100,
       "unit": "utf8_bytes",
-      "required": 1946,
+      "required": 1636,
       "passage_count": 5,
-      "receipt": "fd36d063c105cce50fb46ee74d3d02393d5eed9f9a4095849649b079f7635c59",
+      "receipt": "e56805f180075839dcb2ef4444d3f3eb2c2e5008b2461ba2700093a7913173da",
       "passages": [
         {
           "ref": "fares#cancel-reservation",
@@ -345,10 +345,10 @@
         "confirmations": "1142d6acc12058c374662a93bf4ea5b181be349d0f7f956bd73783fc0f6b3810",
         "facts": "4f402d54be42d0b8b03e881860fde6c3ef6982efdd3ba9095c8aaca0e26a8b33",
         "caller": "004fe0321a4ff68a81786a2eb69e3c0938883984b03d282fb3e7494e37c59165",
-        "sources": "a0141bf7f9050db8064fec015d1594337c290980d5074715602be16e98768139",
+        "sources": "f2de61652608b1b9ce0cf9681fa2eb0b1ec9ccfd8764a0c506385ddfa7aba24e",
         "request": "fb6fe5049e419521a331307a8753b03e61ccc0372204045e93b6dffcf142433a",
-        "evidence": "2a9417c76c0552ea63667c608aced435358795341c45f33d693517897a229959",
-        "budget": "5ba69636502c59990484347612b55ea991f22eefcaed5d53068fc27c6959d2fd"
+        "evidence": "c6879dbe8e04e3ac8f80d649271459e1f2ee3a2012e3a11f71f6c03a0ffa83c4",
+        "budget": "0d3c1826d55b457835abacd9c0920fb3f36b703e4e73d8d4fb5f4969df81b9eb"
       }
     },
     {
@@ -378,13 +378,13 @@
         "conflicting_evidence",
         "missing_facts"
       ],
-      "used": 1819,
+      "used": 1509,
       "limit": 2200,
       "reserve": 100,
       "unit": "utf8_bytes",
-      "required": 1919,
+      "required": 1609,
       "passage_count": 5,
-      "receipt": "9d1b311e28f68bc9f5170e7d5c4a44d93a6becabde50dd7e8d4cc2a1bbf67d63",
+      "receipt": "ad64489ea6885c30e91b0ca7c5c4afae4f0e20f01b0597129b7365dbb687901d",
       "passages": [
         {
           "ref": "fares#cancel-reservation",
@@ -524,10 +524,10 @@
         "confirmations": "1142d6acc12058c374662a93bf4ea5b181be349d0f7f956bd73783fc0f6b3810",
         "facts": "e1087b10b4aaaa3ea87f8dda06d76d1ecb4ef54b364ffe98c4f5dfec69999c4d",
         "caller": "004fe0321a4ff68a81786a2eb69e3c0938883984b03d282fb3e7494e37c59165",
-        "sources": "a0141bf7f9050db8064fec015d1594337c290980d5074715602be16e98768139",
+        "sources": "f2de61652608b1b9ce0cf9681fa2eb0b1ec9ccfd8764a0c506385ddfa7aba24e",
         "request": "27754ff1eb8fb72608c47ac29ddd4129f673a78adb84cfba2c28d083c5c4c096",
-        "evidence": "32d810b8f9b7f07943bdddd90b4f34ce265f20e81f615a2eeb9600f683861c44",
-        "budget": "fb527e08a6602a672e6dccabcb2a953310aba812c471c2e62a273d49a0d43256"
+        "evidence": "75ab7821357ce8c38cd3425586e2fb78fb716e0f2e3d1144bea9a5143c55454c",
+        "budget": "0d3c1826d55b457835abacd9c0920fb3f36b703e4e73d8d4fb5f4969df81b9eb"
       }
     },
     {
@@ -561,9 +561,9 @@
       "limit": 120,
       "reserve": 32,
       "unit": "utf8_bytes",
-      "required": 1876,
+      "required": 1566,
       "passage_count": 0,
-      "receipt": "aa90de9c017a1ba9ec318714e8745029acfdb4fa778f0717fa124f4d8212bd72",
+      "receipt": "7bba1407f099a90083b22b958c5c020e8c6d92dd45af2b692ad3afb211ade4f9",
       "passages": [],
       "links": [
         {
@@ -640,10 +640,10 @@
         "confirmations": "1142d6acc12058c374662a93bf4ea5b181be349d0f7f956bd73783fc0f6b3810",
         "facts": "180f46a2eeb65f3abde1d67f96ef9041d72e6b587da9c1761f4acefd73b791e5",
         "caller": "004fe0321a4ff68a81786a2eb69e3c0938883984b03d282fb3e7494e37c59165",
-        "sources": "a0141bf7f9050db8064fec015d1594337c290980d5074715602be16e98768139",
+        "sources": "f2de61652608b1b9ce0cf9681fa2eb0b1ec9ccfd8764a0c506385ddfa7aba24e",
         "request": "5d8858c11c38c2094eca6ca1c4ec3cbcc5c8e5285791d36deb3fe65efa24c8dd",
-        "evidence": "4818d411370e72b44648b51542850c55558e2b001252b65c098ebbbf66d96f0e",
-        "budget": "814d1cc02646197c73975616048a90fb2a24b2f1e726dec076bfb5ed73aca895"
+        "evidence": "a5ed5ad5c58c2108e51a23400bdf7466c4c0df74d27eb3c2bf7d8f2fca4a7ad2",
+        "budget": "974a3ca22fdd86003366fc19504387c9e46e3d2a95cc3f26f1dcc68cc5a689cf"
       }
     },
     {
@@ -677,7 +677,7 @@
       "unit": "utf8_bytes",
       "required": 3088,
       "passage_count": 11,
-      "receipt": "1984969fe9422428c98f529a8bbd700511b67db9a601c787aa77c7ee761bba5d",
+      "receipt": "14840bbd8b49e0e20f385a0974202bfd9c457e60be53fbde23225177a9d37659",
       "passages": [
         {
           "ref": "fares#cancel-reservation",
@@ -887,10 +887,10 @@
         "confirmations": "1142d6acc12058c374662a93bf4ea5b181be349d0f7f956bd73783fc0f6b3810",
         "facts": "180f46a2eeb65f3abde1d67f96ef9041d72e6b587da9c1761f4acefd73b791e5",
         "caller": "004fe0321a4ff68a81786a2eb69e3c0938883984b03d282fb3e7494e37c59165",
-        "sources": "4182c39f5e9beb9277e2934a6f0f131ea30d01acccbf9900233572defafd96df",
+        "sources": "08dac669f1eb37671256383b59cb33779185e450561ed914e8031c9c6d3ce80c",
         "request": "5d8858c11c38c2094eca6ca1c4ec3cbcc5c8e5285791d36deb3fe65efa24c8dd",
-        "evidence": "d9213fe77da82f675637b4bf3025434799fd58d0f4933158d18744506a569ab4",
-        "budget": "b6ec048ba9adcb420a14d05ef72ad0ef8b9610cb9fb6a2878abaa8da1849cbce"
+        "evidence": "b65dffce3af487ca8a6f3e1bcdc18e4bbaef866c45edfad18970adf9393ff7de",
+        "budget": "202c91fc040877ebe7d77b0a09e409ebd6bacb2aec4702e2bdc457e954708fa7"
       }
     },
     {
@@ -917,18 +917,17 @@
       ],
       "changed": [
         "sources",
-        "evidence",
-        "budget"
+        "evidence"
       ],
       "mode": "scoped",
       "issues": [],
-      "used": 1847,
+      "used": 1537,
       "limit": 2200,
       "reserve": 100,
       "unit": "utf8_bytes",
-      "required": 1947,
+      "required": 1637,
       "passage_count": 5,
-      "receipt": "8d3ea053f5826663d15e4a52e8e043d0e7b7efdd7320a940cc19df66d5751e05",
+      "receipt": "271900d28b4ce361f00e6d37749ba8e82070765e1782d1c40a501cc95105cf82",
       "passages": [
         {
           "ref": "fares#cancel-reservation",
@@ -1066,10 +1065,10 @@
         "confirmations": "1142d6acc12058c374662a93bf4ea5b181be349d0f7f956bd73783fc0f6b3810",
         "facts": "180f46a2eeb65f3abde1d67f96ef9041d72e6b587da9c1761f4acefd73b791e5",
         "caller": "004fe0321a4ff68a81786a2eb69e3c0938883984b03d282fb3e7494e37c59165",
-        "sources": "59fa6ca771e08c27fe980d2360ab842656f98062503a98d7e739a134042f3da3",
+        "sources": "3f59b70d799eda6d83ef84726a085eeb1ddef5738b3575a68a8807f39bf60de5",
         "request": "5d8858c11c38c2094eca6ca1c4ec3cbcc5c8e5285791d36deb3fe65efa24c8dd",
-        "evidence": "2cc11f8eb0a604888f5b3977ec30a82f57c842248bde2999724e92a96d219be3",
-        "budget": "8367d791fc4f2207d513bb837351b14425da024d8685422c1f24e62c71ba641c"
+        "evidence": "a5d86fefa1c96a1172544cf5c7288921cf343ad6b9e0ad92df693ba9ba37a480",
+        "budget": "0d3c1826d55b457835abacd9c0920fb3f36b703e4e73d8d4fb5f4969df81b9eb"
       }
     },
     {
@@ -1096,20 +1095,19 @@
       ],
       "changed": [
         "sources",
-        "evidence",
-        "budget"
+        "evidence"
       ],
       "mode": "scoped",
       "issues": [
         "missing_evidence"
       ],
-      "used": 1387,
+      "used": 1213,
       "limit": 2200,
       "reserve": 100,
       "unit": "utf8_bytes",
-      "required": 1487,
+      "required": 1313,
       "passage_count": 3,
-      "receipt": "90397feb8922d05aef5428c34f8e9d0fc41448142812bb96e79e24be0920238f",
+      "receipt": "37f71dc0270f55e6ac6eda79512878d9c3a044ea97409266c3cf259801e312d3",
       "passages": [
         {
           "ref": "fares#cancel-reservation",
@@ -1172,10 +1170,10 @@
         "confirmations": "1142d6acc12058c374662a93bf4ea5b181be349d0f7f956bd73783fc0f6b3810",
         "facts": "180f46a2eeb65f3abde1d67f96ef9041d72e6b587da9c1761f4acefd73b791e5",
         "caller": "004fe0321a4ff68a81786a2eb69e3c0938883984b03d282fb3e7494e37c59165",
-        "sources": "10259771d8b7272c482315e317ea6a41b656fa71fda7052718d5917426ebc29f",
+        "sources": "edb1693d195a7049992b4bea457ee24dfac7c2a6de8a5802f8026e281c6ebef3",
         "request": "5d8858c11c38c2094eca6ca1c4ec3cbcc5c8e5285791d36deb3fe65efa24c8dd",
-        "evidence": "0614b8bb3c6869edcceca55fe4c5a5acb794886086317e43c3c7d38397ca20da",
-        "budget": "2af059fb421e781de31313a1b9ee9701176cc9486834757131fec3bb249897db"
+        "evidence": "0dea4b2df68b470bdfcfc21408ead1025da6015f489373b904ce7536f0f04c2e",
+        "budget": "0d3c1826d55b457835abacd9c0920fb3f36b703e4e73d8d4fb5f4969df81b9eb"
       }
     }
   ],

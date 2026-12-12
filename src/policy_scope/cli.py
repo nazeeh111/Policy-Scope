@@ -1,4 +1,5 @@
 """Generate and verify self-contained airline replays."""
+
 from __future__ import annotations
 
 import argparse
@@ -16,7 +17,9 @@ from .scope import PolicyScope
 def viewer(trace: dict) -> str:
     template = files("policy_scope").joinpath("viewer.html").read_text(encoding="utf-8")
     # Escape the raw text element terminator even when a quote includes HTML.
-    payload = canonical(trace).replace("<", r"\u003c").replace(">", r"\u003e").replace("&", r"\u0026")
+    payload = (
+        canonical(trace).replace("<", r"\u003c").replace(">", r"\u003e").replace("&", r"\u0026")
+    )
     return template.replace("__POLICY_TRACE__", payload)
 
 
@@ -59,13 +62,16 @@ def main(argv=None) -> int:
             print(f"Verified {len(trace['steps'])} airline cases and their source bindings.")
             return 0
         if args.json:
-            args.json.write_text(json.dumps(trace, ensure_ascii=False, indent=2) + "\n",
-                                 encoding="utf-8")
+            args.json.write_text(
+                json.dumps(trace, ensure_ascii=False, indent=2) + "\n", encoding="utf-8"
+            )
         if args.html:
             args.html.write_text(viewer(trace), encoding="utf-8")
         for item in trace["steps"]:
-            print(f"{item['case']:10} {item['mode']:7} {item['used']:4}/{item['limit']:<4} B  "
-                  f"{item['reading']}" + ("  · reconsider" if item['changed'] else ""))
+            print(
+                f"{item['case']:10} {item['mode']:7} {item['used']:4}/{item['limit']:<4} B  "
+                f"{item['reading']}" + ("  · reconsider" if item["changed"] else "")
+            )
         return 0
     except (OSError, ValueError, KeyError, TypeError) as exc:
         print(f"Cannot {args.command} ({type(exc).__name__}): {exc}", file=sys.stderr)
