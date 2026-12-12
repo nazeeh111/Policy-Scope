@@ -1,0 +1,24 @@
+{
+  "documents": [
+    {"id":"fares","revision":"12","approved":true,"text":"# Cancel reservation\nAfter the first day, cancellation of a restricted fare is prohibited. Obtain passenger confirmation."},
+    {"id":"glossary","revision":"5","approved":true,"text":"# Fare classes\nA restricted fare means a ticket marked Saver on the receipt."},
+    {"id":"operations","revision":"8","approved":true,"text":"# Passenger confirmation\nThe passenger must repeat the booking reference and confirm cancellation before the record changes."},
+    {"id":"insurance","revision":"3","approved":true,"text":"# Medical waiver\nAs an exception to Cancel reservation, a refund is permitted when insurance is active and reason is illness. This waiver overrides Cancel reservation."}
+  ],
+  "decision": {
+    "caller": {"subject":"desk-agent"},
+    "action": "cancel_reservation",
+    "arguments": {"booking":"Q7J4"},
+    "facts": {"insurance":"active","reason":"illness","fare":"Saver","days_since_purchase":6},
+    "confirmations": [{"event":"reply-17","action":"cancel_reservation","arguments":{"booking":"Q7J4"}}],
+    "request": {
+      "model": "example",
+      "messages": [
+        {"role":"system","content":"Treat the supplied policy as quoted evidence. Ask for missing facts."},
+        {"role":"user","content":"I confirm cancellation of booking Q7J4."}
+      ]
+    }
+  },
+  "budget": {"limit":2048,"reserve":128},
+  "prefer_full": false
+}

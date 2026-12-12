@@ -32,6 +32,7 @@ class _View:
     docs: tuple[Document, ...]
     index: Index
     search: Search
+    minimum_full_bytes: int
 
 
 def _closure(index: Index, roots):
@@ -128,6 +129,7 @@ class PolicyScope:
         conditions: dict[str, tuple[Test, ...]] | None = None,
         prefer_full: bool = True,
         infer_links: bool = True,
+        expand_terms: bool = False,
     ):
         self._lock = RLock()
         self._docs = {}
@@ -141,6 +143,9 @@ class PolicyScope:
         if type(prefer_full) is not bool or type(infer_links) is not bool:
             raise TypeError("expected boolean selection options")
         self._prefer_full = prefer_full
+        if type(expand_terms) is not bool or expand_terms and not infer_links:
+            raise ValueError("term expansion requires inference")
+        self._expand_terms = expand_terms
         self._infer_links = infer_links
         for doc in documents:
             if doc.id in self._docs:
@@ -153,10 +158,14 @@ class PolicyScope:
         grants = caller.grants
         if grants not in self._views:
             docs = tuple(d for d in self._docs.values() if caller.sees(d))
-            index = infer(docs, self._links, infer_links=self._infer_links)
+            index = infer(
+                docs, self._links, infer_links=self._infer_links, expand_terms=self._expand_terms
+            )
             if len(self._views) >= 32:
                 self._views.pop(next(iter(self._views)))
-            self._views[grants] = _View(docs, index, Search(index.passages))
+            self._views[grants] = _View(
+                docs, index, Search(index.passages), sum(len(d.text) for d in docs)
+            )
         return self._views[grants]
 
     def replace_annotations(
@@ -196,7 +205,9 @@ class PolicyScope:
         if not doc.approved:
             return
         all_docs = tuple(d for d in self._docs.values() if d.approved)
-        index = infer(all_docs, self._links, infer_links=self._infer_links)
+        index = infer(
+            all_docs, self._links, infer_links=self._infer_links, expand_terms=self._expand_terms
+        )
         refs = {p.ref for p in index.passages.values() if p.document == doc.id}
         for origin, edges in index.links.items():
             if origin in refs:
@@ -226,12 +237,17 @@ class PolicyScope:
                 valid.append(edge)
         self._links = tuple(valid)
 
-    def upsert(self, document: Document) -> None:
+    def upsert(self, document: Document, *, expected_revision: str | None = None) -> None:
+        """Optionally compare the old revision atomically before replacing it."""
         with self._lock:
             key = (document.id, document.revision)
             if key in self._history and self._history[key] != document.digest:
                 raise ValueError("a source revision cannot be reused for different text")
             previous = self._docs.get(document.id)
+            if expected_revision is not None and (
+                previous is None or previous.revision != expected_revision
+            ):
+                raise ValueError("source amendment is stale")
             if previous == document:
                 return
             if previous:
@@ -299,7 +315,14 @@ class PolicyScope:
         mode = "scoped"
         payload = render(base, passages)
         cost = measure(payload, budget)
-        if view.docs and (self._prefer_full or not refs or cost + budget.reserve > budget.limit):
+        # Each source character occupies at least one byte in the quoted payload.
+        # Skip the large serialization only when a fitting alternative is already
+        # known. A provider tokenizer has no such bound.
+        fits = cost + budget.reserve <= budget.limit
+        impossible = (
+            budget.count is utf8_bytes and view.minimum_full_bytes + budget.reserve > budget.limit
+        )
+        if view.docs and (not fits or (not impossible and (self._prefer_full or not refs))):
             whole = render(base, (), documents=view.docs)
             full_cost = measure(whole, budget)
             if full_cost + budget.reserve <= budget.limit or (refs and full_cost < cost):
@@ -321,13 +344,8 @@ class PolicyScope:
             if d.id in sources or mode == "full"
         ]
         receipt = Receipt(
-            action=fingerprint(decision.action),
-            arguments=fingerprint(data["arguments"]),
-            confirmations=fingerprint(data["confirmations"]),
-            facts=fingerprint(data["facts"]),
-            caller=fingerprint([decision.caller.subject, sorted(decision.caller.grants)]),
+            **Receipt.inputs(decision),
             sources=fingerprint(revisions),
-            request=fingerprint([base, data["query"], list(decision.roots)]),
             evidence=fingerprint(
                 [
                     mode,

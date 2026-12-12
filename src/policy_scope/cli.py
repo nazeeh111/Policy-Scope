@@ -9,7 +9,7 @@ from importlib.resources import files
 from pathlib import Path
 
 from .airline import replay
-from .model import Budget, Caller, Decision, Document, Link, Receipt
+from .model import Budget, Caller, Decision, Document, Link, Receipt, Test
 from .provenance import canonical, loads
 from .scope import PolicyScope
 
@@ -23,19 +23,45 @@ def viewer(trace: dict) -> str:
     return template.replace("__POLICY_TRACE__", payload)
 
 
-def inspect_file(path: Path) -> dict:
+def inspect_file(path: Path, previous: Path | None = None, include_request: bool = False) -> dict:
     payload = loads(path.read_bytes())
     docs = [Document(**doc) for doc in payload["documents"]]
     links = [Link(**link) for link in payload.get("links", [])]
-    scope = PolicyScope(docs, links=links, prefer_full=payload.get("prefer_full", True))
+    groups = payload.get("conditions", {})
+    if not isinstance(groups, dict):
+        raise TypeError("conditions must be an object")
+    scope = PolicyScope(
+        docs,
+        links=links,
+        conditions={ref: tuple(Test(**t) for t in tests) for ref, tests in groups.items()},
+        prefer_full=payload.get("prefer_full", True),
+        infer_links=payload.get("infer_links", True),
+        expand_terms=payload.get("expand_terms", False),
+    )
     params = payload["decision"]
+    if not isinstance(params, dict):
+        raise TypeError("decision must be an object")
     caller = Caller(**params.pop("caller"))
     decision = Decision(**params, caller=caller)
     budget = Budget(**payload["budget"])
     bundle = scope.decide(decision, budget)
     result = bundle.trace(include_text=True)
-    if "previous" in payload:
-        result["changed"] = list(bundle.receipt.changes(Receipt(**payload["previous"])))
+    if include_request:
+        result["request"] = bundle.request
+    if previous is not None and "previous" in payload:
+        raise ValueError("provide just one reviewed binding")
+    if previous is not None:
+        prior = loads(previous.read_bytes())
+        old = Receipt(**prior["binding"])
+        if old.digest != prior["receipt"]:
+            raise ValueError("inconsistent previous receipt")
+    elif "previous" in payload:
+        old = Receipt(**payload["previous"])
+    else:
+        old = None
+    if old is not None:
+        result["changed"] = list(bundle.receipt.changes(old))
+        result["reconsider"] = bool(result["changed"] or bundle.issues)
     return result
 
 
@@ -49,10 +75,20 @@ def main(argv=None) -> int:
     verify.add_argument("trace", type=Path)
     custom = commands.add_parser("inspect", help="inspect a trusted host JSON input")
     custom.add_argument("path", type=Path)
+    custom.add_argument("--previous", type=Path, help="compare against an earlier inspect result")
+    custom.add_argument(
+        "--include-request", action="store_true", help="also emit the full private chat payload"
+    )
     args = parser.parse_args(argv)
     try:
         if args.command == "inspect":
-            print(json.dumps(inspect_file(args.path), indent=2, ensure_ascii=False))
+            print(
+                json.dumps(
+                    inspect_file(args.path, args.previous, args.include_request),
+                    indent=2,
+                    ensure_ascii=False,
+                )
+            )
             return 0
         trace = replay()
         if args.command == "verify":
@@ -61,6 +97,8 @@ def main(argv=None) -> int:
                 return 1
             print(f"Verified {len(trace['steps'])} airline cases and their source bindings.")
             return 0
+        if args.json and args.html and args.json.resolve() == args.html.resolve():
+            raise ValueError("use distinct trace and viewer paths")
         if args.json:
             args.json.write_text(
                 json.dumps(trace, ensure_ascii=False, indent=2) + "\n", encoding="utf-8"

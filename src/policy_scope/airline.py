@@ -143,6 +143,8 @@ def cancellation(
 
 def host_reading(bundle: Bundle, decision: Decision) -> str:
     """Illustrative host for this fare and rider only. It cannot dispatch."""
+    if not bundle.receipt.matches_inputs(decision):
+        return "Review changed decision inputs"
     if "insufficient_space" in bundle.issues:
         return "Request too large"
     if bundle.missing_facts:

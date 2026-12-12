@@ -92,7 +92,7 @@ def passages(doc: Document) -> tuple[Passage, ...]:
         )
 
     for number, row in enumerate(doc.text.splitlines(keepends=True), 1):
-        text = row.rstrip("\r\n")
+        text = row.rstrip("\r\n\v\f\x1c\x1d\x1e\x85\u2028\u2029")
         match = _HEADER.match(text)
         if not text.strip() or match:
             flush()
@@ -297,7 +297,11 @@ def _forward(text: str) -> str:
 
 
 def infer(
-    documents: tuple[Document, ...], supplied: tuple[Link, ...] = (), *, infer_links: bool = True
+    documents: tuple[Document, ...],
+    supplied: tuple[Link, ...] = (),
+    *,
+    infer_links: bool = True,
+    expand_terms: bool = False,
 ) -> Index:
     by_ref = {}
     by_doc = {}
@@ -375,6 +379,11 @@ def infer(
                         connect(a, b, kind, basis)
                         if kind == "precedence" and _EXCEPT.search(sentence):
                             connect(a, b, "exception", "exception language + named rule")
+
+    if infer_links and expand_terms:
+        from .concepts import expand
+
+        expand(by_ref, links)
 
     ordered = {
         k: tuple(sorted(v, key=lambda e: (e.target, e.kind, e.origin, e.basis)))

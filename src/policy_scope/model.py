@@ -71,15 +71,12 @@ class Passage:
     text: str
 
     def verify(self, source: Document) -> bool:
-        return (
-            self.document == source.id
-            and self.revision == source.revision
-            and self.source_sha256 == source.digest
-            and 0 <= self.start < self.end <= len(source.text)
-            and source.text[self.start : self.end] == self.text
-            and source.text.count("\n", 0, self.start) + 1 == self.line
-            and source.text.count("\n", 0, self.end - 1) + 1 == self.end_line
-        )
+        """Verify all citation fields, including reference, heading, lines and text."""
+        from .prose import passages
+
+        if self.document != source.id or self.revision != source.revision:
+            return False
+        return self in passages(source)
 
     def excerpt(self) -> list:
         """Compact wire representation. The Bundle retains the full citation."""
@@ -130,6 +127,9 @@ class Test:
             actual = pointer(facts, self.path)
         except (KeyError, IndexError, ValueError):
             return None
+        if type(actual) is str and actual.strip().casefold() in {"", "unknown", "unspecified"}:
+            if actual != self.value:
+                return None
         if type(actual) is not type(self.value):
             return None
         return (actual == self.value) != self.negate
@@ -233,6 +233,30 @@ class Receipt:
     request: str
     evidence: str
     budget: str
+
+    def __post_init__(self):
+        if any(
+            type(v) is not str or not re.fullmatch(r"[a-f0-9]{64}", v)
+            for v in asdict(self).values()
+        ):
+            raise ValueError("receipt fields must be SHA-256 digests")
+
+    @staticmethod
+    def inputs(decision: Decision) -> dict[str, str]:
+        """Digest only trusted decision inputs, without needing access to the catalog."""
+        data = decision.data()
+        return {
+            "action": fingerprint(decision.action),
+            "arguments": fingerprint(data["arguments"]),
+            "confirmations": fingerprint(data["confirmations"]),
+            "facts": fingerprint(data["facts"]),
+            "caller": fingerprint([decision.caller.subject, sorted(decision.caller.grants)]),
+            "request": fingerprint([data["request"], data["query"], list(decision.roots)]),
+        }
+
+    def matches_inputs(self, decision: Decision) -> bool:
+        """Check the call alone. Current sources still require scope.reconsider()."""
+        return all(getattr(self, key) == digest for key, digest in self.inputs(decision).items())
 
     @property
     def digest(self) -> str:
