@@ -145,7 +145,7 @@ def _classify(sentence, target, term, default):
 
 def expand(by_ref: dict[str, Passage], links: dict[str, set[Link]]) -> None:
     """Extend a scoped graph. Never call with the underlying unfiltered corpus."""
-    lookup = defaultdict(set)
+    lookup: defaultdict[str, set[tuple[tuple[str, ...], str, str, str]]] = defaultdict(set)
     for ref, p in by_ref.items():
         for term, kind, basis in _aliases(p):
             if len(term) < 2 or not any(w not in _TYPICAL | _GENERIC for w in term):
@@ -157,7 +157,7 @@ def expand(by_ref: dict[str, Passage], links: dict[str, set[Link]]) -> None:
             tokens = _clean(sentence)
             for i, token in enumerate(tokens):
                 for term, other, kind, basis in sorted(
-                    lookup.get(token, ()), key=lambda x: (-len(x[0]), x)
+                    lookup.get(token, set()), key=lambda x: (-len(x[0]), x)
                 ):
                     if other == ref or tokens[i : i + len(term)] != term:
                         continue

@@ -89,3 +89,20 @@ def test_model_callback_cannot_replace_host_bindings():
     node = EvidenceNode(lambda k: (scope, cancellation(), STANDARD))
     with pytest.raises(ValueError, match="separate"):
         node.context_node(lambda b: {"reviewed": {}})({"key": "test"})
+
+
+@pytest.mark.parametrize("state", [{}, {"key": " "}, {"key": None}, {"key": 3}])
+def test_graph_rejects_unbound_keys_before_access(state):
+    node = EvidenceNode(lambda key: pytest.fail("host lookup with invalid key"))
+    with pytest.raises(ValueError, match="host key"):
+        node(state)
+    with pytest.raises(ValueError, match="host key"):
+        node.context_node(lambda bundle: {})(state)
+
+
+def test_resume_rejects_missing_saved_snapshot_before_interrupt():
+    pytest.importorskip("langgraph")
+    node = EvidenceNode(lambda key: pytest.fail("missing snapshot"))
+    for state in ({"key": "k"}, {"key": "k", "reviewed": {}}, {"key": "k", "issues": []}):
+        with pytest.raises(ValueError, match="saved receipt"):
+            node.resume(state)

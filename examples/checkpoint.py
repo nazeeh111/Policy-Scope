@@ -8,6 +8,7 @@ import sqlite3
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
+from langchain_core.runnables import RunnableConfig
 from langgraph.checkpoint.sqlite import SqliteSaver
 from langgraph.types import Command
 
@@ -32,7 +33,7 @@ def step(database: Path, *, resume: bool) -> dict:
         return scope, cancellation(), STANDARD
 
     node = EvidenceNode(resolve)
-    config = {"configurable": {"thread_id": "review-17"}}
+    config: RunnableConfig = {"configurable": {"thread_id": "review-17"}}
     with sqlite3.connect(database, check_same_thread=False) as conn:
         graph = node.compile(SqliteSaver(conn))
         if not resume:

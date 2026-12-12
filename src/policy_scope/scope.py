@@ -71,7 +71,9 @@ def _interpret(index: Index, refs, facts, supplied):
                 state = "excluded"
             elif None in result:
                 state = "possible"
-                missing.update(test.path for test, value in zip(tests, result) if value is None)
+                missing.update(
+                    test.path for test, value in zip(tests, result, strict=True) if value is None
+                )
             else:
                 state = "applies"
             states.append(Interpretation(ref, state, tests, origin))

@@ -21,6 +21,13 @@ class ReviewState(TypedDict, total=False):
     reconsider: bool
 
 
+def _key(state: ReviewState) -> str:
+    key = state.get("key")
+    if type(key) is not str or not key.strip():
+        raise ValueError("review needs a host key")
+    return key
+
+
 class EvidenceNode:
     """Resolve trusted host state at each boundary, including after interrupt().
 
@@ -36,7 +43,7 @@ class EvidenceNode:
         return scope.decide(decision, budget)
 
     def __call__(self, state: ReviewState) -> ReviewState:
-        return self._snapshot(self.evidence(state["key"]))
+        return self._snapshot(self.evidence(_key(state)))
 
     @staticmethod
     def _snapshot(bundle: Bundle) -> ReviewState:
@@ -57,7 +64,7 @@ class EvidenceNode:
         """
 
         def supply(state: ReviewState) -> dict:
-            bundle = self.evidence(state["key"])
+            bundle = self.evidence(_key(state))
             output = consume(bundle)
             if type(output) is not dict or output.keys() & ReviewState.__annotations__.keys():
                 raise ValueError("reader output must be a separate state update")
@@ -73,11 +80,17 @@ class EvidenceNode:
     def resume(self, state: ReviewState) -> ReviewState:
         from langgraph.types import interrupt
 
-        digest = Receipt(**state["reviewed"]).digest
-        reply = interrupt({"kind": "policy_review", "receipt": digest, "issues": state["issues"]})
+        key = _key(state)
+        reviewed = state.get("reviewed")
+        previous_issues = state.get("issues")
+        if type(reviewed) is not dict or type(previous_issues) is not list:
+            raise ValueError("review needs a saved receipt and issues")
+        previous = Receipt(**reviewed)
+        digest = previous.digest
+        reply = interrupt({"kind": "policy_review", "receipt": digest, "issues": previous_issues})
         # A resume value identifies what the host saw. It cannot grant permission
         # or substitute new facts, policy, account or tool arguments.
-        result = self.before_dispatch(state["key"], state["reviewed"])
+        result = self.before_dispatch(key, previous)
         issues = list(result.bundle.issues)
         if type(reply) is not str or reply != digest:
             issues.append("review_receipt_mismatch")
