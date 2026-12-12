@@ -29,7 +29,8 @@ _AWARD = re.compile(
 _CONDITION = re.compile(
     r"\b(?:if|when|without|before|provided|must|requires?|"
     r"qualif(?:y|ies)|requires?|with|eligible|needs?|unless|valid|"
-    r"only|subject to|whose|shall)\b",
+    r"only|subject to|whose|shall|once|passes?|upon|present(?:ation)?|"
+    r"award|complete[sd]?|fulfil(?:l|s|ls)?)\b",
     re.I,
 )
 _PRIORITY = re.compile(
@@ -46,8 +47,28 @@ _DEFINES = re.compile(
 )
 _ROLE = re.compile(
     r"\b(?:permission|approval|clearance|requirement|credit|endorsement|"
-    r"certificate|license|licence|waiver|consent|authorization|"
+    r"certificate|license|licence|waiver|consent|authorization|check|"
     r"verification|permit|assessment|pass|accreditation)\b",
+    re.I,
+)
+_SATISFIES = re.compile(
+    r"\b(?:meets?|satisf(?:y|ies)|fulfills?|fulfils?|completes?)\s+"
+    r"(?:(?:a|an|the|this|that)\s+)?",
+    re.I,
+)
+_INTRO = re.compile(r"^(?:under|pursuant to|in accordance with)\s+(?:the\s+)?", re.I)
+_DEPARTURE = re.compile(
+    r"\b(?:exception|unless|waiver|departure|exempt(?:ion)?|carve[- ]out|despite)\b",
+    re.I,
+)
+_RIVALS = re.compile(
+    r"\b(?:governing|governs|dispute|competing|conflict|prevails?|takes? precedence|"
+    r"priority|disagree|which(?:ever)? (?:decision|rule|position))\b",
+    re.I,
+)
+_PRIORITY_PAIR = re.compile(
+    r"\b(?:overrides?|supersedes?|prevails? over|controls? over|yields? to|"
+    r"(?:takes?|has|have) (?:precedence|priority|the last word|the final say) over)\b",
     re.I,
 )
 _SUFFIXES = {
@@ -67,7 +88,7 @@ _TYPICAL = set(
     "have has been must may can if when whose which without before through "
     "each any another exactly under with new this those no not one that their "
     "is are will shall do does must after during within per more against "
-    "using than at least subject provided until counts count".split()
+    "using than at least subject provided until counts count s".split()
 )
 _GENERIC = set(
     "other general policy rule procedure term requirement condition form "
@@ -105,7 +126,20 @@ def _aliases(passage: Passage):
     if 2 <= len(heading) <= 8:
         # Literal title references can occur without an explicit directive.
         yield heading, "reference", "title mention"
+        if len(heading) > 2 and heading[0] in {"a", "an", "the"}:
+            yield heading[1:], "reference", "heading without article"
     for sentence in _BOUNDARY.split(passage.text):
+        introduction = _INTRO.match(sentence)
+        if introduction:
+            for term in _term_after(sentence[introduction.end() :]):
+                yield term, "exception", "named departure"
+        for match in _SATISFIES.finditer(sentence):
+            # In "must meet X", this paragraph depends on X. It does not define X.
+            if _CONDITION.search(sentence[: match.start()]):
+                continue
+            for term in _term_after(sentence[match.end() :]):
+                if _ROLE.search(" ".join(term)):
+                    yield term, "prerequisite", "fulfilment criterion"
         for pattern, kind in ((_QUALIFIER, "definition"), (_AWARD, "prerequisite")):
             for match in pattern.finditer(sentence):
                 for term in _term_after(sentence[match.end() :]):
@@ -132,7 +166,9 @@ def _aliases(passage: Passage):
 def _classify(sentence, target, term, default):
     if _PRIORITY.search(sentence):
         return "precedence"
-    if "exception" in term or re.search(r"\b(?:exception|unless|waiver)\b", sentence, re.I):
+    if default in {"definition", "prerequisite"} and "exception" not in term:
+        return default
+    if "exception" in term or _DEPARTURE.search(sentence):
         return "exception"
     if default != "reference":
         return default
@@ -141,6 +177,53 @@ def _classify(sentence, target, term, default):
     if _CONDITION.search(sentence) or _ROLE.search(target.heading):
         return "prerequisite"
     return "reference"
+
+
+def _priority_pairs(by_ref, links, pairs):
+    """A governing order may name the two parties but omit the rule's title."""
+    exclusions = (
+        _TYPICAL
+        | _GENERIC
+        | {
+            "decision",
+            "ruling",
+            "party",
+            "view",
+            "position",
+            "opinion",
+            "claim",
+        }
+    )
+
+    def terms(text):
+        return [word for word in _clean(text) if word not in exclusions and len(word) > 2]
+
+    consumers = defaultdict(set)
+    for ref, p in by_ref.items():
+        if _RIVALS.search(p.text):
+            for word in terms(p.text):
+                consumers[word].add(ref)
+    for target, p in by_ref.items():
+        for sentence in _BOUNDARY.split(p.text):
+            match = _PRIORITY_PAIR.search(sentence)
+            if match is None:
+                continue
+            before = terms(sentence[: match.start()])
+            after = terms(sentence[match.end() :])
+            if not before or not after or before[-1] == after[0]:
+                continue
+            left, right = before[-1], after[0]
+            candidates = consumers.get(left, set()) & consumers.get(right, set())
+            if len(candidates) > 8:
+                continue
+            for source in sorted(candidates):
+                if source == target or (source, target) in pairs or (target, source) in pairs:
+                    continue
+                if by_ref[source].document == p.document:
+                    continue
+                basis = f"competing parties · {left} / {right}"
+                links[source].add(Link(source, target, "precedence", "inferred", basis))
+                pairs.add((source, target))
 
 
 def expand(by_ref: dict[str, Passage], links: dict[str, set[Link]]) -> None:
@@ -152,6 +235,7 @@ def expand(by_ref: dict[str, Passage], links: dict[str, set[Link]]) -> None:
                 continue
             lookup[term[0]].add((term, ref, kind, basis))
     pairs = {(e.source, e.target) for edges in links.values() for e in edges}
+    _priority_pairs(by_ref, links, pairs)
     for ref, p in by_ref.items():
         for sentence in _BOUNDARY.split(p.text):
             tokens = _clean(sentence)
@@ -167,9 +251,12 @@ def expand(by_ref: dict[str, Passage], links: dict[str, set[Link]]) -> None:
                     target = by_ref[other]
                     if p.document == target.document and p.heading == target.heading:
                         continue
-                    if basis == "title mention" and not (
+                    if basis == "named departure" and not _DEPARTURE.search(sentence):
+                        continue
+                    if basis in {"title mention", "heading without article"} and not (
                         _CONDITION.search(sentence)
                         or _PRIORITY.search(sentence)
+                        or _DEPARTURE.search(sentence)
                         or _DEFINES.search(target.text)
                         or _QUALIFIER.search(target.text)
                     ):
@@ -177,6 +264,7 @@ def expand(by_ref: dict[str, Passage], links: dict[str, set[Link]]) -> None:
                     if not (
                         _CONDITION.search(sentence)
                         or _PRIORITY.search(sentence)
+                        or _DEPARTURE.search(sentence)
                         or basis in {"title mention", "short title", "heading qualifier"}
                     ):
                         continue

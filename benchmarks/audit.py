@@ -23,9 +23,9 @@ HOME = Path(__file__).parent
 
 def validate_plan(meta, rows, study, model):
     """Catch missing arms/caps and unit errors even if summaries were regenerated."""
-    if study not in {"pilot", "validation", "expansion"}:
+    if study not in {"pilot", "validation", "expansion", "prospective"}:
         raise ValueError("unrecognized study")
-    arms = EXPANDED if study == "expansion" else ARMS
+    arms = EXPANDED if study in ("expansion", "prospective") else ARMS
     if tuple(meta["arms"]) != arms:
         raise ValueError("incorrect study methods")
     if model:
@@ -126,7 +126,7 @@ def verify(stem, tokenizer=None):
     rows = load_rows(path)
     study = meta.get("study", "pilot")
     validate_plan(meta, rows, study, stem.name == "model")
-    validation = study in ("validation", "expansion")
+    validation = study in ("validation", "expansion", "prospective")
     dataset = HOME / "data" / (study + ".json" if validation else "families.json")
     protocol = HOME / (study.upper() + ".md" if validation else "PROTOCOL.md")
     if meta["data_sha256"] != file_sha256(dataset) or meta["protocol_sha256"] != file_sha256(

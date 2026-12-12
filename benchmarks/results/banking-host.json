@@ -1,0 +1,17 @@
+{
+  "upstream": "d92229001ad574251e4696545abcae1e74c3edaf",
+  "domain": "banking_knowledge",
+  "variant": "bm25",
+  "schemas": 15,
+  "tasks": 97,
+  "database_unchanged": true,
+  "counts": {
+    "all_required_in_tool_result": 3,
+    "no_request_16384": 97,
+    "no_request_65536": 51,
+    "rendered_2097152": 97,
+    "rendered_65536": 46,
+    "tool_exchanges": 97
+  },
+  "official_task_rewards": null
+}

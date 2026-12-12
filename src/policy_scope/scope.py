@@ -33,6 +33,18 @@ class _View:
     index: Index
     search: Search
     minimum_full_bytes: int
+    catalog_digest: str
+
+
+_NEGATIVE = re.compile(
+    r"\b(?:den(?:y|ied|ies)|prohibit(?:ed|s)?|forbid(?:den|s)?|must not|cannot|may not|"
+    r"(?:not|never)\s+(?:permitted|allowed|eligible|authorized))\b",
+    re.I,
+)
+_POSITIVE = re.compile(
+    r"\b(?:allow(?:ed|s)?|permit(?:ted|s)|eligible|authorize[sd]|may proceed)\b",
+    re.I,
+)
 
 
 def _closure(index: Index, roots):
@@ -105,13 +117,9 @@ def _conflicting(index, refs, links, states):
     positive, negative = set(), set()
     for ref in active - displaced:
         text = index.passages[ref].text
-        if re.search(
-            r"\b(den(?:y|ied)|prohibited|forbidden|must not|cannot|may not|not permitted)\b",
-            text,
-            re.I,
-        ):
+        if _NEGATIVE.search(text):
             negative.add(ref)
-        elif re.search(r"\b(allow(?:ed)?|permitted|eligible|authorized|may proceed)\b", text, re.I):
+        if _POSITIVE.search(_NEGATIVE.sub("", text)):
             positive.add(ref)
     return bool(positive and negative)
 
@@ -139,6 +147,7 @@ class PolicyScope:
         self._activations = {}
         self._views = {}
         self._losses = {}
+        self._observed = {}
         self._stale = {}
         self._links = ()
         self._conditions = {}
@@ -155,6 +164,20 @@ class PolicyScope:
             self.upsert(doc)
         self.replace_annotations(links=links, conditions=conditions)
 
+    def _source_signature(self, docs) -> str:
+        return fingerprint(
+            [
+                [
+                    d.id,
+                    d.revision,
+                    d.digest,
+                    sorted(d.requires),
+                    self._activations[(d.id, d.revision)],
+                ]
+                for d in docs
+            ]
+        )
+
     def _view(self, caller: Caller) -> _View:
         # Filter before tokenization, ranking, graph expansion, budgeting and tracing.
         grants = caller.grants
@@ -166,7 +189,11 @@ class PolicyScope:
             if len(self._views) >= 32:
                 self._views.pop(next(iter(self._views)))
             self._views[grants] = _View(
-                docs, index, Search(index.passages), sum(len(d.text) for d in docs)
+                docs,
+                index,
+                Search(index.passages),
+                sum(len(d.text) for d in docs),
+                self._source_signature(docs),
             )
         return self._views[grants]
 
@@ -226,6 +253,14 @@ class PolicyScope:
         self._losses = {
             edge: grants for edge, grants in self._losses.items() if not edge[0].startswith(prefix)
         }
+        # A longer term visible only to another audience can shadow the exact
+        # match used at review. Preserve previously returned edges across view
+        # eviction. Keep just references, relation kinds and access requirements.
+        for edge in tuple(self._observed):
+            if edge[0].startswith(prefix):
+                del self._observed[edge]
+            elif edge[1].startswith(prefix):
+                self._losses[edge] = self._observed.pop(edge)
         self._remember_loss(doc)
         for ref in tuple(self._conditions):
             if ref.startswith(prefix):
@@ -275,24 +310,31 @@ class PolicyScope:
     def decide(self, decision: Decision, budget: Budget) -> Bundle:
         with self._lock:
             view = self._view(decision.caller)
-            present = (
-                {
-                    (e.source, e.target, e.kind)
-                    for origin in view.index.links
-                    for e in view.index.links[origin]
-                }
-                if self._losses
-                else set()
-            )
+            present, reviewed = set(), set()
+            if self._losses:
+                for edges in view.index.links.values():
+                    for edge in edges:
+                        present.add((edge.source, edge.target, edge.kind))
+                        if edge.origin == "supplied":
+                            reviewed.add((edge.source, edge.target))
             withdrawn = {
                 edge[0]
                 for edge, grants in self._losses.items()
-                if grants <= decision.caller.grants and edge not in present
+                if grants <= decision.caller.grants
+                and edge not in present
+                and edge[:2] not in reviewed
             }
             result = self._collect(view, decision, budget, withdrawn)
             # A custom counter can re-enter the catalog through this same thread.
             if self._views.get(decision.caller.grants) is not view:
                 raise RuntimeError("policy changed during rendering, rebuild the decision")
+            for edge in result.links:
+                if edge.origin == "inferred":
+                    a = view.index.passages[edge.source].document
+                    b = view.index.passages[edge.target].document
+                    self._observed[(edge.source, edge.target, edge.kind)] = (
+                        self._docs[a].requires | self._docs[b].requires
+                    )
             return result
 
     def _collect(self, view, decision, budget, withdrawn):
@@ -339,15 +381,16 @@ class PolicyScope:
             mode, payload, passages, cost = "none", None, (), 0
 
         # Even a failed packing attempt depends on the exact evidence it tried to pack.
-        sources = {index.passages[r].document for r in refs}
-        revisions = [
-            [d.id, d.revision, d.digest, sorted(d.requires), self._activations[(d.id, d.revision)]]
-            for d in view.docs
-            if d.id in sources or mode == "full"
-        ]
+        # Automatic search depends on every visible candidate. A missed link
+        # must not let a changed exception pass a clean recheck. With explicit
+        # roots, a host can isolate a reviewed dependency chain instead.
+        sources = view.catalog_digest
+        if decision.roots and mode != "full":
+            selected = {index.passages[r].document for r in refs}
+            sources = self._source_signature(d for d in view.docs if d.id in selected)
         receipt = Receipt(
             **Receipt.inputs(decision),
-            sources=fingerprint(revisions),
+            sources=sources,
             evidence=fingerprint(
                 [
                     mode,

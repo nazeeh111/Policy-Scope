@@ -43,7 +43,11 @@ def main():
     out = a.out
     meta = loads((out / "model.json").read_bytes())
     study = meta.get("study", "pilot")
-    path = DATA.with_name(study + ".json") if study in ("validation", "expansion") else DATA
+    path = (
+        DATA.with_name(study + ".json")
+        if study in ("validation", "expansion", "prospective")
+        else DATA
+    )
     if file_sha256(path) != meta["data_sha256"]:
         raise ValueError("changed families")
     families = loads(path.read_bytes())

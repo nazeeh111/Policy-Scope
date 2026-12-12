@@ -208,12 +208,12 @@ def trials(families, budget, arms=ARMS, *, validation=False, expansion=False):
 
 
 def run(out: Path, model=None, extra_cap=None, conversion=0.0, study="pilot"):
-    expansion = study == "expansion"
-    validation = study in ("validation", "expansion")
+    expansion = study in ("expansion", "prospective")
+    validation = study in ("validation", "expansion", "prospective")
     arms = (*ARMS, "standard_scope", "standard_inferred") if expansion else ARMS
     source_data = DATA.with_name(study + ".json") if validation else DATA
     families = loads(source_data.read_bytes())
-    if len(families) != (5 if study == "validation" else 6):
+    if len(families) != {"validation": 5, "prospective": 8}.get(study, 6):
         raise ValueError("unexpected family count")
     token_caps = (384, 2048) if validation else (512, 4096)
     budgets = (
@@ -281,11 +281,13 @@ def main():
     parser.add_argument("--conversion-seconds", type=float, default=0.0)
     parser.add_argument("--extra-cap", type=int)
     parser.add_argument(
-        "--study", choices=("pilot", "development", "validation", "expansion"), default="pilot"
+        "--study",
+        choices=("pilot", "development", "validation", "expansion", "prospective"),
+        default="pilot",
     )
     args = parser.parse_args()
     args.out.mkdir(parents=True, exist_ok=True)
-    if args.study in ("validation", "expansion") and args.extra_cap is not None:
+    if args.study in ("validation", "expansion", "prospective") and args.extra_cap is not None:
         parser.error("validation uses the two prespecified caps")
     if args.cpu:
         if not args.local:

@@ -31,7 +31,13 @@ _REQUIRES = re.compile(
     r"conditional on|first|verify|obtain|provided|pass(?:es)?|in accordance with|needs?|upon)\b",
     re.I,
 )
-_REFERENCE = re.compile(r"\b(see|consult|under|per|as set out in|according to|governed by)\b", re.I)
+_REFERENCE = re.compile(
+    r"\b(see|consult|refer to|under|per|as set out in|according to|governed by)\b", re.I
+)
+_NAMED_REFERENCE = re.compile(
+    r'(?i:\b(?:see|consult|refer to|subject to|as set out in)\s+(?:the\s+)?)["“]?'
+    r"(?P<title>[A-Z][\w-]+(?:\s+[A-Z][\w-]+){1,7})"
+)
 _TERM = re.compile(
     r"(?:the\s+)?([a-z][a-z0-9_ -]{0,40}?)\s+(?:is|equals?|are|has value)\s+"
     r'(not\s+)?("[^"]+"|-?(?:0|[1-9]\d*)\.\d+|[a-z0-9_-]+)',
@@ -230,6 +236,20 @@ def _definition_terms(p):
             yield name[2] + " " + name[1]
 
 
+def _exception_at(sentence, pos):
+    """A waiver can depend on an ordinary requirement in the very same sentence."""
+    marker = _EXCEPT.search(sentence)
+    if marker is None:
+        return False
+    if marker.end() <= pos and re.search(
+        r"\b(?:requires?|needs?|obtain|verify|with|holding|must have|subject to)\b",
+        sentence[marker.end() : pos],
+        re.I,
+    ):
+        return False
+    return True
+
+
 def _relation(sentence, pos, target):
     """Classify the local clause. A true direction means named rule → this clause."""
     previous = sentence[:pos]
@@ -244,7 +264,7 @@ def _relation(sentence, pos, target):
         # the rider" both make the named rider evidence for the current rule.
         reverse = (pos >= priority.end()) != passive
         return "precedence", reverse, "priority language + named rule"
-    if _EXCEPT.search(sentence):
+    if _exception_at(sentence, pos):
         reverse = bool(
             re.search(
                 r"\b(?:exception(?:s)? (?:to|from)|notwithstanding|despite|exempt(?:ed)? from|"
@@ -360,6 +380,11 @@ def infer(
 
             for sentence in re.split(r"(?<=[.?!;])\s+", p.text):
                 mentioned = sorted(set(_phrases(sentence, lexicon)))
+                for named in _NAMED_REFERENCE.finditer(sentence):
+                    if not any(
+                        named.start("title") <= pos < named.end("title") for _, _, pos in mentioned
+                    ):
+                        gaps.add(p.ref)
                 definitions = {r for r, k, _ in mentioned if k == "definition"}
                 for ref, typ, pos in mentioned:
                     if ref == p.ref:

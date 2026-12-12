@@ -267,7 +267,7 @@ def summary(rows, meta, *, model=True):
     for cap in sorted({r["limit"] for r in rows}):
         group = [r for r in rows if r["limit"] == cap]
         n = validate(group, model=model)
-        methods = EXPANDED if meta.get("study") == "expansion" else ARMS
+        methods = EXPANDED if meta.get("study") in ("expansion", "prospective") else ARMS
         by = {name: [r for r in group if r["arm"] == name] for name in methods}
         if set(by) != {r["arm"] for r in group}:
             raise ValueError("unexpected study arms")
@@ -370,7 +370,11 @@ def release(stem: Path, dest: Path):
     data_path = (
         Path(__file__).parent
         / "data"
-        / (study + ".json" if study in {"expansion", "validation"} else "families.json")
+        / (
+            study + ".json"
+            if study in {"expansion", "validation", "prospective"}
+            else "families.json"
+        )
     )
     if file_sha256(data_path) != meta["data_sha256"]:
         raise ValueError("family definitions changed")
