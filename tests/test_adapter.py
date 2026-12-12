@@ -106,3 +106,65 @@ def test_resume_rejects_missing_saved_snapshot_before_interrupt():
     for state in ({"key": "k"}, {"key": "k", "reviewed": {}}, {"key": "k", "issues": []}):
         with pytest.raises(ValueError, match="saved receipt"):
             node.resume(state)
+
+
+@pytest.mark.parametrize(
+    "field",
+    ["action", "arguments", "confirmations", "facts", "caller", "request", "budget", "sources"],
+)
+def test_resume_and_last_dispatch_recheck_original_review(field):
+    pytest.importorskip("langgraph")
+    from langgraph.checkpoint.memory import InMemorySaver
+    from langgraph.types import Command
+
+    from policy_scope import Budget, Caller, Decision, Receipt
+
+    catalog = PolicyScope(documents())
+    call = cancellation()
+    budget = STANDARD
+
+    def resolve(key):
+        assert key == "host-key"
+        return catalog, call, budget
+
+    node = EvidenceNode(resolve)
+    graph = node.compile(InMemorySaver())
+    config = {"configurable": {"thread_id": field}}
+    paused = graph.invoke({"key": "host-key"}, config)
+    event = paused["__interrupt__"][0].value
+    original = node.evidence("host-key").receipt
+    assert event["receipt"] == original.digest
+
+    # Change exactly one host input. Deliberately leave the earlier conversation
+    # intact when the proposed call changes, as a stale host might do.
+    kwargs = dict(action=call.action, caller=call.caller, roots=call.roots, **call.data())
+    if field == "sources":
+        catalog.withdraw("insurance", revision="3")
+    elif field == "budget":
+        budget = Budget(120, 32)
+    elif field == "caller":
+        kwargs[field] = Caller("other-reader")
+    elif field == "confirmations":
+        kwargs[field][0]["event"] = "correction"
+    elif field == "request":
+        kwargs[field]["model"] = "different-template"
+    elif field == "facts":
+        kwargs[field]["insurance"] = "inactive"
+    elif field == "arguments":
+        kwargs[field]["booking"] = "DIFFERENT"
+    else:
+        kwargs[field] = "change_booking"
+    call = Decision(**kwargs)
+
+    state = graph.invoke(Command(resume=original.digest), config)
+    assert state["reconsider"] and field in state["changed"]
+    assert Receipt(**state["reviewed"]) == original
+    assert state["latest"] != state["reviewed"]
+    final = node.before_dispatch("host-key", state["reviewed"])
+    assert final.reconsider and list(final.changed) == state["changed"]
+    assert state["latest"] == asdict(final.bundle.receipt)
+    if field == "sources":
+        assert "missing_evidence" in state["issues"]
+        assert "waiver" not in str(final.bundle.request)
+    if field == "budget":
+        assert "insufficient_space" in state["issues"] and final.bundle.request is None

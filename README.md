@@ -77,7 +77,7 @@ check = policy.reconsider(bundle.receipt, decision, budget)
 print(check.reconsider, check.changed, check.bundle.issues)
 ```
 
-At each boundary, construct a **new** decision from current trusted state. A repeated digest checks consistency. Only the host may verify a confirmation, interpret outcomes or execute a call. The library never sends the request.
+At each boundary, construct a **new** decision from current trusted state. A repeated digest checks consistency. Only the host may verify a confirmation, interpret outcomes or execute a call. The library never sends the request. For an exception that must always be considered, see the [reviewed link and condition example](examples/reviewed.py).
 
 The default budget counts canonical UTF-8 JSON bytes. Supply the final provider renderer and tokenizer through `Budget.count` for a token cap. Preserve the original system and developer instructions, complete tool exchanges and the exact request fields that the provider will consume. [Details and limitations](docs/contract.md)
 

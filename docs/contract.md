@@ -20,6 +20,16 @@ Automatic search binds all approved revisions visible to this caller, including 
 
 Use `expand_terms=True` to try additional English patterns for named outcomes, qualification periods, requirements satisfied by a criterion, and authority shared across two clauses. These are inferred links, including when a shared phrase appears in both passages. A title alone does not settle a conflict. The pass is optional and requires `infer_links=True`. The default pass also flags some missing named references, for example “Consult Special Returns.” An implicit exception with no detectable reference can be missed entirely. A clean set of issues cannot establish policy completeness.
 
+### Reviewing a known dependency
+
+The [reviewed airline example](../examples/reviewed.py) supplies the root, precedence, exception, prerequisite and definition edges and explicit tests for the two versions of the rider. Run it from the checkout after installing the package.
+
+```sh
+python examples/reviewed.py
+```
+
+For revision 3 it reports the medical waiver. Registering revision 4 drops the old annotations and signals a gap until the host has reviewed the replacement. The example then supplies the complete revision-4 mapping and reports the fare restriction. The original receipt still requires reconsideration. Review and apply annotations against the same source snapshot in your host transaction.
+
 ## Rendering and rechecking
 
 `Budget(limit, reserve=0)` counts the entire canonical JSON body in UTF-8 bytes, including tools, schemas, history, structured-output settings, and an appended user-role message of quoted policy data. Keep the exact return value for dispatch. Use a complete counter for any provider-specific token limit.
