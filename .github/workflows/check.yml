@@ -21,3 +21,25 @@ jobs:
       - run: policy-scope verify traces/airline.json
       - run: python examples/checkpoint.py pause --database review.sqlite
       - run: python examples/checkpoint.py resume --database review.sqlite
+  viewer:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+          package-manager-cache: false
+      - run: npm install --no-save --ignore-scripts --no-fund --no-audit playwright@1.66.0 linkedom@0.18.15
+      - run: node tests/viewer.mjs
+      - run: npx --no-install playwright install --with-deps chromium
+      - run: node tests/browser.cjs
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: airline-viewer
+          path: work/viewer/*.png
+          retention-days: 7
+          if-no-files-found: warn
