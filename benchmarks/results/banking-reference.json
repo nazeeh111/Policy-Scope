@@ -1,0 +1,14 @@
+{
+  "revision": "d92229001ad574251e4696545abcae1e74c3edaf",
+  "corpus_sha256": "724aaa82c1aa78c71daf1d405091cf32e9989462dfacfc8906639988ab47ec09",
+  "documents": 698,
+  "queries": 97,
+  "verified_top_k": 10,
+  "matched": 97,
+  "ordered_rankings_sha256": "129df7cfed8920c4559f5773e15b952f0422145545add6d88ccf808e986e6bc1",
+  "modules": [
+    "BM25Indexer",
+    "BM25Retriever"
+  ],
+  "official_task_rewards": null
+}

@@ -21,6 +21,38 @@ jobs:
       - run: policy-scope verify traces/airline.json
       - run: python examples/checkpoint.py pause --database review.sqlite
       - run: python examples/checkpoint.py resume --database review.sqlite
+  evidence:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+      - run: python -m pip install . pytest -r benchmarks/requirements.txt
+      - run: python -m pytest -q tests/test_report.py tests/test_validation.py
+      - run: python -m benchmarks.audit
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: sierra-research/tau2-bench
+          ref: d92229001ad574251e4696545abcae1e74c3edaf
+          persist-credentials: false
+          path: work/tau
+          sparse-checkout: |
+            src/tau2
+            data/tau2/domains/banking_knowledge
+      - run: python -B -m benchmarks.reference work/tau work/reference.json
+      - run: cmp work/reference.json benchmarks/results/banking-reference.json
+      - run: python -m pip install './work/tau[knowledge]'
+      - name: Check 97 real banking tool exchanges and all message budgets
+        run: |
+          python -B -m benchmarks.tau_host work/tau work/host.json >work/tau-host.log 2>&1 || {
+            grep '^HOST_CHECK_FAILED ' work/tau-host.log || true
+            exit 1
+          }
+          cat work/host.json
   viewer:
     runs-on: ubuntu-latest
     timeout-minutes: 10

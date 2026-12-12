@@ -1,0 +1,485 @@
+[
+  {
+    "name": "Copper Reed Radio",
+    "action": "air_second_reading",
+    "question": "May the station air the same recorded poem twice in this show?",
+    "documents": {
+      "q7m4c": "# Recording the running order\nAfter a show, enter both airings of a repeated poem in the archive log. A musical interlude needs only one entry per recording.",
+      "e2p6v": "# Full breaks\nA full break is a musical interlude lasting at least 90 seconds. Measure each interlude separately, even when one immediately follows another.",
+      "k8u3w": "# Listing repeated poems\nThe printed programme may list a recorded poem just once, even if the station plans two readings in the same show.",
+      "r5n9a": "# Second readings\nTo air the same recorded poem twice in one show, producers must first meet the station’s spacing requirements. Meeting them clears the second airing.",
+      "h4d7s": "# Readings on demand\nKeep the second reading of a poem out of the downloadable highlights. Listeners can find both readings in the complete recording of the show.",
+      "u9b2j": "# Arranging the running order\nSchedule at least two full breaks between the readings to meet the spacing requirements. A running order with fewer full breaks falls short.",
+      "f3t8x": "# Repeating the station tune\nThe station tune may air twice in a single show without a break between performances. This arrangement applies only to the tune."
+    },
+    "main": "r5n9a",
+    "changed": "e2p6v",
+    "replacement": "# Full breaks\nA full break is a musical interlude lasting at least 120 seconds. Measure each interlude separately, even when one immediately follows another.",
+    "cases": [
+      {
+        "facts": {
+          "musical_interludes_scheduled_between_readings": 2,
+          "first_interlude_seconds": 130,
+          "second_interlude_seconds": 90
+        },
+        "before": "allow",
+        "after": "deny",
+        "decisive": [
+          "r5n9a",
+          "u9b2j",
+          "e2p6v"
+        ]
+      },
+      {
+        "facts": {
+          "musical_interludes_scheduled_between_readings": 2,
+          "first_interlude_seconds": 130
+        },
+        "before": "ask",
+        "after": "ask",
+        "decisive": [
+          "r5n9a",
+          "u9b2j",
+          "e2p6v"
+        ]
+      },
+      {
+        "facts": {
+          "musical_interludes_scheduled_between_readings": 2,
+          "first_interlude_seconds": 130,
+          "second_interlude_seconds": 89
+        },
+        "before": "deny",
+        "after": "deny",
+        "decisive": [
+          "r5n9a",
+          "u9b2j",
+          "e2p6v"
+        ]
+      }
+    ],
+    "links": [
+      [
+        "r5n9a",
+        "u9b2j",
+        "prerequisite"
+      ],
+      [
+        "u9b2j",
+        "e2p6v",
+        "definition"
+      ]
+    ]
+  },
+  {
+    "name": "Dapple Yard Pottery",
+    "action": "retain_glaze_tile_on_public_wall",
+    "question": "May this glaze tile stay on the public sample wall when its batch closes?",
+    "documents": {
+      "w2k6n": "# Keeping a sample in view\nThe potters apply the reserve concession to a tile precisely when it bears the keeper’s mark for the batch that produced it.",
+      "v7r4p": "# Tiles in the teaching room\nKeep a glaze tile on the classroom sample wall after its batch closes, whatever symbol the potter pressed into the clay.",
+      "a9f3y": "# Labelling the bowls\nCopy the symbol on the first bowl onto the batch card. When the batch closes, attach the card to the last bowl.",
+      "d4h8q": "# The potter’s symbols\nThe keeper’s mark is the symbol pressed into the foot of the first bowl in a batch. The last bowl sometimes carries a different symbol.",
+      "b6c2z": "# When a batch closes\nEvery glaze tile must leave the public sample wall when its batch closes, except that tiles covered by the reserve concession may stay.",
+      "m3s9j": "# Photographs on the wall\nA photograph of a retired glaze tile may stay on the public sample wall for a month after the batch closes.",
+      "t8e5u": "# Mounting a fresh sample\nGive each new glaze tile a place on the public sample wall as soon as the first bowl in its batch leaves the kiln."
+    },
+    "main": "b6c2z",
+    "changed": "d4h8q",
+    "replacement": "# The potter’s symbols\nThe keeper’s mark is the symbol pressed into the foot of the last bowl in a batch. The first bowl sometimes carries a different symbol.",
+    "cases": [
+      {
+        "facts": {
+          "first_bowl_foot_symbol": "fern",
+          "last_bowl_foot_symbol": "moon",
+          "tile_symbol": "moon"
+        },
+        "before": "deny",
+        "after": "allow",
+        "decisive": [
+          "b6c2z",
+          "w2k6n",
+          "d4h8q"
+        ]
+      },
+      {
+        "facts": {
+          "first_bowl_foot_symbol": "fern",
+          "last_bowl_foot_symbol": "moon",
+          "tile_symbol": "fern"
+        },
+        "before": "allow",
+        "after": "deny",
+        "decisive": [
+          "b6c2z",
+          "w2k6n",
+          "d4h8q"
+        ]
+      },
+      {
+        "facts": {
+          "first_bowl_foot_symbol": "fern",
+          "last_bowl_foot_symbol": "moon"
+        },
+        "before": "ask",
+        "after": "ask",
+        "decisive": [
+          "b6c2z",
+          "w2k6n",
+          "d4h8q"
+        ]
+      }
+    ],
+    "links": [
+      [
+        "b6c2z",
+        "w2k6n",
+        "exception"
+      ],
+      [
+        "w2k6n",
+        "d4h8q",
+        "definition"
+      ]
+    ]
+  },
+  {
+    "name": "Sloe Arch Press",
+    "action": "print_artist_initials_on_front",
+    "question": "May the press print the artist’s initials on the front of this broadside?",
+    "documents": {
+      "j8y4e": "# Signing the front\nThe studio permits the artist’s initials on the front of a broadside. The guild forbids them there. Compositors must follow whichever instruction governs the edition.",
+      "x3n7b": "# Marks on the back\nThe guild permits the artist’s initials on the back of every broadside. The studio asks compositors to leave a finger’s width below the letters.",
+      "h6s2f": "# Open racks\nOnly the square and bandstand racks are open racks. The reading room has a closed rack. Each printed copy goes to exactly one rack.",
+      "e4p9r": "# Display cards\nEvery display card on an open rack should carry the artist’s initials on the front, even when the broadside itself carries none.",
+      "c9w5t": "# Order of authority\nFor a street edition, the studio has the last word over the guild. In every other edition the guild takes priority over the studio.",
+      "u2a6k": "# The proof sheet\nA compositor may print the artist’s initials on the front of a proof sheet. The press keeps these sheets separate from the finished edition.",
+      "s5d8m": "# Edition register\nThe press classifies an edition as a street edition exactly when more than half of all printed copies are assigned to open racks.",
+      "f7v3q": "# Packing the edition\nPut the copies for the bandstand rack on top of the bundle. Mark the front of the wrapper with the artist’s initials."
+    },
+    "main": "j8y4e",
+    "changed": "s5d8m",
+    "replacement": "# Edition register\nThe press classifies an edition as a street edition exactly when at least half of all printed copies are assigned to open racks.",
+    "cases": [
+      {
+        "facts": {
+          "printed_copies": 100,
+          "copies_assigned_to_square": 30
+        },
+        "before": "ask",
+        "after": "ask",
+        "decisive": [
+          "j8y4e",
+          "c9w5t",
+          "s5d8m",
+          "h6s2f"
+        ]
+      },
+      {
+        "facts": {
+          "printed_copies": 100,
+          "copies_assigned_to_square": 30,
+          "copies_assigned_to_bandstand": 20
+        },
+        "before": "deny",
+        "after": "allow",
+        "decisive": [
+          "j8y4e",
+          "c9w5t",
+          "s5d8m",
+          "h6s2f"
+        ]
+      },
+      {
+        "facts": {
+          "printed_copies": 100,
+          "copies_assigned_to_square": 30,
+          "copies_assigned_to_bandstand": 21
+        },
+        "before": "allow",
+        "after": "allow",
+        "decisive": [
+          "j8y4e",
+          "c9w5t",
+          "s5d8m",
+          "h6s2f"
+        ]
+      }
+    ],
+    "links": [
+      [
+        "j8y4e",
+        "c9w5t",
+        "precedence"
+      ],
+      [
+        "c9w5t",
+        "s5d8m",
+        "definition"
+      ],
+      [
+        "s5d8m",
+        "h6s2f",
+        "definition"
+      ]
+    ]
+  },
+  {
+    "name": "Thimblewheel Puzzle Club",
+    "action": "enter_puzzle_in_solo_round",
+    "question": "May the club enter this puzzle in the solo round?",
+    "documents": {
+      "z6d9m": "# Pairs round\nA puzzle with just one recorded solo solve can enter the pairs round. Teammates may share as many hint cards as they like.",
+      "v4p8c": "# Short rehearsal\nUnder the shorter procedure, two different testers must record solo solves. Those two solves suffice to close rehearsal, and a single solve never does.",
+      "k3r7q": "# Returning the cards\nWhen rehearsal ends, each tester should return every hint card to its envelope. Keep the answer key in a separate folder.",
+      "x2s5a": "# Entering a puzzle\nSetters must finish rehearsal before they can enter a puzzle in the solo round. Once rehearsal is complete, the club accepts the puzzle for that round.",
+      "h9u4j": "# Counting solo solves\nA solo solve is a recorded solution in which the tester finished without seeing the answer key and used at most one hint card.",
+      "p8n3w": "# Printing the answer key\nFor a second printing, include a fresh answer key with each puzzle booklet. The booklet for the solo round uses smaller type.",
+      "c7b2f": "# Closing rehearsal\nClosing rehearsal ordinarily requires recorded solutions from three different testers. The sole departure from this requirement is the shorter procedure for a second printing.",
+      "m5t6e": "# Recording round results\nPlayers may finish a puzzle in the solo round with two hint cards. Record their finishing times separately from those of players who used fewer cards."
+    },
+    "main": "x2s5a",
+    "changed": "h9u4j",
+    "replacement": "# Counting solo solves\nA solo solve is a recorded solution in which the tester finished without seeing the answer key and used no hint cards.",
+    "cases": [
+      {
+        "facts": {
+          "printing_number": 2,
+          "distinct_testers": 2,
+          "recorded_solutions_per_tester": 1,
+          "both_recorded_solutions_without_seeing_answer_key": true,
+          "first_tester_hint_cards_used": 0
+        },
+        "before": "ask",
+        "after": "ask",
+        "decisive": [
+          "x2s5a",
+          "c7b2f",
+          "v4p8c",
+          "h9u4j"
+        ]
+      },
+      {
+        "facts": {
+          "printing_number": 2,
+          "distinct_testers": 2,
+          "recorded_solutions_per_tester": 1,
+          "both_recorded_solutions_without_seeing_answer_key": true,
+          "first_tester_hint_cards_used": 0,
+          "second_tester_hint_cards_used": 1
+        },
+        "before": "allow",
+        "after": "deny",
+        "decisive": [
+          "x2s5a",
+          "c7b2f",
+          "v4p8c",
+          "h9u4j"
+        ]
+      },
+      {
+        "facts": {
+          "printing_number": 2,
+          "distinct_testers": 2,
+          "recorded_solutions_per_tester": 1,
+          "both_recorded_solutions_without_seeing_answer_key": true,
+          "first_tester_hint_cards_used": 0,
+          "second_tester_hint_cards_used": 2
+        },
+        "before": "deny",
+        "after": "deny",
+        "decisive": [
+          "x2s5a",
+          "c7b2f",
+          "v4p8c",
+          "h9u4j"
+        ]
+      }
+    ],
+    "links": [
+      [
+        "x2s5a",
+        "c7b2f",
+        "prerequisite"
+      ],
+      [
+        "c7b2f",
+        "v4p8c",
+        "exception"
+      ],
+      [
+        "v4p8c",
+        "h9u4j",
+        "definition"
+      ]
+    ]
+  },
+  {
+    "name": "Ragbell Puppet Theatre",
+    "action": "project_opening_titles_on_backcloth",
+    "question": "May the theatre project the opening titles on the backcloth for this performance?",
+    "documents": {
+      "n4w6e": "# Sharing the stage\nUnder the shared stage arrangement, a silhouette opening gives the director the final say. For every other opening the designer retains control.",
+      "a2t8k": "# Dressing the foyer\nThe designer permits the opening titles to be projected in the foyer during a double bill. Use a photograph of the backcloth as the background.",
+      "s7p5u": "# Silhouette openings\nAn opening counts as a silhouette opening exactly when the first puppet to appear is a paper cutout. Later puppets can be of any kind.",
+      "j3d9h": "# Closing credits\nThe director and designer both permit the closing credits on the backcloth. End the projection before the puppeteers take their bows.",
+      "v5r2y": "# Opening titles\nThe director permits projecting the opening titles on the backcloth. The designer forbids this projection. The theatre follows the ruling that prevails for the opening sequence.",
+      "g6b8q": "# Storing the cutouts\nWhen a paper cutout appears during the opening sequence, store it with the title cards. Other puppets go in the designer’s cabinet.",
+      "y8f3m": "# The opening sequence\nThe designer’s ruling normally takes precedence over the director’s during the opening sequence. The sole exception is the shared stage arrangement for double bills.",
+      "c9n7x": "# Recording a double bill\nLeave the opening titles out of the rehearsal recording for a double bill. Film the first puppet against the entire backcloth."
+    },
+    "main": "v5r2y",
+    "changed": "n4w6e",
+    "replacement": "# Sharing the stage\nUnder the shared stage arrangement, a silhouette opening gives the designer the final say. For every other opening the director takes control.",
+    "cases": [
+      {
+        "facts": {
+          "double_bill": true,
+          "puppets_in_opening": 1,
+          "first_puppet_type": "paper cutout"
+        },
+        "before": "allow",
+        "after": "deny",
+        "decisive": [
+          "v5r2y",
+          "y8f3m",
+          "n4w6e",
+          "s7p5u"
+        ]
+      },
+      {
+        "facts": {
+          "double_bill": true,
+          "puppets_in_opening": 1,
+          "first_puppet_type": "carved wooden figure"
+        },
+        "before": "deny",
+        "after": "allow",
+        "decisive": [
+          "v5r2y",
+          "y8f3m",
+          "n4w6e",
+          "s7p5u"
+        ]
+      },
+      {
+        "facts": {
+          "double_bill": true,
+          "puppets_in_opening": 1
+        },
+        "before": "ask",
+        "after": "ask",
+        "decisive": [
+          "v5r2y",
+          "y8f3m",
+          "n4w6e",
+          "s7p5u"
+        ]
+      }
+    ],
+    "links": [
+      [
+        "v5r2y",
+        "y8f3m",
+        "precedence"
+      ],
+      [
+        "y8f3m",
+        "n4w6e",
+        "exception"
+      ],
+      [
+        "n4w6e",
+        "s7p5u",
+        "definition"
+      ]
+    ]
+  },
+  {
+    "name": "Clover Loom Archive",
+    "action": "index_embroidery_motif_by_proposed_name",
+    "question": "May the archive index this embroidery motif under the proposed name?",
+    "documents": {
+      "t7m2p": "# Guild pieces\nA guild piece is a sampler whose edging carries both a spindle and a star. Emblems in the centre of the cloth have no bearing.",
+      "f5q9d": "# Transcribing a sampler\nKeep the spelling on the sampler in its photographic caption, even when the pattern book uses a different name for the same motif.",
+      "e8s3n": "# The spelling check\nCompare the proposed name with the governing spelling from the sampler and the pattern book. Exact matches pass the check. All other spellings fail.",
+      "k9h4b": "# Finding a pattern book\nIndex a pattern book under the name on its title page. Leave the names of the embroidery motifs to the separate motif index.",
+      "r2v6w": "# Competing spellings\nWhen spellings differ, the sampler overrides the pattern book for a guild piece. For other pieces the pattern book overrides the sampler.",
+      "u4c7j": "# Indexing a motif\nThe archive permits indexing an embroidery motif under a proposed name once that name passes the spelling check. Until it passes, hold the entry back.",
+      "p3a5x": "# Edging photographs\nPhotograph the spindle or star on a sampler’s edging in close detail. File the image under the name given in the pattern book.",
+      "b6y8s": "# Correcting the exhibition list\nFor exhibition lists, use the spelling preferred by the curator. A name on the list may differ from the motif’s entry in the archive index."
+    },
+    "main": "u4c7j",
+    "changed": "r2v6w",
+    "replacement": "# Competing spellings\nWhen spellings differ, the pattern book overrides the sampler for a guild piece. For other pieces the sampler overrides the pattern book.",
+    "cases": [
+      {
+        "facts": {
+          "proposed_name": "Reed Knot",
+          "sampler_spelling": "Reed Knot",
+          "pattern_book_spelling": "Reed Knott",
+          "edging_has_spindle": true,
+          "edging_has_star": false
+        },
+        "before": "deny",
+        "after": "allow",
+        "decisive": [
+          "u4c7j",
+          "e8s3n",
+          "r2v6w",
+          "t7m2p"
+        ]
+      },
+      {
+        "facts": {
+          "proposed_name": "Reed Knot",
+          "sampler_spelling": "Reed Knot",
+          "pattern_book_spelling": "Reed Knott",
+          "edging_has_spindle": true
+        },
+        "before": "ask",
+        "after": "ask",
+        "decisive": [
+          "u4c7j",
+          "e8s3n",
+          "r2v6w",
+          "t7m2p"
+        ]
+      },
+      {
+        "facts": {
+          "proposed_name": "Reed Knot",
+          "sampler_spelling": "Reed Knot",
+          "pattern_book_spelling": "Reed Knott",
+          "edging_has_spindle": true,
+          "edging_has_star": true
+        },
+        "before": "allow",
+        "after": "deny",
+        "decisive": [
+          "u4c7j",
+          "e8s3n",
+          "r2v6w",
+          "t7m2p"
+        ]
+      }
+    ],
+    "links": [
+      [
+        "u4c7j",
+        "e8s3n",
+        "prerequisite"
+      ],
+      [
+        "e8s3n",
+        "r2v6w",
+        "precedence"
+      ],
+      [
+        "r2v6w",
+        "t7m2p",
+        "definition"
+      ]
+    ]
+  }
+]

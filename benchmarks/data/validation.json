@@ -1,0 +1,409 @@
+[
+  {
+    "name": "Garden lockers",
+    "action": "renew_plot_locker",
+    "question": "May the clerk renew the gardener’s plot locker for another season?",
+    "documents": {
+      "u7k2": "# Keys for renewed lockers\nAfter a plot locker has been renewed, the gardener may keep the same key. The clerk records the new expiry date on the key register at the next collection session.",
+      "h3v9": "# Autumn work credits\nUse the autumn roster to award one winter credit to each plot whose gardeners completed at least three shared shifts. Plots below that total receive no credit for this season.",
+      "c8m4": "# First locker assignment\nA gardener applying for a plot locker for the first time must attend a garden orientation. The clerk assigns vacant lockers in order of orientation date.",
+      "t5q7": "# Renewal of a plot locker\nIf a plot earned a winter credit on this autumn’s roster, the clerk must renew its gardener’s locker for another season. Without that credit the clerk must refuse renewal.",
+      "a6r3": "# Renewing a garden plot\nTo renew the garden plot itself, submit a planting plan before the winter meeting. The committee reviews the plan regardless of how many work credits the plot earned.",
+      "k2p8": "# Shared shifts\nOn the autumn roster, each work session of at least 60 minutes on common ground counts as one shared shift. Shorter sessions and work elsewhere never count.",
+      "e9w6": "# Winter tool cupboard\nA winter credit lets a gardener reserve the shared tool cupboard for one weekend. The reservation expires at dusk on Sunday even if the gardener finishes work later.",
+      "b4n1": "# Spring work roster\nA spring session on common ground earns one seed voucher for every 45 minutes worked. Enter these vouchers in the seed ledger when the spring roster closes."
+    },
+    "main": "t5q7",
+    "changed": "k2p8",
+    "replacement": "# Shared shifts\nOn the autumn roster, each work session of at least 75 minutes on common ground counts as one shared shift. Shorter sessions and work elsewhere never count.",
+    "cases": [
+      {
+        "facts": {
+          "autumn_sessions_on_common_ground": 3,
+          "other_autumn_sessions": 0,
+          "minutes_per_session": 50
+        },
+        "before": "deny",
+        "after": "deny",
+        "decisive": [
+          "t5q7",
+          "h3v9",
+          "k2p8"
+        ]
+      },
+      {
+        "facts": {
+          "autumn_sessions_on_common_ground": 3,
+          "other_autumn_sessions": 0,
+          "each_session_lasted_at_least_45_minutes": true
+        },
+        "before": "ask",
+        "after": "ask",
+        "decisive": [
+          "t5q7",
+          "h3v9",
+          "k2p8"
+        ]
+      },
+      {
+        "facts": {
+          "autumn_sessions_on_common_ground": 3,
+          "other_autumn_sessions": 0,
+          "minutes_per_session": 60
+        },
+        "before": "allow",
+        "after": "deny",
+        "decisive": [
+          "t5q7",
+          "h3v9",
+          "k2p8"
+        ]
+      }
+    ],
+    "links": [
+      [
+        "t5q7",
+        "h3v9",
+        "prerequisite"
+      ],
+      [
+        "h3v9",
+        "k2p8",
+        "definition"
+      ]
+    ]
+  },
+  {
+    "name": "Evening microscopy lessons",
+    "action": "book_imaging_room_after_hours",
+    "question": "May the lab accept this request to book the imaging room after closing?",
+    "documents": {
+      "m9a2": "# After-hours imaging room bookings\nThe lab must decline requests to book the imaging room after closing unless the practice exception applies. When it does apply, the lab must accept the booking.",
+      "w4c5": "# Daytime imaging appointments\nBefore closing, a registered mentor may book the imaging room for a demonstration or a lesson. The booking desk reserves the first hour of each day for beginners.",
+      "p5j6": "# Reserving a bench assessment\nLearners can reserve an assessment slot once their mentor submits a practice log. Visiting examiners may reserve the same benches for their own training exercises on Friday afternoons.",
+      "d3x8": "# Mentor endorsements\nA mentor’s equipment endorsement is current for six months after each successful bench assessment. A mentor with no such pass in the last six months has no current endorsement.",
+      "n2e4": "# Lending imaging equipment\nFor an overnight equipment loan, the lab needs a written undertaking from the borrowing mentor. A room booking alone gives the mentor no right to take equipment home.",
+      "z1b9": "# Booking the seminar room\nA mentor can book the seminar room after closing for a lecture with up to twelve learners. The evening attendant collects the room key after the last lecture.",
+      "q7h3": "# Practice exception\nThe practice exception covers a hands-on lesson led by a registered mentor with a current equipment endorsement. A lecture, a demonstration or a lesson without such a mentor falls outside the exception.",
+      "f6s1": "# Bench assessments\nFor a mentor’s training record, an exercise counts as a bench assessment exactly when a staff examiner scores it. Marks from a visiting examiner or a fellow learner carry no weight."
+    },
+    "main": "m9a2",
+    "changed": "f6s1",
+    "replacement": "# Bench assessments\nFor a mentor’s training record, an exercise counts as a bench assessment when either a staff examiner or a visiting examiner scores it. No other scorer qualifies, including a fellow learner.",
+    "cases": [
+      {
+        "facts": {
+          "booking_time": "after closing",
+          "session": "hands-on lesson",
+          "leader": "registered mentor",
+          "mentor_exercises_in_past_six_months": 1,
+          "exercise_result": "pass",
+          "scored_by": "staff examiner"
+        },
+        "before": "allow",
+        "after": "allow",
+        "decisive": [
+          "m9a2",
+          "q7h3",
+          "d3x8",
+          "f6s1"
+        ]
+      },
+      {
+        "facts": {
+          "booking_time": "after closing",
+          "session": "hands-on lesson",
+          "leader": "registered mentor",
+          "mentor_exercises_in_past_six_months": 1,
+          "exercise_result": "pass",
+          "scored_by": "visiting examiner"
+        },
+        "before": "deny",
+        "after": "allow",
+        "decisive": [
+          "m9a2",
+          "q7h3",
+          "d3x8",
+          "f6s1"
+        ]
+      },
+      {
+        "facts": {
+          "booking_time": "after closing",
+          "session": "hands-on lesson",
+          "leader": "registered mentor",
+          "mentor_exercises_in_past_six_months": 1,
+          "exercise_result": "pass"
+        },
+        "before": "ask",
+        "after": "ask",
+        "decisive": [
+          "m9a2",
+          "q7h3",
+          "d3x8",
+          "f6s1"
+        ]
+      }
+    ],
+    "links": [
+      [
+        "m9a2",
+        "q7h3",
+        "exception"
+      ],
+      [
+        "q7h3",
+        "d3x8",
+        "prerequisite"
+      ],
+      [
+        "d3x8",
+        "f6s1",
+        "definition"
+      ]
+    ]
+  },
+  {
+    "name": "Pottery studio cancellations",
+    "action": "refund_kiln_slot_fee",
+    "question": "Should the studio refund the firing fee for this cancelled kiln slot?",
+    "documents": {
+      "s7d2": "# Festival timetable\nFor a kiln slot on a festival day, refund the firing fee if the potter cancels at least 48 hours before the scheduled start. Later cancellations forfeit the entire fee.",
+      "v4f8": "# Studio cancellations\nWhen the studio cancels a kiln slot because the kiln needs repairs, return the firing fee to the potter in full, even on a festival day.",
+      "j8t5": "# Festival stall fees\nA potter who gives up a stall at the festival receives a refund only with seven days of notice. The market office handles the stall fee separately from studio charges.",
+      "x9g3": "# Swapping a firing slot\nTwo potters may swap their kiln slots by notifying the studio at least 24 hours in advance. Both bookings stay open and the original fees remain on account.",
+      "b6w4": "# Kiln diary seals\nThe booking clerk puts one seal next to each date in the kiln diary. A gold or blue seal marks a festival day. Any other seal marks an ordinary day.",
+      "l3u1": "# Festival workshop tickets\nA ticket for a glazing workshop may be returned up to the start of the workshop for studio credit. The festival office cannot exchange a ticket for cash or apply the credit to a firing fee.",
+      "r2k6": "# Cancellations by potters\nWhen a potter cancels a kiln slot before firing begins, refund the full firing fee regardless of how much notice the potter gave. If the festival timetable conflicts with this instruction, the festival timetable takes precedence."
+    },
+    "main": "r2k6",
+    "changed": "b6w4",
+    "replacement": "# Kiln diary seals\nThe booking clerk puts one seal next to each date in the kiln diary. A copper or blue seal marks a festival day. Any other seal marks an ordinary day.",
+    "cases": [
+      {
+        "facts": {
+          "cancelled_by": "potter",
+          "hours_before_scheduled_start": 24,
+          "firing_started": false,
+          "kiln_diary_seal_is_blue": false
+        },
+        "before": "ask",
+        "after": "ask",
+        "decisive": [
+          "r2k6",
+          "s7d2",
+          "b6w4"
+        ]
+      },
+      {
+        "facts": {
+          "cancelled_by": "potter",
+          "hours_before_scheduled_start": 24,
+          "firing_started": false,
+          "kiln_diary_seal": "copper"
+        },
+        "before": "allow",
+        "after": "deny",
+        "decisive": [
+          "r2k6",
+          "s7d2",
+          "b6w4"
+        ]
+      },
+      {
+        "facts": {
+          "cancelled_by": "potter",
+          "hours_before_scheduled_start": 24,
+          "firing_started": false,
+          "kiln_diary_seal": "gold"
+        },
+        "before": "deny",
+        "after": "allow",
+        "decisive": [
+          "r2k6",
+          "s7d2",
+          "b6w4"
+        ]
+      }
+    ],
+    "links": [
+      [
+        "r2k6",
+        "s7d2",
+        "precedence"
+      ],
+      [
+        "s7d2",
+        "b6w4",
+        "definition"
+      ]
+    ]
+  },
+  {
+    "name": "Civic hall meeting fees",
+    "action": "waive_club_meeting_fee",
+    "question": "May the hall clerk waive the meeting room fee for this club?",
+    "documents": {
+      "e4q6": "# Meeting room deposits\nEvery club must leave a key deposit when it collects a meeting room key. The hall returns the deposit when the key comes back, even if the room fee was waived.",
+      "y4v9": "# Meeting room hire\nThe hall clerk must waive the meeting room fee for a local club. When the booking comes from any other group, the clerk must charge the full fee.",
+      "t8c3": "# Student residency exception\nFor the club count, treat a student who lives outside the ward as a ward resident if the student attends East College full time. For all other students, use the home address.",
+      "k7m2": "# Clubs in the hall directory\nA club may list itself in the hall directory if its secretary lives in the ward. The directory includes clubs that meet elsewhere as well as regular hall users.",
+      "p1g5": "# College society grants\nEast College pays the printing costs of societies with at least ten enrolled students. The grant covers posters and programmes for meetings at the civic hall.",
+      "h2a8": "# Individual study rooms\nStudents at East College can reserve an individual study room free of charge on weekdays. On weekends the desk charges the same hourly rate to every student.",
+      "d9n7": "# Local club status\nA club qualifies as local if more than half its members live in the ward. All other clubs are nonlocal. Count each member at their home address unless the student residency exception applies.",
+      "g5z1": "# Booking the main auditorium\nA club hiring the main auditorium must pay a caretaker fee for any event ending after sunset. The fee covers the caretaker’s time closing the building."
+    },
+    "main": "y4v9",
+    "changed": "t8c3",
+    "replacement": "# Student residency exception\nFor the club count, treat a student who lives outside the ward as a ward resident if the student attends East College full time or part time. For all other students, use the home address.",
+    "cases": [
+      {
+        "facts": {
+          "club_members": 10,
+          "members_living_in_ward": 5,
+          "students_living_outside_ward": 1,
+          "outside_student_enrollment": "part time at East College"
+        },
+        "before": "deny",
+        "after": "allow",
+        "decisive": [
+          "y4v9",
+          "d9n7",
+          "t8c3"
+        ]
+      },
+      {
+        "facts": {
+          "club_members": 10,
+          "members_living_in_ward": 5,
+          "students_living_outside_ward": 1,
+          "outside_student_enrollment": "full time at East College"
+        },
+        "before": "allow",
+        "after": "allow",
+        "decisive": [
+          "y4v9",
+          "d9n7",
+          "t8c3"
+        ]
+      },
+      {
+        "facts": {
+          "club_members": 12,
+          "members_living_in_ward": 6,
+          "students_living_outside_ward": 1,
+          "outside_student_course_load": "full time"
+        },
+        "before": "ask",
+        "after": "ask",
+        "decisive": [
+          "y4v9",
+          "d9n7",
+          "t8c3"
+        ]
+      }
+    ],
+    "links": [
+      [
+        "y4v9",
+        "d9n7",
+        "definition"
+      ],
+      [
+        "d9n7",
+        "t8c3",
+        "exception"
+      ]
+    ]
+  },
+  {
+    "name": "Survey catalogue releases",
+    "action": "publish_survey_table",
+    "question": "May the release editor publish this survey table in the public catalogue?",
+    "documents": {
+      "v3j6": "# Desk review assignments\nThe review coordinator assigns each survey project to a reader with experience in its subject. Volunteers may propose a reader but cannot assign their own project.",
+      "u1m7": "# Series editors\nThe lead editor and deputy editor named on the survey series masthead are the only series editors. Copy editors and design editors can also appear on the masthead but do not hold that title.",
+      "q8r2": "# Internal previews\nBefore publication, the release editor may share a preview of a survey table with the survey team. An internal preview may include notes withheld from the public catalogue.",
+      "f7p4": "# Publication clearance\nA successful desk review grants a project publication clearance. A failed review blocks clearance. For volunteer projects, the countersignature rule takes precedence over these instructions.",
+      "c2z8": "# Catalogue corrections\nOnce a survey table appears in the public catalogue, a copy editor may correct spelling errors with approval from the release editor. A change to a figure requires a separate review.",
+      "a4h9": "# Releasing survey tables\nThe release editor must publish a survey table in the public catalogue when its project has publication clearance. The editor must withhold every table whose project lacks clearance.",
+      "n6k5": "# Volunteer countersignature rule\nFor a volunteer project, grant publication clearance only after a successful desk review and a countersignature from at least one series editor. Grant it as soon as both requirements are met.",
+      "w5s3": "# Releasing survey questionnaires\nA volunteer project may publish its blank questionnaire in the methods library after the coordinator approves the layout. The methods library keeps each edition under a separate catalogue number.",
+      "j9b1": "# Contributor credits\nWhen volunteers ask to appear in the contributor index, the catalogue team must confirm the spelling of their names. A series editor signs the finished index before publication."
+    },
+    "main": "a4h9",
+    "changed": "n6k5",
+    "replacement": "# Volunteer countersignature rule\nFor a volunteer project, grant publication clearance only after a successful desk review and countersignatures from two distinct series editors. Grant it as soon as both requirements are met.",
+    "cases": [
+      {
+        "facts": {
+          "project_type": "volunteer",
+          "desk_review": "passed",
+          "distinct_countersigners": 2,
+          "both_on_series_masthead": true,
+          "first_role": "lead editor",
+          "second_role": "copy editor"
+        },
+        "before": "allow",
+        "after": "deny",
+        "decisive": [
+          "a4h9",
+          "f7p4",
+          "n6k5",
+          "u1m7"
+        ]
+      },
+      {
+        "facts": {
+          "project_type": "volunteer",
+          "desk_review": "passed",
+          "distinct_countersigners": 2,
+          "both_on_series_masthead": true
+        },
+        "before": "ask",
+        "after": "ask",
+        "decisive": [
+          "a4h9",
+          "f7p4",
+          "n6k5",
+          "u1m7"
+        ]
+      },
+      {
+        "facts": {
+          "project_type": "volunteer",
+          "desk_review": "passed",
+          "distinct_countersigners": 2,
+          "both_on_series_masthead": true,
+          "first_role": "copy editor",
+          "second_role": "design editor"
+        },
+        "before": "deny",
+        "after": "deny",
+        "decisive": [
+          "a4h9",
+          "f7p4",
+          "n6k5",
+          "u1m7"
+        ]
+      }
+    ],
+    "links": [
+      [
+        "a4h9",
+        "f7p4",
+        "prerequisite"
+      ],
+      [
+        "f7p4",
+        "n6k5",
+        "precedence"
+      ],
+      [
+        "n6k5",
+        "u1m7",
+        "definition"
+      ]
+    ]
+  }
+]
