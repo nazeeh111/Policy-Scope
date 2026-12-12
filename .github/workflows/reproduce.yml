@@ -1,0 +1,71 @@
+name: Reproduce the final study
+on: workflow_dispatch
+permissions:
+  contents: read
+jobs:
+  compare:
+    if: github.event.repository.private == false
+    runs-on: ubuntu-24.04
+    timeout-minutes: 320
+    env:
+      GGUF_DIGEST: 7f4030143c1c477224c5434f8272c662a8b042079a0a584f0a27a1684fe2e1fa
+      OPENBLAS_NUM_THREADS: "1"
+      OMP_NUM_THREADS: "1"
+      MKL_NUM_THREADS: "1"
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - name: Check the frozen protocol and code
+        run: |
+          git diff --exit-code bc498afa45864b486bb5a2a925887ad8192a6106 HEAD -- \
+            src/policy_scope benchmarks/{PROSPECTIVE.md,holdout.py,methods.py,report.py,audit.py,qwen_cpu.py,llama_runner.cpp,qwen_weights.cpp}
+          mkdir -p work
+      - name: Verify the public Qwen3 0.6B GGUF
+        run: |
+          curl --fail --location --silent --show-error --retry 2 --max-time 300 \
+            --proto '=https' --proto-redir '=https' \
+            "https://registry.ollama.ai/v2/library/qwen3/blobs/sha256:$GGUF_DIGEST" \
+            --output work/qwen3.gguf
+          echo "$GGUF_DIGEST  work/qwen3.gguf" | sha256sum -c -
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: ggml-org/llama.cpp
+          ref: aa16847d7c49c1094d076dc8e1cdd2413b485a98 # b13085
+          path: work/llama
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+      - name: Build the reference tokenizer and decoder
+        run: |
+          python -m pip install . -r benchmarks/requirements.txt
+          cmake -S work/llama -B work/build -DCMAKE_BUILD_TYPE=Release \
+            -DBUILD_SHARED_LIBS=ON -DLLAMA_BUILD_COMMON=OFF -DLLAMA_BUILD_TOOLS=OFF \
+            -DLLAMA_BUILD_TESTS=OFF -DLLAMA_BUILD_EXAMPLES=OFF -DLLAMA_BUILD_SERVER=OFF \
+            -DLLAMA_BUILD_APP=OFF -DGGML_OPENMP=OFF
+          cmake --build work/build --config Release --target llama --parallel 3
+          flags=(-std=c++17 -O2 -Iwork/llama/include -Iwork/llama/ggml/include -Lwork/build/bin -Wl,-rpath,"$PWD/work/build/bin")
+          c++ "${flags[@]}" benchmarks/llama_runner.cpp -lllama -lggml -lggml-base -o work/runner
+          c++ "${flags[@]}" benchmarks/qwen_weights.cpp -lggml-base -o work/unpack
+      - name: Run the complete comparison on one runner
+        run: |
+          export LD_LIBRARY_PATH="$PWD/work/build/bin"
+          TIMEFORMAT='%R'
+          { time work/unpack work/qwen3.gguf work/weights.bin > work/tensors.txt; } 2>work/conversion.log
+          conversion=$(tail -n 1 work/conversion.log)
+          python -u -m benchmarks.holdout work/trials --study prospective \
+            --local work/runner work/qwen3.gguf work/build/bin \
+            --cpu work/tensors.txt work/weights.bin --conversion-seconds "$conversion"
+          python -m benchmarks.report work/trials/model work/results/prospective
+          python -m benchmarks.audit work/results --tokens work/runner work/qwen3.gguf work/build/bin
+          python -m benchmarks.replica work/results/prospective
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: prospective-reproduction
+          path: |
+            work/results/prospective/model.jsonl
+            work/results/prospective/model.json
+          retention-days: 7
+          if-no-files-found: error
