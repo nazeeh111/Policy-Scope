@@ -1,0 +1,40 @@
+[build-system]
+requires = ["hatchling>=1.27"]
+build-backend = "hatchling.build"
+
+[project]
+name = "policy-scope"
+version = "0.1.0"
+description = "Bring versioned policy evidence into an agent's request and check it again at the point of action."
+requires-python = ">=3.11"
+readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE", "NOTICE.md"]
+authors = [{name = "Policy Scope contributors"}]
+keywords = ["policy", "retrieval", "agents", "langgraph", "provenance"]
+classifiers = ["Programming Language :: Python :: 3", "Development Status :: 3 - Alpha"]
+
+[project.optional-dependencies]
+langgraph = ["langgraph>=1.0,<2", "langchain-core>=1,<2"]
+test = ["pytest>=8,<10", "build>=1", "ruff>=0.9", "langgraph-checkpoint-sqlite>=3,<4"]
+
+[project.scripts]
+policy-scope = "policy_scope.cli:main"
+
+[project.urls]
+Source = "https://github.com/nazeeh111/Policy-Scope"
+Issues = "https://github.com/nazeeh111/Policy-Scope/issues"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/policy_scope"]
+
+[tool.hatch.build.targets.sdist]
+include = ["/src", "/tests", "/examples", "/README.md", "/LICENSE", "/NOTICE.md", "/docs", "/benchmarks", "/traces"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src", "."]
+
+[tool.ruff]
+target-version = "py311"
+line-length = 100

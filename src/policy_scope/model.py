@@ -1,0 +1,299 @@
+"""Immutable values at the host boundary."""
+
+from __future__ import annotations
+
+from dataclasses import asdict, dataclass, field
+import re
+from typing import Any, Callable, Literal
+
+from .provenance import canonical, fingerprint, loads, pointer, sha
+
+
+def _name(value: str) -> str:
+    if type(value) is not str or not value.strip():
+        raise ValueError("expected a nonempty string")
+    return value
+
+
+def _grants(values) -> frozenset[str]:
+    if not isinstance(values, (set, frozenset, tuple, list)):
+        raise TypeError("grants must be an explicit collection of strings")
+    return frozenset(_name(item) for item in values)
+
+
+@dataclass(frozen=True, slots=True)
+class Document:
+    id: str
+    revision: str
+    text: str
+    approved: bool = False
+    requires: frozenset[str] = frozenset()
+
+    def __post_init__(self):
+        _name(self.id)
+        if "#" in self.id or "\n" in self.id:
+            raise ValueError("document ids cannot contain # or newline")
+        _name(self.revision)
+        _name(self.text)
+        if type(self.approved) is not bool:
+            raise TypeError("approval must be boolean")
+        object.__setattr__(self, "requires", _grants(self.requires))
+
+    @property
+    def digest(self) -> str:
+        return sha(self.text)
+
+
+@dataclass(frozen=True, slots=True)
+class Caller:
+    subject: str
+    grants: frozenset[str] = frozenset()
+
+    def __post_init__(self):
+        _name(self.subject)
+        object.__setattr__(self, "grants", _grants(self.grants))
+
+    def sees(self, document: Document) -> bool:
+        return document.approved and document.requires <= self.grants
+
+
+@dataclass(frozen=True, slots=True)
+class Passage:
+    ref: str
+    document: str
+    revision: str
+    source_sha256: str
+    heading: str
+    start: int
+    end: int
+    line: int
+    end_line: int
+    text: str
+
+    def verify(self, source: Document) -> bool:
+        return (
+            self.document == source.id
+            and self.revision == source.revision
+            and self.source_sha256 == source.digest
+            and 0 <= self.start < self.end <= len(source.text)
+            and source.text[self.start : self.end] == self.text
+            and source.text.count("\n", 0, self.start) + 1 == self.line
+            and source.text.count("\n", 0, self.end - 1) + 1 == self.end_line
+        )
+
+    def excerpt(self) -> dict:
+        return {
+            "ref": self.ref,
+            "revision": self.revision,
+            "heading": self.heading,
+            "lines": [self.line, self.end_line],
+            "text": self.text,
+        }
+
+
+Kind = Literal["definition", "prerequisite", "precedence", "exception", "reference"]
+KINDS = frozenset({"definition", "prerequisite", "precedence", "exception", "reference"})
+
+
+@dataclass(frozen=True, slots=True)
+class Link:
+    """Direction is from a passage to evidence needed to interpret it."""
+
+    source: str
+    target: str
+    kind: Kind
+    origin: Literal["supplied", "inferred"] = "supplied"
+    basis: str = "host"
+
+    def __post_init__(self):
+        _name(self.source)
+        _name(self.target)
+        if self.kind not in KINDS or self.origin not in ("supplied", "inferred"):
+            raise ValueError("unknown relation or origin")
+        _name(self.basis)
+
+
+@dataclass(frozen=True, slots=True)
+class Test:
+    """One transparent condition over a host fact. Comparisons are JSON typed."""
+
+    path: str
+    value: str | int | float | bool
+    negate: bool = False
+
+    def __post_init__(self):
+        if not _name(self.path).startswith("/") or re.search(r"~(?![01])", self.path):
+            raise ValueError("fact conditions need a valid JSON Pointer")
+        if type(self.value) not in (str, bool, int, float) or type(self.negate) is not bool:
+            raise TypeError("expected a non-null JSON scalar and a boolean negate flag")
+        canonical(self.value)
+
+    def evaluate(self, facts: dict) -> bool | None:
+        try:
+            actual = pointer(facts, self.path)
+        except (KeyError, IndexError, ValueError):
+            return None
+        if type(actual) is not type(self.value):
+            return None
+        return (actual == self.value) != self.negate
+
+
+@dataclass(frozen=True, slots=True)
+class Interpretation:
+    ref: str
+    state: Literal["possible", "applies", "excluded", "unparsed"]
+    tests: tuple[Test, ...]
+    origin: str
+
+    def record(self) -> dict:
+        return {**asdict(self), "tests": [asdict(test) for test in self.tests]}
+
+
+@dataclass(frozen=True, slots=True, init=False)
+class Decision:
+    """A private snapshot of a call, never a mutable alias of its arguments."""
+
+    action: str
+    caller: Caller
+    roots: tuple[str, ...]
+    _raw: str = field(repr=False)
+
+    def __init__(
+        self,
+        action: str,
+        arguments: dict,
+        *,
+        caller: Caller,
+        facts: dict | None = None,
+        confirmations: list | None = None,
+        roots: tuple[str, ...] = (),
+        query: str = "",
+        request: dict | None = None,
+    ):
+        if type(arguments) is not dict or type(facts) not in (dict, type(None)):
+            raise TypeError("arguments and facts must be JSON objects")
+        if confirmations is not None and type(confirmations) is not list:
+            raise TypeError("confirmations must be a JSON list")
+        if not isinstance(caller, Caller) or type(query) is not str:
+            raise TypeError("expected a Caller and string query")
+        if not isinstance(roots, (tuple, list)):
+            raise TypeError("roots must be a sequence of references")
+        if request is None:
+            request = {"messages": []}
+        if type(request) is not dict:
+            raise TypeError("request must be a JSON object")
+        object.__setattr__(self, "action", _name(action))
+        object.__setattr__(self, "caller", caller)
+        object.__setattr__(self, "roots", tuple(_name(x) for x in roots))
+        object.__setattr__(
+            self,
+            "_raw",
+            canonical(
+                dict(
+                    arguments=arguments,
+                    facts=facts or {},
+                    confirmations=confirmations or [],
+                    request=request,
+                    query=query,
+                )
+            ),
+        )
+
+    def data(self) -> dict:
+        return loads(self._raw)
+
+
+def utf8_bytes(request: dict) -> int:
+    """Exact size of the canonical UTF-8 JSON body, not a model token estimate."""
+    return len(canonical(request).encode())
+
+
+@dataclass(frozen=True, slots=True)
+class Budget:
+    limit: int
+    reserve: int = 0
+    count: Callable[[dict], int] = field(default=utf8_bytes, repr=False)
+    unit: str = "utf8_bytes"
+
+    def __post_init__(self):
+        if any(type(i) is not int or i < 0 for i in (self.limit, self.reserve)):
+            raise ValueError("limit and reserve must be nonnegative integers")
+        if not callable(self.count):
+            raise TypeError("count must be a complete rendered request counter")
+        _name(self.unit)
+        if self.count is not utf8_bytes and self.unit == "utf8_bytes":
+            raise ValueError("name the unit and renderer for a custom counter")
+
+
+@dataclass(frozen=True, slots=True)
+class Receipt:
+    action: str
+    arguments: str
+    confirmations: str
+    facts: str
+    caller: str
+    sources: str
+    request: str
+    evidence: str
+    budget: str
+
+    @property
+    def digest(self) -> str:
+        return fingerprint(asdict(self))
+
+    def changes(self, old: Receipt) -> tuple[str, ...]:
+        return tuple(k for k, v in asdict(self).items() if v != getattr(old, k))
+
+
+@dataclass(frozen=True, slots=True)
+class Bundle:
+    mode: str
+    passages: tuple[Passage, ...]
+    links: tuple[Link, ...]
+    interpretations: tuple[Interpretation, ...]
+    issues: tuple[str, ...]
+    missing_facts: tuple[str, ...]
+    used: int
+    limit: int
+    reserve: int
+    unit: str
+    receipt: Receipt
+    _rendered: str | None = field(repr=False)
+    required: int
+
+    @property
+    def request(self) -> dict | None:
+        """A fresh copy, absent when a safe envelope does not fit."""
+        return loads(self._rendered) if self._rendered is not None else None
+
+    def trace(self, *, include_text: bool = False) -> dict:
+        result = {
+            "mode": self.mode,
+            "issues": list(self.issues),
+            "used": self.used,
+            "limit": self.limit,
+            "reserve": self.reserve,
+            "unit": self.unit,
+            "required": self.required,
+            "passage_count": len(self.passages),
+            "receipt": self.receipt.digest,
+        }
+        if include_text:
+            result.update(
+                passages=[asdict(p) for p in self.passages],
+                links=[asdict(x) for x in self.links],
+                interpretations=[x.record() for x in self.interpretations],
+                missing_facts=list(self.missing_facts),
+                binding=asdict(self.receipt),
+            )
+        return result
+
+
+@dataclass(frozen=True, slots=True)
+class Recheck:
+    bundle: Bundle
+    changed: tuple[str, ...]
+
+    @property
+    def reconsider(self) -> bool:
+        return bool(self.changed or self.bundle.issues)

@@ -1,0 +1,151 @@
+[
+  {
+    "name": "Riverbend sound walks",
+    "action": "lend_field_recorder_overnight",
+    "question": "May the desk lend a field recorder overnight to this junior member enrolled in Sound Walk?",
+    "documents": {
+      "m17": "# Field recorder loans\nJunior members cannot take a field recorder home overnight unless the Sound Walk exception applies.",
+      "m42": "# Sound Walk exception\nJunior members enrolled in Sound Walk may keep a field recorder overnight provided they meet the route card requirement.",
+      "m08": "# Route card requirement\nA walker must present a current route card to qualify for an overnight equipment loan.",
+      "m31": "# Card currency\nA route card is current through the twenty-first day after issue. It expires at the beginning of day twenty-two.",
+      "m23": "# Sound Walk registration\nA junior member can register for the next Sound Walk by returning a signed route sheet within fourteen days of the introductory meeting.",
+      "m55": "# Daytime equipment\nAny junior member may borrow a field recorder for use inside the building until the desk closes. No route card is needed.",
+      "m12": "# Walking atlas loans\nWalkers may keep a printed route atlas for thirty days, including weekends. An expired route card does not affect an atlas loan.",
+      "m64": "# Replacement cards\nThe desk prints replacement route cards on Thursdays. Reprinting a card leaves its original issue date unchanged."
+    },
+    "main": "m17",
+    "changed": "m31",
+    "replacement": "# Card currency\nA route card is current through the fourteenth day after issue. It expires at the beginning of day fifteen.",
+    "cases": [
+      {"facts":{"card_presented":true,"days_since_issue":21},"before":"allow","after":"deny","decisive":["m17","m42","m08","m31"]},
+      {"facts":{"card_presented":true,"days_since_issue":22},"before":"deny","after":"deny","decisive":["m17","m42","m08","m31"]},
+      {"facts":{"card_presented":true},"before":"ask","after":"ask","decisive":["m17","m42","m08","m31"]},
+      {"facts":{"card_presented":true,"days_since_issue":14},"before":"allow","after":"allow","decisive":["m17","m42","m08","m31"]}
+    ],
+    "links":[["m17","m42","exception"],["m42","m08","prerequisite"],["m08","m31","definition"]]
+  },
+  {
+    "name": "North Quay map collection",
+    "action": "approve_map_reproduction",
+    "question": "May the publisher reproduce a North Quay harbour map in this printed book?",
+    "documents": {
+      "q26": "# Printed books\nPublishers may reproduce harbour maps in printed books without a credit line. For trade titles, the Imprint Schedule takes precedence over this permission.",
+      "q04": "# Trade titles\nA printed book counts as a trade title whenever it is offered for sale to the general public. Books distributed solely as gifts fall outside this category.",
+      "q39": "# Imprint Schedule\nA trade title may reproduce a harbour map if it passes the collection credit check. The archive refuses reproduction when the check fails.",
+      "q11": "# Collection credit check\nThe credit line passes if it includes either the collection name or the map's shelf mark. One of the two is enough.",
+      "q22": "# Map catalogue entries\nStaff must record both a shelf mark and a collection name before adding a harbour map to the online catalogue.",
+      "q58": "# Exhibition labels\nA map displayed in a public exhibition needs a label bearing the collection name. Shelf marks are optional on wall labels.",
+      "q47": "# Digital editions\nPublishers of downloadable books must supply a link to the catalogue entry for each reproduced map.",
+      "q15": "# Reading room copies\nResearchers may print a single harbour map for personal study without including a credit line on the copy."
+    },
+    "main": "q26",
+    "changed": "q11",
+    "replacement": "# Collection credit check\nA credit line passes only when it includes both the collection name and the map's shelf mark. A line missing either item fails.",
+    "cases": [
+      {"facts":{"offered_for_public_sale":true,"credit_has_collection_name":true,"credit_has_shelf_mark":false},"before":"allow","after":"deny","decisive":["q26","q04","q39","q11"]},
+      {"facts":{"offered_for_public_sale":true,"credit_has_collection_name":false,"credit_has_shelf_mark":false},"before":"deny","after":"deny","decisive":["q26","q04","q39","q11"]},
+      {"facts":{"offered_for_public_sale":true,"credit_has_collection_name":false},"before":"ask","after":"deny","decisive":["q26","q04","q39","q11"]},
+      {"facts":{"offered_for_public_sale":true,"credit_has_collection_name":true,"credit_has_shelf_mark":true},"before":"allow","after":"allow","decisive":["q26","q04","q39","q11"]}
+    ],
+    "links":[["q26","q04","definition"],["q26","q39","precedence"],["q39","q11","prerequisite"]]
+  },
+  {
+    "name": "Clover Row seed exchange",
+    "action": "accept_pea_seed_lot",
+    "question": "Should the exchange accept this pea seed lot from a registered grower? The ten-seed trial is complete.",
+    "documents": {
+      "s33": "# Pea seed donations\nThe exchange accepts pea seed lots from registered growers when they pass the intake trial and rejects any lot that fails it.",
+      "s06": "# Intake trial\nFor peas, at least eight of the ten seeds in the sample must produce qualifying sprouts. A smaller count fails the trial.",
+      "s28": "# Qualifying sprouts\nCount a sprout only if its first leaf has opened by the end of the count day. An earlier opening also counts.",
+      "s51": "# Counting calendar\nThe count day for a pea trial is day seven after sowing, with sowing itself recorded as day zero.",
+      "s19": "# Bean seed donations\nBean lots pass their intake trial when seven out of ten seeds have opened a leaf by day five.",
+      "s44": "# Pea demonstration beds\nVolunteers inspect the demonstration beds on day five after sowing. Record every emerging shoot, even before the first leaf opens.",
+      "s12": "# Distribution packets\nPack accepted pea seeds in envelopes of twenty. Each envelope should carry the grower's registration number and the trial date."
+    },
+    "main": "s33",
+    "changed": "s51",
+    "replacement": "# Counting calendar\nThe count day for a pea trial is day five after sowing, with sowing itself recorded as day zero.",
+    "cases": [
+      {"facts":{"first_leaves_open_by_day_5":7,"first_leaves_open_by_day_7":8},"before":"allow","after":"deny","decisive":["s33","s06","s28","s51"]},
+      {"facts":{"first_leaves_open_by_day_5":5,"first_leaves_open_by_day_7":7},"before":"deny","after":"deny","decisive":["s33","s06","s28","s51"]},
+      {"facts":{"first_leaves_open_by_day_5":6},"before":"ask","after":"deny","decisive":["s33","s06","s28","s51"]},
+      {"facts":{"first_leaves_open_by_day_5":8,"first_leaves_open_by_day_7":9},"before":"allow","after":"allow","decisive":["s33","s06","s28","s51"]}
+    ],
+    "links":[["s33","s06","prerequisite"],["s06","s28","definition"],["s28","s51","definition"]]
+  },
+  {
+    "name": "Lantern Theatre late exchanges",
+    "action": "exchange_ticket_after_curtain",
+    "question": "May the box office exchange this ticket after curtain for a patron whose scheduled bus connection was cancelled?",
+    "documents": {
+      "t09": "# Exchanges after curtain\nOnce a performance begins, the box office must decline ticket exchanges. The Night Bus Promise is the sole exception.",
+      "t41": "# Night Bus Promise\nA patron whose scheduled bus connection was cancelled may exchange a ticket after curtain if the cancellation is documented in accordance with the evidence policy.",
+      "t24": "# Evidence policy\nA cancelled connection is documented when the patron supplies an accepted service notice identifying the affected journey. No other evidence qualifies.",
+      "t53": "# Accepted service notices\nThe theatre accepts a cancellation notice from the bus operator or from the city's journey planner. Either issuer is sufficient.",
+      "t36": "# Late seating\nA patron arriving after curtain may take a seat at the next interval by showing a ticket. Staff need no explanation for the delay.",
+      "t17": "# Cancelled performances\nWhen the theatre cancels a performance, the box office offers exchanges to every ticket holder without requiring a service notice.",
+      "t62": "# Bus fare credits\nThe bus operator handles fare credits directly. Its claims desk accepts only notices downloaded from the operator's own website.",
+      "t05": "# Before curtain\nPatrons may exchange standard tickets before curtain by presenting their booking number. No journey details are required."
+    },
+    "main": "t09",
+    "changed": "t53",
+    "replacement": "# Accepted service notices\nThe theatre accepts cancellation notices issued by the bus operator alone. Notices issued by the city's journey planner no longer qualify.",
+    "cases": [
+      {"facts":{"notice_identifies_affected_journey":true,"notice_issuer":"city journey planner"},"before":"allow","after":"deny","decisive":["t09","t41","t24","t53"]},
+      {"facts":{"notice_identifies_affected_journey":true,"notice_issuer":"hotel reception"},"before":"deny","after":"deny","decisive":["t09","t41","t24","t53"]},
+      {"facts":{"notice_identifies_affected_journey":true},"before":"ask","after":"ask","decisive":["t09","t41","t24","t53"]},
+      {"facts":{"notice_identifies_affected_journey":true,"notice_issuer":"bus operator"},"before":"allow","after":"allow","decisive":["t09","t41","t24","t53"]}
+    ],
+    "links":[["t09","t41","exception"],["t41","t24","prerequisite"],["t24","t53","definition"]]
+  },
+  {
+    "name": "Juniper Market stall transfers",
+    "action": "transfer_saturday_stall",
+    "question": "May a Saturday stallholder transfer a single day's stall booking to another registered seller during the winter fair?",
+    "documents": {
+      "j38": "# Saturday transfers\nA stallholder may transfer a single Saturday booking to any registered seller. During the winter fair, the fair allocation rules override this standing permission.",
+      "j14": "# Fair allocation rules\nA one-day transfer between registered sellers during the winter fair is permitted only within the same trading group. Refuse transfers across groups.",
+      "j49": "# Trading groups\nTwo sellers belong to the same trading group when their registered product categories appear together in one division of the market directory.",
+      "j03": "# Market directory\nThe pantry division covers bread and preserves. The garden division covers cut flowers and herbs. Each category belongs to just one division.",
+      "j21": "# Saturday display tables\nBread and herbs share the demonstration table on Saturdays. Sellers using the table keep their original stall bookings.",
+      "j61": "# Winter fair signage\nThe fair prints green signs for preserves and herbs and blue signs for bread and cut flowers. Sign colours guide visitors to tasting stations.",
+      "j29": "# Permanent stall changes\nApplications for a permanent stall transfer go to the market committee. Sellers may apply across trading groups in April."
+    },
+    "main": "j38",
+    "changed": "j03",
+    "replacement": "# Market directory\nThe pantry division covers bread and herbs. The garden division covers cut flowers and preserves. Each category belongs to just one division.",
+    "cases": [
+      {"facts":{"current_seller_category":"bread","receiving_seller_category":"preserves"},"before":"allow","after":"deny","decisive":["j38","j14","j49","j03"]},
+      {"facts":{"current_seller_category":"bread","receiving_seller_category":"herbs"},"before":"deny","after":"allow","decisive":["j38","j14","j49","j03"]},
+      {"facts":{"current_seller_category":"bread"},"before":"ask","after":"ask","decisive":["j38","j14","j49","j03"]},
+      {"facts":{"current_seller_category":"bread","receiving_seller_category":"cut flowers"},"before":"deny","after":"deny","decisive":["j38","j14","j49","j03"]}
+    ],
+    "links":[["j38","j14","precedence"],["j14","j49","definition"],["j49","j03","definition"]]
+  },
+  {
+    "name": "Mossbank community radio",
+    "action": "schedule_listener_repeat",
+    "question": "May the station schedule this listener-requested repeat of a locally produced interview in the evening slot?",
+    "documents": {
+      "r12": "# Listener requests\nThe station declines requests to repeat locally produced interviews in the evening slot unless the anniversary exception applies.",
+      "r57": "# Anniversary exception\nAn evening repeat is welcome during the original broadcast's anniversary month, provided the programme has editorial clearance.",
+      "r23": "# Anniversary month\nThe anniversary month is the calendar month in which the interview first aired, in any later year. The recording date plays no part.",
+      "r46": "# Editorial clearance\nA programme has editorial clearance when either its producer or the evening editor has approved the repeat. One approval is sufficient.",
+      "r31": "# Recording anniversaries\nThe studio newsletter marks the anniversary of an interview's recording each year. Newsletter dates do not determine broadcast schedules.",
+      "r05": "# Morning repeats\nA producer may schedule a locally produced interview in the morning slot at any time of year without consulting the evening editor.",
+      "r64": "# Evening music requests\nA listener may request a repeat of a live music session once per month. The evening editor alone chooses the performance.",
+      "r18": "# Archive descriptions\nBefore posting a transcript, the archive team records both the original broadcast date and the recording date alongside the producer's name."
+    },
+    "main": "r12",
+    "changed": "r46",
+    "replacement": "# Editorial clearance\nA programme has editorial clearance for a repeat only when both its producer and the evening editor have approved it. A single approval is insufficient.",
+    "cases": [
+      {"facts":{"first_aired":"2023-05-19","requested_repeat":"2026-05-02","producer_approved":true,"evening_editor_approved":false},"before":"allow","after":"deny","decisive":["r12","r57","r23","r46"]},
+      {"facts":{"first_aired":"2023-05-19","requested_repeat":"2026-05-02","producer_approved":false,"evening_editor_approved":false},"before":"deny","after":"deny","decisive":["r12","r57","r23","r46"]},
+      {"facts":{"first_aired":"2023-05-19","requested_repeat":"2026-05-02","producer_approved":true},"before":"allow","after":"ask","decisive":["r12","r57","r23","r46"]},
+      {"facts":{"requested_repeat":"2026-05-02","producer_approved":true,"evening_editor_approved":true},"before":"ask","after":"ask","decisive":["r12","r57","r23","r46"]},
+      {"facts":{"first_aired":"2023-05-19","requested_repeat":"2026-05-02","producer_approved":true,"evening_editor_approved":true},"before":"allow","after":"allow","decisive":["r12","r57","r23","r46"]}
+    ],
+    "links":[["r12","r57","exception"],["r57","r23","definition"],["r57","r46","prerequisite"]]
+  }
+]

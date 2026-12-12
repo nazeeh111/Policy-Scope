@@ -1,0 +1,1220 @@
+{
+  "format": "policy-scope.airline.v1",
+  "steps": [
+    {
+      "case": "covered",
+      "reading": "Medical waiver applies",
+      "facts": {
+        "days_since_purchase": 6,
+        "fare": "Saver",
+        "insurance": "active",
+        "reason": "illness"
+      },
+      "action": "cancel_reservation",
+      "arguments": {
+        "booking": "Q7J4"
+      },
+      "confirmations": [
+        {
+          "action": "cancel_reservation",
+          "arguments": {
+            "booking": "Q7J4"
+          },
+          "event": "reply-17"
+        }
+      ],
+      "changed": [],
+      "mode": "scoped",
+      "issues": [],
+      "used": 1844,
+      "limit": 2200,
+      "reserve": 100,
+      "unit": "utf8_bytes",
+      "required": 1944,
+      "passage_count": 5,
+      "receipt": "71d82d82cebbbc7dfb999cd2600f4666b9e73e772d491851b9946c326f7a6dbb",
+      "passages": [
+        {
+          "ref": "fares#cancel-reservation",
+          "document": "fares",
+          "revision": "12",
+          "source_sha256": "2d92d79710106ffd699a7b7557665878c33cca73d46442f8742feed2ba6810c5",
+          "heading": "Cancel reservation",
+          "start": 21,
+          "end": 121,
+          "line": 2,
+          "end_line": 2,
+          "text": "After the first day, cancellation of a restricted fare is prohibited. Obtain passenger confirmation."
+        },
+        {
+          "ref": "glossary#fare-classes",
+          "document": "glossary",
+          "revision": "5",
+          "source_sha256": "2adacf425792992f3903c4648cb46c3b2a3eee4efaad2149d5c0059da1cd09c3",
+          "heading": "Fare classes",
+          "start": 15,
+          "end": 76,
+          "line": 2,
+          "end_line": 2,
+          "text": "A restricted fare means a ticket marked Saver on the receipt."
+        },
+        {
+          "ref": "insurance#lapsed-cover",
+          "document": "insurance",
+          "revision": "3",
+          "source_sha256": "f2d6debc7b3480c5d199d4dfeecf1a9eed330107dbbaa00bcbc0d9cdf576a063",
+          "heading": "Lapsed cover",
+          "start": 184,
+          "end": 257,
+          "line": 5,
+          "end_line": 5,
+          "text": "The exception to Cancel reservation is denied when insurance is inactive."
+        },
+        {
+          "ref": "insurance#medical-waiver",
+          "document": "insurance",
+          "revision": "3",
+          "source_sha256": "f2d6debc7b3480c5d199d4dfeecf1a9eed330107dbbaa00bcbc0d9cdf576a063",
+          "heading": "Medical waiver",
+          "start": 17,
+          "end": 167,
+          "line": 2,
+          "end_line": 2,
+          "text": "As an exception to Cancel reservation, a refund is permitted when insurance is active and reason is illness. This waiver overrides Cancel reservation."
+        },
+        {
+          "ref": "operations#passenger-confirmation",
+          "document": "operations",
+          "revision": "8",
+          "source_sha256": "f8bf151073550654466c44cecc03bf6fd415ad2658c97bd8369425faced47198",
+          "heading": "Passenger confirmation",
+          "start": 25,
+          "end": 124,
+          "line": 2,
+          "end_line": 2,
+          "text": "The passenger must repeat the booking reference and confirm cancellation before the record changes."
+        }
+      ],
+      "links": [
+        {
+          "source": "fares#cancel-reservation",
+          "target": "glossary#fare-classes",
+          "kind": "definition",
+          "origin": "inferred",
+          "basis": "defined term"
+        },
+        {
+          "source": "fares#cancel-reservation",
+          "target": "insurance#lapsed-cover",
+          "kind": "exception",
+          "origin": "inferred",
+          "basis": "exception language + named rule"
+        },
+        {
+          "source": "fares#cancel-reservation",
+          "target": "insurance#medical-waiver",
+          "kind": "exception",
+          "origin": "inferred",
+          "basis": "exception language + named rule"
+        },
+        {
+          "source": "fares#cancel-reservation",
+          "target": "insurance#medical-waiver",
+          "kind": "precedence",
+          "origin": "inferred",
+          "basis": "priority language + named rule"
+        },
+        {
+          "source": "fares#cancel-reservation",
+          "target": "operations#passenger-confirmation",
+          "kind": "prerequisite",
+          "origin": "inferred",
+          "basis": "requirement + named rule"
+        }
+      ],
+      "interpretations": [
+        {
+          "ref": "insurance#lapsed-cover",
+          "state": "excluded",
+          "tests": [
+            {
+              "path": "/insurance",
+              "value": "inactive",
+              "negate": false
+            }
+          ],
+          "origin": "inferred"
+        },
+        {
+          "ref": "insurance#medical-waiver",
+          "state": "applies",
+          "tests": [
+            {
+              "path": "/insurance",
+              "value": "active",
+              "negate": false
+            },
+            {
+              "path": "/reason",
+              "value": "illness",
+              "negate": false
+            }
+          ],
+          "origin": "inferred"
+        }
+      ],
+      "missing_facts": [],
+      "binding": {
+        "action": "d2d52b976145b01cf0ff53ced3797db1ab7806ad21f9523e96bc0cd339cd0405",
+        "arguments": "b2daa35b7778a916ed69527e3b38b874628c74312b42e5964654ff99ed3229ff",
+        "confirmations": "1142d6acc12058c374662a93bf4ea5b181be349d0f7f956bd73783fc0f6b3810",
+        "facts": "180f46a2eeb65f3abde1d67f96ef9041d72e6b587da9c1761f4acefd73b791e5",
+        "caller": "004fe0321a4ff68a81786a2eb69e3c0938883984b03d282fb3e7494e37c59165",
+        "sources": "a0141bf7f9050db8064fec015d1594337c290980d5074715602be16e98768139",
+        "request": "5d8858c11c38c2094eca6ca1c4ec3cbcc5c8e5285791d36deb3fe65efa24c8dd",
+        "evidence": "9ccef145e6fc7318135d658b1e7be1aca4cf9e62717a1434bda6475979236281",
+        "budget": "b668a8af4adfbaceea5afb674d925401fc728e7db55aa538adecb790dde2f9fb"
+      }
+    },
+    {
+      "case": "uncovered",
+      "reading": "Fare restriction stands",
+      "facts": {
+        "days_since_purchase": 6,
+        "fare": "Saver",
+        "insurance": "inactive",
+        "reason": "illness"
+      },
+      "action": "cancel_reservation",
+      "arguments": {
+        "booking": "Q7J4"
+      },
+      "confirmations": [
+        {
+          "action": "cancel_reservation",
+          "arguments": {
+            "booking": "Q7J4"
+          },
+          "event": "reply-17"
+        }
+      ],
+      "changed": [],
+      "mode": "scoped",
+      "issues": [],
+      "used": 1846,
+      "limit": 2200,
+      "reserve": 100,
+      "unit": "utf8_bytes",
+      "required": 1946,
+      "passage_count": 5,
+      "receipt": "fd36d063c105cce50fb46ee74d3d02393d5eed9f9a4095849649b079f7635c59",
+      "passages": [
+        {
+          "ref": "fares#cancel-reservation",
+          "document": "fares",
+          "revision": "12",
+          "source_sha256": "2d92d79710106ffd699a7b7557665878c33cca73d46442f8742feed2ba6810c5",
+          "heading": "Cancel reservation",
+          "start": 21,
+          "end": 121,
+          "line": 2,
+          "end_line": 2,
+          "text": "After the first day, cancellation of a restricted fare is prohibited. Obtain passenger confirmation."
+        },
+        {
+          "ref": "glossary#fare-classes",
+          "document": "glossary",
+          "revision": "5",
+          "source_sha256": "2adacf425792992f3903c4648cb46c3b2a3eee4efaad2149d5c0059da1cd09c3",
+          "heading": "Fare classes",
+          "start": 15,
+          "end": 76,
+          "line": 2,
+          "end_line": 2,
+          "text": "A restricted fare means a ticket marked Saver on the receipt."
+        },
+        {
+          "ref": "insurance#lapsed-cover",
+          "document": "insurance",
+          "revision": "3",
+          "source_sha256": "f2d6debc7b3480c5d199d4dfeecf1a9eed330107dbbaa00bcbc0d9cdf576a063",
+          "heading": "Lapsed cover",
+          "start": 184,
+          "end": 257,
+          "line": 5,
+          "end_line": 5,
+          "text": "The exception to Cancel reservation is denied when insurance is inactive."
+        },
+        {
+          "ref": "insurance#medical-waiver",
+          "document": "insurance",
+          "revision": "3",
+          "source_sha256": "f2d6debc7b3480c5d199d4dfeecf1a9eed330107dbbaa00bcbc0d9cdf576a063",
+          "heading": "Medical waiver",
+          "start": 17,
+          "end": 167,
+          "line": 2,
+          "end_line": 2,
+          "text": "As an exception to Cancel reservation, a refund is permitted when insurance is active and reason is illness. This waiver overrides Cancel reservation."
+        },
+        {
+          "ref": "operations#passenger-confirmation",
+          "document": "operations",
+          "revision": "8",
+          "source_sha256": "f8bf151073550654466c44cecc03bf6fd415ad2658c97bd8369425faced47198",
+          "heading": "Passenger confirmation",
+          "start": 25,
+          "end": 124,
+          "line": 2,
+          "end_line": 2,
+          "text": "The passenger must repeat the booking reference and confirm cancellation before the record changes."
+        }
+      ],
+      "links": [
+        {
+          "source": "fares#cancel-reservation",
+          "target": "glossary#fare-classes",
+          "kind": "definition",
+          "origin": "inferred",
+          "basis": "defined term"
+        },
+        {
+          "source": "fares#cancel-reservation",
+          "target": "insurance#lapsed-cover",
+          "kind": "exception",
+          "origin": "inferred",
+          "basis": "exception language + named rule"
+        },
+        {
+          "source": "fares#cancel-reservation",
+          "target": "insurance#medical-waiver",
+          "kind": "exception",
+          "origin": "inferred",
+          "basis": "exception language + named rule"
+        },
+        {
+          "source": "fares#cancel-reservation",
+          "target": "insurance#medical-waiver",
+          "kind": "precedence",
+          "origin": "inferred",
+          "basis": "priority language + named rule"
+        },
+        {
+          "source": "fares#cancel-reservation",
+          "target": "operations#passenger-confirmation",
+          "kind": "prerequisite",
+          "origin": "inferred",
+          "basis": "requirement + named rule"
+        }
+      ],
+      "interpretations": [
+        {
+          "ref": "insurance#lapsed-cover",
+          "state": "applies",
+          "tests": [
+            {
+              "path": "/insurance",
+              "value": "inactive",
+              "negate": false
+            }
+          ],
+          "origin": "inferred"
+        },
+        {
+          "ref": "insurance#medical-waiver",
+          "state": "excluded",
+          "tests": [
+            {
+              "path": "/insurance",
+              "value": "active",
+              "negate": false
+            },
+            {
+              "path": "/reason",
+              "value": "illness",
+              "negate": false
+            }
+          ],
+          "origin": "inferred"
+        }
+      ],
+      "missing_facts": [],
+      "binding": {
+        "action": "d2d52b976145b01cf0ff53ced3797db1ab7806ad21f9523e96bc0cd339cd0405",
+        "arguments": "b2daa35b7778a916ed69527e3b38b874628c74312b42e5964654ff99ed3229ff",
+        "confirmations": "1142d6acc12058c374662a93bf4ea5b181be349d0f7f956bd73783fc0f6b3810",
+        "facts": "4f402d54be42d0b8b03e881860fde6c3ef6982efdd3ba9095c8aaca0e26a8b33",
+        "caller": "004fe0321a4ff68a81786a2eb69e3c0938883984b03d282fb3e7494e37c59165",
+        "sources": "a0141bf7f9050db8064fec015d1594337c290980d5074715602be16e98768139",
+        "request": "fb6fe5049e419521a331307a8753b03e61ccc0372204045e93b6dffcf142433a",
+        "evidence": "2a9417c76c0552ea63667c608aced435358795341c45f33d693517897a229959",
+        "budget": "5ba69636502c59990484347612b55ea991f22eefcaed5d53068fc27c6959d2fd"
+      }
+    },
+    {
+      "case": "unknown",
+      "reading": "Ask for insurance",
+      "facts": {
+        "days_since_purchase": 6,
+        "fare": "Saver",
+        "reason": "illness"
+      },
+      "action": "cancel_reservation",
+      "arguments": {
+        "booking": "Q7J4"
+      },
+      "confirmations": [
+        {
+          "action": "cancel_reservation",
+          "arguments": {
+            "booking": "Q7J4"
+          },
+          "event": "reply-17"
+        }
+      ],
+      "changed": [],
+      "mode": "scoped",
+      "issues": [
+        "conflicting_evidence",
+        "missing_facts"
+      ],
+      "used": 1819,
+      "limit": 2200,
+      "reserve": 100,
+      "unit": "utf8_bytes",
+      "required": 1919,
+      "passage_count": 5,
+      "receipt": "9d1b311e28f68bc9f5170e7d5c4a44d93a6becabde50dd7e8d4cc2a1bbf67d63",
+      "passages": [
+        {
+          "ref": "fares#cancel-reservation",
+          "document": "fares",
+          "revision": "12",
+          "source_sha256": "2d92d79710106ffd699a7b7557665878c33cca73d46442f8742feed2ba6810c5",
+          "heading": "Cancel reservation",
+          "start": 21,
+          "end": 121,
+          "line": 2,
+          "end_line": 2,
+          "text": "After the first day, cancellation of a restricted fare is prohibited. Obtain passenger confirmation."
+        },
+        {
+          "ref": "glossary#fare-classes",
+          "document": "glossary",
+          "revision": "5",
+          "source_sha256": "2adacf425792992f3903c4648cb46c3b2a3eee4efaad2149d5c0059da1cd09c3",
+          "heading": "Fare classes",
+          "start": 15,
+          "end": 76,
+          "line": 2,
+          "end_line": 2,
+          "text": "A restricted fare means a ticket marked Saver on the receipt."
+        },
+        {
+          "ref": "insurance#lapsed-cover",
+          "document": "insurance",
+          "revision": "3",
+          "source_sha256": "f2d6debc7b3480c5d199d4dfeecf1a9eed330107dbbaa00bcbc0d9cdf576a063",
+          "heading": "Lapsed cover",
+          "start": 184,
+          "end": 257,
+          "line": 5,
+          "end_line": 5,
+          "text": "The exception to Cancel reservation is denied when insurance is inactive."
+        },
+        {
+          "ref": "insurance#medical-waiver",
+          "document": "insurance",
+          "revision": "3",
+          "source_sha256": "f2d6debc7b3480c5d199d4dfeecf1a9eed330107dbbaa00bcbc0d9cdf576a063",
+          "heading": "Medical waiver",
+          "start": 17,
+          "end": 167,
+          "line": 2,
+          "end_line": 2,
+          "text": "As an exception to Cancel reservation, a refund is permitted when insurance is active and reason is illness. This waiver overrides Cancel reservation."
+        },
+        {
+          "ref": "operations#passenger-confirmation",
+          "document": "operations",
+          "revision": "8",
+          "source_sha256": "f8bf151073550654466c44cecc03bf6fd415ad2658c97bd8369425faced47198",
+          "heading": "Passenger confirmation",
+          "start": 25,
+          "end": 124,
+          "line": 2,
+          "end_line": 2,
+          "text": "The passenger must repeat the booking reference and confirm cancellation before the record changes."
+        }
+      ],
+      "links": [
+        {
+          "source": "fares#cancel-reservation",
+          "target": "glossary#fare-classes",
+          "kind": "definition",
+          "origin": "inferred",
+          "basis": "defined term"
+        },
+        {
+          "source": "fares#cancel-reservation",
+          "target": "insurance#lapsed-cover",
+          "kind": "exception",
+          "origin": "inferred",
+          "basis": "exception language + named rule"
+        },
+        {
+          "source": "fares#cancel-reservation",
+          "target": "insurance#medical-waiver",
+          "kind": "exception",
+          "origin": "inferred",
+          "basis": "exception language + named rule"
+        },
+        {
+          "source": "fares#cancel-reservation",
+          "target": "insurance#medical-waiver",
+          "kind": "precedence",
+          "origin": "inferred",
+          "basis": "priority language + named rule"
+        },
+        {
+          "source": "fares#cancel-reservation",
+          "target": "operations#passenger-confirmation",
+          "kind": "prerequisite",
+          "origin": "inferred",
+          "basis": "requirement + named rule"
+        }
+      ],
+      "interpretations": [
+        {
+          "ref": "insurance#lapsed-cover",
+          "state": "possible",
+          "tests": [
+            {
+              "path": "/insurance",
+              "value": "inactive",
+              "negate": false
+            }
+          ],
+          "origin": "inferred"
+        },
+        {
+          "ref": "insurance#medical-waiver",
+          "state": "possible",
+          "tests": [
+            {
+              "path": "/insurance",
+              "value": "active",
+              "negate": false
+            },
+            {
+              "path": "/reason",
+              "value": "illness",
+              "negate": false
+            }
+          ],
+          "origin": "inferred"
+        }
+      ],
+      "missing_facts": [
+        "/insurance"
+      ],
+      "binding": {
+        "action": "d2d52b976145b01cf0ff53ced3797db1ab7806ad21f9523e96bc0cd339cd0405",
+        "arguments": "b2daa35b7778a916ed69527e3b38b874628c74312b42e5964654ff99ed3229ff",
+        "confirmations": "1142d6acc12058c374662a93bf4ea5b181be349d0f7f956bd73783fc0f6b3810",
+        "facts": "e1087b10b4aaaa3ea87f8dda06d76d1ecb4ef54b364ffe98c4f5dfec69999c4d",
+        "caller": "004fe0321a4ff68a81786a2eb69e3c0938883984b03d282fb3e7494e37c59165",
+        "sources": "a0141bf7f9050db8064fec015d1594337c290980d5074715602be16e98768139",
+        "request": "27754ff1eb8fb72608c47ac29ddd4129f673a78adb84cfba2c28d083c5c4c096",
+        "evidence": "32d810b8f9b7f07943bdddd90b4f34ce265f20e81f615a2eeb9600f683861c44",
+        "budget": "fb527e08a6602a672e6dccabcb2a953310aba812c471c2e62a273d49a0d43256"
+      }
+    },
+    {
+      "case": "tiny",
+      "reading": "Request too large",
+      "facts": {
+        "days_since_purchase": 6,
+        "fare": "Saver",
+        "insurance": "active",
+        "reason": "illness"
+      },
+      "action": "cancel_reservation",
+      "arguments": {
+        "booking": "Q7J4"
+      },
+      "confirmations": [
+        {
+          "action": "cancel_reservation",
+          "arguments": {
+            "booking": "Q7J4"
+          },
+          "event": "reply-17"
+        }
+      ],
+      "changed": [],
+      "mode": "none",
+      "issues": [
+        "insufficient_space"
+      ],
+      "used": 0,
+      "limit": 120,
+      "reserve": 32,
+      "unit": "utf8_bytes",
+      "required": 1876,
+      "passage_count": 0,
+      "receipt": "aa90de9c017a1ba9ec318714e8745029acfdb4fa778f0717fa124f4d8212bd72",
+      "passages": [],
+      "links": [
+        {
+          "source": "fares#cancel-reservation",
+          "target": "glossary#fare-classes",
+          "kind": "definition",
+          "origin": "inferred",
+          "basis": "defined term"
+        },
+        {
+          "source": "fares#cancel-reservation",
+          "target": "insurance#lapsed-cover",
+          "kind": "exception",
+          "origin": "inferred",
+          "basis": "exception language + named rule"
+        },
+        {
+          "source": "fares#cancel-reservation",
+          "target": "insurance#medical-waiver",
+          "kind": "exception",
+          "origin": "inferred",
+          "basis": "exception language + named rule"
+        },
+        {
+          "source": "fares#cancel-reservation",
+          "target": "insurance#medical-waiver",
+          "kind": "precedence",
+          "origin": "inferred",
+          "basis": "priority language + named rule"
+        },
+        {
+          "source": "fares#cancel-reservation",
+          "target": "operations#passenger-confirmation",
+          "kind": "prerequisite",
+          "origin": "inferred",
+          "basis": "requirement + named rule"
+        }
+      ],
+      "interpretations": [
+        {
+          "ref": "insurance#lapsed-cover",
+          "state": "excluded",
+          "tests": [
+            {
+              "path": "/insurance",
+              "value": "inactive",
+              "negate": false
+            }
+          ],
+          "origin": "inferred"
+        },
+        {
+          "ref": "insurance#medical-waiver",
+          "state": "applies",
+          "tests": [
+            {
+              "path": "/insurance",
+              "value": "active",
+              "negate": false
+            },
+            {
+              "path": "/reason",
+              "value": "illness",
+              "negate": false
+            }
+          ],
+          "origin": "inferred"
+        }
+      ],
+      "missing_facts": [],
+      "binding": {
+        "action": "d2d52b976145b01cf0ff53ced3797db1ab7806ad21f9523e96bc0cd339cd0405",
+        "arguments": "b2daa35b7778a916ed69527e3b38b874628c74312b42e5964654ff99ed3229ff",
+        "confirmations": "1142d6acc12058c374662a93bf4ea5b181be349d0f7f956bd73783fc0f6b3810",
+        "facts": "180f46a2eeb65f3abde1d67f96ef9041d72e6b587da9c1761f4acefd73b791e5",
+        "caller": "004fe0321a4ff68a81786a2eb69e3c0938883984b03d282fb3e7494e37c59165",
+        "sources": "a0141bf7f9050db8064fec015d1594337c290980d5074715602be16e98768139",
+        "request": "5d8858c11c38c2094eca6ca1c4ec3cbcc5c8e5285791d36deb3fe65efa24c8dd",
+        "evidence": "4818d411370e72b44648b51542850c55558e2b001252b65c098ebbbf66d96f0e",
+        "budget": "814d1cc02646197c73975616048a90fb2a24b2f1e726dec076bfb5ed73aca895"
+      }
+    },
+    {
+      "case": "full",
+      "reading": "Medical waiver applies",
+      "facts": {
+        "days_since_purchase": 6,
+        "fare": "Saver",
+        "insurance": "active",
+        "reason": "illness"
+      },
+      "action": "cancel_reservation",
+      "arguments": {
+        "booking": "Q7J4"
+      },
+      "confirmations": [
+        {
+          "action": "cancel_reservation",
+          "arguments": {
+            "booking": "Q7J4"
+          },
+          "event": "reply-17"
+        }
+      ],
+      "changed": [],
+      "mode": "full",
+      "issues": [],
+      "used": 2988,
+      "limit": 8192,
+      "reserve": 100,
+      "unit": "utf8_bytes",
+      "required": 3088,
+      "passage_count": 11,
+      "receipt": "1984969fe9422428c98f529a8bbd700511b67db9a601c787aa77c7ee761bba5d",
+      "passages": [
+        {
+          "ref": "fares#cancel-reservation",
+          "document": "fares",
+          "revision": "12",
+          "source_sha256": "2d92d79710106ffd699a7b7557665878c33cca73d46442f8742feed2ba6810c5",
+          "heading": "Cancel reservation",
+          "start": 21,
+          "end": 121,
+          "line": 2,
+          "end_line": 2,
+          "text": "After the first day, cancellation of a restricted fare is prohibited. Obtain passenger confirmation."
+        },
+        {
+          "ref": "fares#change-departure",
+          "document": "fares",
+          "revision": "12",
+          "source_sha256": "2d92d79710106ffd699a7b7557665878c33cca73d46442f8742feed2ba6810c5",
+          "heading": "Change departure",
+          "start": 142,
+          "end": 224,
+          "line": 5,
+          "end_line": 5,
+          "text": "Date changes need a seat in the same cabin. Retain the original booking reference."
+        },
+        {
+          "ref": "glossary#fare-classes",
+          "document": "glossary",
+          "revision": "5",
+          "source_sha256": "2adacf425792992f3903c4648cb46c3b2a3eee4efaad2149d5c0059da1cd09c3",
+          "heading": "Fare classes",
+          "start": 15,
+          "end": 76,
+          "line": 2,
+          "end_line": 2,
+          "text": "A restricted fare means a ticket marked Saver on the receipt."
+        },
+        {
+          "ref": "operations#passenger-confirmation",
+          "document": "operations",
+          "revision": "8",
+          "source_sha256": "f8bf151073550654466c44cecc03bf6fd415ad2658c97bd8369425faced47198",
+          "heading": "Passenger confirmation",
+          "start": 25,
+          "end": 124,
+          "line": 2,
+          "end_line": 2,
+          "text": "The passenger must repeat the booking reference and confirm cancellation before the record changes."
+        },
+        {
+          "ref": "insurance#medical-waiver",
+          "document": "insurance",
+          "revision": "3",
+          "source_sha256": "f2d6debc7b3480c5d199d4dfeecf1a9eed330107dbbaa00bcbc0d9cdf576a063",
+          "heading": "Medical waiver",
+          "start": 17,
+          "end": 167,
+          "line": 2,
+          "end_line": 2,
+          "text": "As an exception to Cancel reservation, a refund is permitted when insurance is active and reason is illness. This waiver overrides Cancel reservation."
+        },
+        {
+          "ref": "insurance#lapsed-cover",
+          "document": "insurance",
+          "revision": "3",
+          "source_sha256": "f2d6debc7b3480c5d199d4dfeecf1a9eed330107dbbaa00bcbc0d9cdf576a063",
+          "heading": "Lapsed cover",
+          "start": 184,
+          "end": 257,
+          "line": 5,
+          "end_line": 5,
+          "text": "The exception to Cancel reservation is denied when insurance is inactive."
+        },
+        {
+          "ref": "airport#delayed-baggage",
+          "document": "airport",
+          "revision": "9",
+          "source_sha256": "e9c64bc459ea1d9c1b4d629d2ca336d41c91f5b06ec21aec914466e22f31d34e",
+          "heading": "Delayed baggage",
+          "start": 18,
+          "end": 273,
+          "line": 2,
+          "end_line": 2,
+          "text": "For a missing bag, record the tag number from the claim slip. Retain a delivery address and a local phone number. Trace the last scanned airport and send the passenger a case reference. The customer can update their address until the bag leaves the depot."
+        },
+        {
+          "ref": "airport#seat-assignment",
+          "document": "airport",
+          "revision": "9",
+          "source_sha256": "e9c64bc459ea1d9c1b4d629d2ca336d41c91f5b06ec21aec914466e22f31d34e",
+          "heading": "Seat assignment",
+          "start": 293,
+          "end": 490,
+          "line": 5,
+          "end_line": 5,
+          "text": "A window seat can be requested at check-in. Families may ask to be seated together. At a gate change, verify the aircraft layout and keep the boarding group stated on the most recent boarding pass."
+        },
+        {
+          "ref": "airport#group-travel",
+          "document": "airport",
+          "revision": "9",
+          "source_sha256": "e9c64bc459ea1d9c1b4d629d2ca336d41c91f5b06ec21aec914466e22f31d34e",
+          "heading": "Group travel",
+          "start": 507,
+          "end": 696,
+          "line": 8,
+          "end_line": 8,
+          "text": "Bookings of ten or more passengers belong to the group desk. The group lead may update the contact number and receive flight notices. Passengers still receive individual boarding documents."
+        },
+        {
+          "ref": "airport#connections",
+          "document": "airport",
+          "revision": "9",
+          "source_sha256": "e9c64bc459ea1d9c1b4d629d2ca336d41c91f5b06ec21aec914466e22f31d34e",
+          "heading": "Connections",
+          "start": 712,
+          "end": 961,
+          "line": 11,
+          "end_line": 11,
+          "text": "For a passenger connecting between terminals, confirm the transfer time and the terminal printed on the onward boarding pass. Overnight connections may require collecting checked baggage. The arrival desk can provide directions to the next terminal."
+        },
+        {
+          "ref": "airport#lounge-access",
+          "document": "airport",
+          "revision": "9",
+          "source_sha256": "e9c64bc459ea1d9c1b4d629d2ca336d41c91f5b06ec21aec914466e22f31d34e",
+          "heading": "Lounge access",
+          "start": 979,
+          "end": 1188,
+          "line": 14,
+          "end_line": 14,
+          "text": "Day passes apply to a single visit. Each guest must hold a same-day boarding pass. A pass may be purchased at reception during posted hours. Guests may leave and return during the visit by showing the receipt."
+        }
+      ],
+      "links": [
+        {
+          "source": "fares#cancel-reservation",
+          "target": "glossary#fare-classes",
+          "kind": "definition",
+          "origin": "inferred",
+          "basis": "defined term"
+        },
+        {
+          "source": "fares#cancel-reservation",
+          "target": "insurance#lapsed-cover",
+          "kind": "exception",
+          "origin": "inferred",
+          "basis": "exception language + named rule"
+        },
+        {
+          "source": "fares#cancel-reservation",
+          "target": "insurance#medical-waiver",
+          "kind": "exception",
+          "origin": "inferred",
+          "basis": "exception language + named rule"
+        },
+        {
+          "source": "fares#cancel-reservation",
+          "target": "insurance#medical-waiver",
+          "kind": "precedence",
+          "origin": "inferred",
+          "basis": "priority language + named rule"
+        },
+        {
+          "source": "fares#cancel-reservation",
+          "target": "operations#passenger-confirmation",
+          "kind": "prerequisite",
+          "origin": "inferred",
+          "basis": "requirement + named rule"
+        }
+      ],
+      "interpretations": [
+        {
+          "ref": "insurance#lapsed-cover",
+          "state": "excluded",
+          "tests": [
+            {
+              "path": "/insurance",
+              "value": "inactive",
+              "negate": false
+            }
+          ],
+          "origin": "inferred"
+        },
+        {
+          "ref": "insurance#medical-waiver",
+          "state": "applies",
+          "tests": [
+            {
+              "path": "/insurance",
+              "value": "active",
+              "negate": false
+            },
+            {
+              "path": "/reason",
+              "value": "illness",
+              "negate": false
+            }
+          ],
+          "origin": "inferred"
+        }
+      ],
+      "missing_facts": [],
+      "binding": {
+        "action": "d2d52b976145b01cf0ff53ced3797db1ab7806ad21f9523e96bc0cd339cd0405",
+        "arguments": "b2daa35b7778a916ed69527e3b38b874628c74312b42e5964654ff99ed3229ff",
+        "confirmations": "1142d6acc12058c374662a93bf4ea5b181be349d0f7f956bd73783fc0f6b3810",
+        "facts": "180f46a2eeb65f3abde1d67f96ef9041d72e6b587da9c1761f4acefd73b791e5",
+        "caller": "004fe0321a4ff68a81786a2eb69e3c0938883984b03d282fb3e7494e37c59165",
+        "sources": "4182c39f5e9beb9277e2934a6f0f131ea30d01acccbf9900233572defafd96df",
+        "request": "5d8858c11c38c2094eca6ca1c4ec3cbcc5c8e5285791d36deb3fe65efa24c8dd",
+        "evidence": "d9213fe77da82f675637b4bf3025434799fd58d0f4933158d18744506a569ab4",
+        "budget": "b6ec048ba9adcb420a14d05ef72ad0ef8b9610cb9fb6a2878abaa8da1849cbce"
+      }
+    },
+    {
+      "case": "amended",
+      "reading": "Fare restriction stands",
+      "facts": {
+        "days_since_purchase": 6,
+        "fare": "Saver",
+        "insurance": "active",
+        "reason": "illness"
+      },
+      "action": "cancel_reservation",
+      "arguments": {
+        "booking": "Q7J4"
+      },
+      "confirmations": [
+        {
+          "action": "cancel_reservation",
+          "arguments": {
+            "booking": "Q7J4"
+          },
+          "event": "reply-17"
+        }
+      ],
+      "changed": [
+        "sources",
+        "evidence",
+        "budget"
+      ],
+      "mode": "scoped",
+      "issues": [],
+      "used": 1847,
+      "limit": 2200,
+      "reserve": 100,
+      "unit": "utf8_bytes",
+      "required": 1947,
+      "passage_count": 5,
+      "receipt": "8d3ea053f5826663d15e4a52e8e043d0e7b7efdd7320a940cc19df66d5751e05",
+      "passages": [
+        {
+          "ref": "fares#cancel-reservation",
+          "document": "fares",
+          "revision": "12",
+          "source_sha256": "2d92d79710106ffd699a7b7557665878c33cca73d46442f8742feed2ba6810c5",
+          "heading": "Cancel reservation",
+          "start": 21,
+          "end": 121,
+          "line": 2,
+          "end_line": 2,
+          "text": "After the first day, cancellation of a restricted fare is prohibited. Obtain passenger confirmation."
+        },
+        {
+          "ref": "glossary#fare-classes",
+          "document": "glossary",
+          "revision": "5",
+          "source_sha256": "2adacf425792992f3903c4648cb46c3b2a3eee4efaad2149d5c0059da1cd09c3",
+          "heading": "Fare classes",
+          "start": 15,
+          "end": 76,
+          "line": 2,
+          "end_line": 2,
+          "text": "A restricted fare means a ticket marked Saver on the receipt."
+        },
+        {
+          "ref": "insurance#lapsed-cover",
+          "document": "insurance",
+          "revision": "4",
+          "source_sha256": "1c9552c143ddff20d1f38d3383d78fb9f88cad23f038e320bdfeb6f003feafc9",
+          "heading": "Lapsed cover",
+          "start": 187,
+          "end": 260,
+          "line": 5,
+          "end_line": 5,
+          "text": "The exception to Cancel reservation is denied when insurance is inactive."
+        },
+        {
+          "ref": "insurance#medical-waiver",
+          "document": "insurance",
+          "revision": "4",
+          "source_sha256": "1c9552c143ddff20d1f38d3383d78fb9f88cad23f038e320bdfeb6f003feafc9",
+          "heading": "Medical waiver",
+          "start": 17,
+          "end": 170,
+          "line": 2,
+          "end_line": 2,
+          "text": "As an exception to Cancel reservation, a refund is permitted when insurance is active and reason is evacuation. This waiver overrides Cancel reservation."
+        },
+        {
+          "ref": "operations#passenger-confirmation",
+          "document": "operations",
+          "revision": "8",
+          "source_sha256": "f8bf151073550654466c44cecc03bf6fd415ad2658c97bd8369425faced47198",
+          "heading": "Passenger confirmation",
+          "start": 25,
+          "end": 124,
+          "line": 2,
+          "end_line": 2,
+          "text": "The passenger must repeat the booking reference and confirm cancellation before the record changes."
+        }
+      ],
+      "links": [
+        {
+          "source": "fares#cancel-reservation",
+          "target": "glossary#fare-classes",
+          "kind": "definition",
+          "origin": "inferred",
+          "basis": "defined term"
+        },
+        {
+          "source": "fares#cancel-reservation",
+          "target": "insurance#lapsed-cover",
+          "kind": "exception",
+          "origin": "inferred",
+          "basis": "exception language + named rule"
+        },
+        {
+          "source": "fares#cancel-reservation",
+          "target": "insurance#medical-waiver",
+          "kind": "exception",
+          "origin": "inferred",
+          "basis": "exception language + named rule"
+        },
+        {
+          "source": "fares#cancel-reservation",
+          "target": "insurance#medical-waiver",
+          "kind": "precedence",
+          "origin": "inferred",
+          "basis": "priority language + named rule"
+        },
+        {
+          "source": "fares#cancel-reservation",
+          "target": "operations#passenger-confirmation",
+          "kind": "prerequisite",
+          "origin": "inferred",
+          "basis": "requirement + named rule"
+        }
+      ],
+      "interpretations": [
+        {
+          "ref": "insurance#lapsed-cover",
+          "state": "excluded",
+          "tests": [
+            {
+              "path": "/insurance",
+              "value": "inactive",
+              "negate": false
+            }
+          ],
+          "origin": "inferred"
+        },
+        {
+          "ref": "insurance#medical-waiver",
+          "state": "excluded",
+          "tests": [
+            {
+              "path": "/insurance",
+              "value": "active",
+              "negate": false
+            },
+            {
+              "path": "/reason",
+              "value": "evacuation",
+              "negate": false
+            }
+          ],
+          "origin": "inferred"
+        }
+      ],
+      "missing_facts": [],
+      "binding": {
+        "action": "d2d52b976145b01cf0ff53ced3797db1ab7806ad21f9523e96bc0cd339cd0405",
+        "arguments": "b2daa35b7778a916ed69527e3b38b874628c74312b42e5964654ff99ed3229ff",
+        "confirmations": "1142d6acc12058c374662a93bf4ea5b181be349d0f7f956bd73783fc0f6b3810",
+        "facts": "180f46a2eeb65f3abde1d67f96ef9041d72e6b587da9c1761f4acefd73b791e5",
+        "caller": "004fe0321a4ff68a81786a2eb69e3c0938883984b03d282fb3e7494e37c59165",
+        "sources": "59fa6ca771e08c27fe980d2360ab842656f98062503a98d7e739a134042f3da3",
+        "request": "5d8858c11c38c2094eca6ca1c4ec3cbcc5c8e5285791d36deb3fe65efa24c8dd",
+        "evidence": "2cc11f8eb0a604888f5b3977ec30a82f57c842248bde2999724e92a96d219be3",
+        "budget": "8367d791fc4f2207d513bb837351b14425da024d8685422c1f24e62c71ba641c"
+      }
+    },
+    {
+      "case": "withdrawn",
+      "reading": "Review missing or conflicting evidence",
+      "facts": {
+        "days_since_purchase": 6,
+        "fare": "Saver",
+        "insurance": "active",
+        "reason": "illness"
+      },
+      "action": "cancel_reservation",
+      "arguments": {
+        "booking": "Q7J4"
+      },
+      "confirmations": [
+        {
+          "action": "cancel_reservation",
+          "arguments": {
+            "booking": "Q7J4"
+          },
+          "event": "reply-17"
+        }
+      ],
+      "changed": [
+        "sources",
+        "evidence",
+        "budget"
+      ],
+      "mode": "scoped",
+      "issues": [
+        "missing_evidence"
+      ],
+      "used": 1387,
+      "limit": 2200,
+      "reserve": 100,
+      "unit": "utf8_bytes",
+      "required": 1487,
+      "passage_count": 3,
+      "receipt": "90397feb8922d05aef5428c34f8e9d0fc41448142812bb96e79e24be0920238f",
+      "passages": [
+        {
+          "ref": "fares#cancel-reservation",
+          "document": "fares",
+          "revision": "12",
+          "source_sha256": "2d92d79710106ffd699a7b7557665878c33cca73d46442f8742feed2ba6810c5",
+          "heading": "Cancel reservation",
+          "start": 21,
+          "end": 121,
+          "line": 2,
+          "end_line": 2,
+          "text": "After the first day, cancellation of a restricted fare is prohibited. Obtain passenger confirmation."
+        },
+        {
+          "ref": "glossary#fare-classes",
+          "document": "glossary",
+          "revision": "5",
+          "source_sha256": "2adacf425792992f3903c4648cb46c3b2a3eee4efaad2149d5c0059da1cd09c3",
+          "heading": "Fare classes",
+          "start": 15,
+          "end": 76,
+          "line": 2,
+          "end_line": 2,
+          "text": "A restricted fare means a ticket marked Saver on the receipt."
+        },
+        {
+          "ref": "operations#passenger-confirmation",
+          "document": "operations",
+          "revision": "8",
+          "source_sha256": "f8bf151073550654466c44cecc03bf6fd415ad2658c97bd8369425faced47198",
+          "heading": "Passenger confirmation",
+          "start": 25,
+          "end": 124,
+          "line": 2,
+          "end_line": 2,
+          "text": "The passenger must repeat the booking reference and confirm cancellation before the record changes."
+        }
+      ],
+      "links": [
+        {
+          "source": "fares#cancel-reservation",
+          "target": "glossary#fare-classes",
+          "kind": "definition",
+          "origin": "inferred",
+          "basis": "defined term"
+        },
+        {
+          "source": "fares#cancel-reservation",
+          "target": "operations#passenger-confirmation",
+          "kind": "prerequisite",
+          "origin": "inferred",
+          "basis": "requirement + named rule"
+        }
+      ],
+      "interpretations": [],
+      "missing_facts": [],
+      "binding": {
+        "action": "d2d52b976145b01cf0ff53ced3797db1ab7806ad21f9523e96bc0cd339cd0405",
+        "arguments": "b2daa35b7778a916ed69527e3b38b874628c74312b42e5964654ff99ed3229ff",
+        "confirmations": "1142d6acc12058c374662a93bf4ea5b181be349d0f7f956bd73783fc0f6b3810",
+        "facts": "180f46a2eeb65f3abde1d67f96ef9041d72e6b587da9c1761f4acefd73b791e5",
+        "caller": "004fe0321a4ff68a81786a2eb69e3c0938883984b03d282fb3e7494e37c59165",
+        "sources": "10259771d8b7272c482315e317ea6a41b656fa71fda7052718d5917426ebc29f",
+        "request": "5d8858c11c38c2094eca6ca1c4ec3cbcc5c8e5285791d36deb3fe65efa24c8dd",
+        "evidence": "0614b8bb3c6869edcceca55fe4c5a5acb794886086317e43c3c7d38397ca20da",
+        "budget": "2af059fb421e781de31313a1b9ee9701176cc9486834757131fec3bb249897db"
+      }
+    }
+  ],
+  "sources": [
+    {
+      "id": "fares",
+      "revision": "12",
+      "text": "# Cancel reservation\nAfter the first day, cancellation of a restricted fare is prohibited. Obtain passenger confirmation.\n\n# Change departure\nDate changes need a seat in the same cabin. Retain the original booking reference.\n",
+      "sha256": "2d92d79710106ffd699a7b7557665878c33cca73d46442f8742feed2ba6810c5"
+    },
+    {
+      "id": "glossary",
+      "revision": "5",
+      "text": "# Fare classes\nA restricted fare means a ticket marked Saver on the receipt.\n",
+      "sha256": "2adacf425792992f3903c4648cb46c3b2a3eee4efaad2149d5c0059da1cd09c3"
+    },
+    {
+      "id": "operations",
+      "revision": "8",
+      "text": "# Passenger confirmation\nThe passenger must repeat the booking reference and confirm cancellation before the record changes.\n",
+      "sha256": "f8bf151073550654466c44cecc03bf6fd415ad2658c97bd8369425faced47198"
+    },
+    {
+      "id": "insurance",
+      "revision": "3",
+      "text": "# Medical waiver\nAs an exception to Cancel reservation, a refund is permitted when insurance is active and reason is illness. This waiver overrides Cancel reservation.\n\n# Lapsed cover\nThe exception to Cancel reservation is denied when insurance is inactive.\n",
+      "sha256": "f2d6debc7b3480c5d199d4dfeecf1a9eed330107dbbaa00bcbc0d9cdf576a063"
+    },
+    {
+      "id": "airport",
+      "revision": "9",
+      "text": "# Delayed baggage\nFor a missing bag, record the tag number from the claim slip. Retain a delivery address and a local phone number. Trace the last scanned airport and send the passenger a case reference. The customer can update their address until the bag leaves the depot.\n\n# Seat assignment\nA window seat can be requested at check-in. Families may ask to be seated together. At a gate change, verify the aircraft layout and keep the boarding group stated on the most recent boarding pass.\n\n# Group travel\nBookings of ten or more passengers belong to the group desk. The group lead may update the contact number and receive flight notices. Passengers still receive individual boarding documents.\n\n# Connections\nFor a passenger connecting between terminals, confirm the transfer time and the terminal printed on the onward boarding pass. Overnight connections may require collecting checked baggage. The arrival desk can provide directions to the next terminal.\n\n# Lounge access\nDay passes apply to a single visit. Each guest must hold a same-day boarding pass. A pass may be purchased at reception during posted hours. Guests may leave and return during the visit by showing the receipt.\n",
+      "sha256": "e9c64bc459ea1d9c1b4d629d2ca336d41c91f5b06ec21aec914466e22f31d34e"
+    },
+    {
+      "id": "insurance",
+      "revision": "4",
+      "text": "# Medical waiver\nAs an exception to Cancel reservation, a refund is permitted when insurance is active and reason is evacuation. This waiver overrides Cancel reservation.\n\n# Lapsed cover\nThe exception to Cancel reservation is denied when insurance is inactive.\n",
+      "sha256": "1c9552c143ddff20d1f38d3383d78fb9f88cad23f038e320bdfeb6f003feafc9"
+    }
+  ]
+}

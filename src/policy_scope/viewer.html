@@ -1,0 +1,159 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'">
+<title>Policy Scope · Cancellation replay</title>
+<style>
+:root{--ink:#171f23;--muted:#536168;--border:#dce4e6;--frame:#f1f5f6;--active:#e1e8ea;--teal:#126375;--mint:#d5efeb;--old:#f7e6de;--rust:#874321;font:15px/1.47 -apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;color:var(--ink);background:var(--frame);font-variant-numeric:tabular-nums}
+*{box-sizing:border-box}body,h1,h2,h3,p,blockquote,pre,dl,dd{margin:0}button,a,summary{color:inherit}button{font:inherit;background:none;cursor:pointer;border:0;text-align:left;border-radius:6px}a{color:var(--teal);text-underline-offset:3px}button:hover,summary:hover{background:#edf2f3}button:focus-visible,a:focus-visible,summary:focus-visible{outline:3px solid var(--teal);outline-offset:3px}button,summary{min-height:36px}button:disabled{cursor:default}code,pre,.mono{font:13px/1.6 ui-monospace,SFMono-Regular,Consolas,monospace;overflow-wrap:anywhere}header{display:flex;align-items:center;gap:12px;height:52px;padding:0 24px}header strong{font-size:17px;letter-spacing:-.35px}header svg{color:var(--teal)}header span{font-size:13px;color:var(--muted);border-left:1px solid #bfcccf;padding-left:16px}header span:last-child{margin-left:auto;border:0}
+main{display:grid;grid-template-columns:216px minmax(0,1fr);padding:0 8px 8px 0}nav{padding:24px 12px 0 16px}nav h2{font-size:12px;line-height:20px;color:var(--muted);margin:0 8px 8px}nav button{display:flex;gap:12px;align-items:center;width:100%;padding:10px 8px;margin:2px 0;font-size:14px}nav button span{font:12px ui-monospace,monospace;color:var(--muted)}nav button[aria-current=true]{background:var(--active);font-weight:600}nav button:hover{background:#e7edef}nav .spacer{height:24px}nav p{font-size:13px;color:var(--muted);margin:28px 8px;line-height:1.6}
+article{background:white;border:1px solid var(--border);border-radius:16px;min-height:calc(100vh - 60px);padding:32px clamp(24px,3vw,56px) 40px;min-width:0}#body{max-width:1240px;margin:auto}
+.lead,.row,.section-head{display:flex;justify-content:space-between;gap:16px;align-items:center}.lead{align-items:flex-start}.eyebrow,.note,.kicker,dt,small{color:var(--muted);font-size:13px}.eyebrow,.kicker{font-weight:500}h1{font-size:clamp(23px,2vw,30px);letter-spacing:-.65px;font-weight:600;line-height:1.22;margin:6px 0 8px}h2{font-size:16px;font-weight:600;letter-spacing:-.2px}h3{font-size:14px;font-weight:600}#explain{max-width:720px;color:var(--muted);font-size:14px}.primary{background:var(--ink);color:white;white-space:nowrap;font-weight:500;padding:8px 16px;margin-top:4px;font-size:14px}.primary:hover{background:#34464d}.facts{display:flex;flex-wrap:wrap;gap:12px clamp(24px,4vw,64px);margin:28px 0;padding:16px 0;border-block:1px solid var(--border)}dt{margin-bottom:4px}dd{font-size:15px;font-weight:500}#budget{margin-left:auto;min-width:180px}.meter{display:flex;overflow:hidden;background:var(--frame);border-radius:3px;height:5px;margin-top:8px}.meter span{background:var(--teal)}.meter i{background:#acbabe}.compare{display:grid;grid-template-columns:1fr 1fr;border:1px solid var(--border);border-radius:10px;margin:12px 0 28px;overflow:hidden}.comparison{padding:20px 24px}.comparison:first-child{border-right:1px solid var(--border);background:#fafbfb}.comparison h3{margin:4px 0 14px;font-size:17px;line-height:1.35}.comparison button,.link{font-size:13px;color:var(--teal);padding:4px 0;text-decoration:underline;text-underline-offset:3px}.comparison button{margin-top:8px}blockquote{font:18px/1.52 Georgia,"Times New Roman",serif;max-width:60ch}mark,del{color:#114f57;background:var(--mint);border-radius:2px;padding:0 2px}del{color:var(--rust);background:var(--old)}.section-head{flex-wrap:wrap;margin-bottom:12px}.tabs{display:flex;gap:20px;border-bottom:1px solid var(--border);margin-top:8px}.tabs button{color:var(--muted);padding:8px 0;border-radius:0;border-bottom:2px solid transparent;font-size:14px}.tabs button[aria-pressed=true]{color:var(--ink);font-weight:600;border-bottom-color:var(--teal)}.tabs button:hover{background:none;color:var(--teal)}
+#detail{min-width:0}details{border-bottom:1px solid var(--border)}summary{cursor:pointer;padding:14px 4px;list-style:none;display:grid;grid-template-columns:16px minmax(140px,1.5fr) minmax(116px,1fr) 1fr;gap:12px;align-items:center;font-size:14px}summary::-webkit-details-marker{display:none}summary:before{content:"›";font-size:18px;line-height:1;text-align:center;color:var(--muted)}details[open] summary:before{transform:rotate(90deg)}summary small{text-align:right}.extract{margin:0 0 16px 32px}.extract p{white-space:pre-wrap;overflow-wrap:anywhere;max-width:80ch;margin-bottom:8px}.overline{font-size:13px;color:var(--teal);font-weight:500}.plain{padding:16px 0;border-bottom:1px solid var(--border);overflow-wrap:anywhere}.plain p{margin-top:6px;color:var(--muted);font-size:14px}.plain code{display:block;margin:4px 0}.empty{border:1px dashed #adc0c5;border-radius:8px;padding:24px;margin-top:20px}#issues{font-size:14px;color:var(--rust);margin-top:8px}.reading{padding:20px 0 4px}.reading h3{margin-bottom:6px}.reading blockquote{font-size:18px}dialog{width:min(680px,92vw);max-height:85vh;border:1px solid var(--border);padding:28px;border-radius:12px;color:var(--ink)}dialog::backdrop{background:#17252966}dialog pre{white-space:pre-wrap;line-height:1.8;margin:20px 0}dialog code{font-size:12px;color:var(--muted)}dialog button{padding:6px 12px;background:var(--frame)}footer{margin-top:28px;color:var(--muted);font-size:12px;line-height:1.6}
+@media(max-width:990px){main{grid-template-columns:182px minmax(0,1fr)}nav{padding-left:8px}nav button{gap:8px}.facts{gap:16px 24px}#budget{margin-left:0}.comparison{padding:16px}blockquote{font-size:17px}.lead{flex-wrap:wrap}}
+@media(max-width:760px){header{padding:0 16px;gap:8px}header span:last-child{display:none}main{display:block;padding:0 6px 8px}nav{display:flex;align-items:center;gap:4px;padding:4px 6px 14px;overflow-x:auto;scrollbar-width:thin}nav button{width:auto;white-space:nowrap;padding:8px 12px;min-height:40px}nav h2,nav p,nav .spacer,nav button span{display:none}article{padding:20px 16px 28px;border-radius:12px}h1{font-size:23px}.lead{gap:8px}.facts{display:grid;grid-template-columns:1fr 1fr;margin:20px 0;gap:16px}.compare{display:block}.comparison:first-child{border:0;border-bottom:1px solid var(--border)}#budget{grid-column:1/-1;min-width:0}.tabs{gap:18px}.tabs button{font-size:13px;min-height:44px}summary{grid-template-columns:12px 1fr auto;gap:6px 10px}summary small{grid-column:2/-1;text-align:left}.extract{margin-left:22px}.section-head{gap:4px}.primary{padding:9px 12px}.plain code{font-size:12px}dialog{padding:20px}}
+@media print{header,nav,button{display:none}main,.compare,article{display:block;border:0;padding:0}.comparison{break-inside:avoid}body{background:white}}
+</style>
+</head>
+<body>
+<header><svg aria-hidden="true" width="26" height="26" viewBox="0 0 26 26" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 3H3v20h5m10 0h5V3h-5M7 9h12M7 13h9M7 17h6"/></svg><strong>Policy Scope</strong><span>Cancellation replay</span><span>Synthetic airline · Offline</span></header>
+<main><nav id="cases" aria-label="Replay cases"></nav>
+<article><div id="body">
+<div class="lead"><div><p class="eyebrow" id="operation"></p><h1 id="headline" aria-live="polite"></h1><p id="explain"></p></div><button class="primary" id="swap"></button></div>
+<dl class="facts" id="facts"></dl>
+<section id="revision"></section>
+<div class="section-head"><h2 id="evidenceTitle"></h2><span id="usage" class="note"></span></div>
+<div id="issues"></div>
+<div class="tabs" aria-label="Evidence details"><button aria-pressed="true" data-pane="0">Passages</button><button aria-pressed="false" data-pane="1">Relationships</button><button aria-pressed="false" data-pane="2">Bindings</button></div>
+<div id="detail"></div>
+<footer>This fictional example changes no booking. The host evaluates permissions and controls dispatch. Request size includes the complete UTF-8 JSON body. The reserve is shown separately.</footer>
+</div></article></main>
+<dialog id="source"><div class="row"><h2 id="sourceTitle"></h2><button id="close">Close</button></div><pre id="sourceText"></pre><code id="digest"></code></dialog>
+<script id="trace" type="application/json">__POLICY_TRACE__</script>
+<script>
+"use strict";
+const get=id=>document.getElementById(id), data=JSON.parse(get("trace").textContent);
+const steps=Object.fromEntries(data.steps.map(x=>[x.case,x]));
+const labels={covered:"Covered",uncovered:"Uncovered",unknown:"Unknown cover",amended:"Amended",withdrawn:"Withdrawn",tiny:"Tiny budget",full:"Full policy"};
+const copy={
+covered:"The policy covers illness under active insurance. The rider takes precedence over the Saver fare restriction.",
+uncovered:"The passenger has inactive insurance. The rider leaves the original restriction in place.",
+unknown:"The lookup returned no insurance status. Both interpretations remain possible until the host checks coverage.",
+tiny:"Even the smallest complete evidence request exceeds the limit. No message was sent or truncated.",
+full:"The entire approved policy fits this request, including unrelated airport sections.",
+amended:"The booking and passenger confirmation stayed the same. The insurer changed one condition while the review was paused.",
+withdrawn:"The insurance rider was removed. The earlier reading has expired and the host needs fresh evidence."};
+let selected,pane=0;
+const number=n=>n.toLocaleString("en-US");
+function el(tag,text,cls){
+ const node=document.createElement(tag);
+ if(text!==undefined)node.textContent=text;
+ if(cls)node.className=cls;
+ return node;
+}
+function action(label,fn,cls){
+ const node=el("button",label,cls);node.onclick=fn;return node;
+}
+function source(p){
+ const doc=data.sources.find(d=>d.id===p.document&&d.revision===p.revision);
+ get("sourceTitle").textContent=doc.id+" · Revision "+doc.revision;
+ const body=get("sourceText"),chars=Array.from(doc.text);
+ body.replaceChildren(chars.slice(0,p.start).join(""),el("mark",chars.slice(p.start,p.end).join("")),chars.slice(p.end).join(""));
+ get("digest").textContent="SHA-256  "+doc.sha256;
+ get("source").showModal();
+}
+get("close").onclick=()=>get("source").close();
+function line(p){return p.document+" · r"+p.revision+" · "+(p.line===p.end_line?"Line "+p.line:"Lines "+p.line+"–"+p.end_line)}
+const stateLabel={possible:"Possible",applies:"Applies",excluded:"Excluded",unparsed:"Review"};
+function nameOf(ref){return selected.passages.find(p=>p.ref===ref)?.heading||ref}
+function detail(){
+ const panel=get("detail");panel.replaceChildren();
+ document.querySelectorAll("[data-pane]").forEach(b=>b.setAttribute("aria-pressed",String(+b.dataset.pane===pane)));
+ if(pane===0){
+  if(!selected.passages.length)panel.append(el("p","No sendable request. The evidence and reserve require "+number(selected.required)+" bytes.","empty"));
+  for(const p of selected.passages){
+   const row=el("details"), head=el("summary"), body=el("div",undefined,"extract");
+   const st=selected.interpretations.find(x=>x.ref===p.ref);
+   const kinds=[...new Set(selected.links.filter(x=>x.target===p.ref).map(x=>x.kind))];
+   const tag=st?stateLabel[st.state]:kinds[0]|| (p.ref==="fares#cancel-reservation"?"Main rule":"Full policy");
+   head.append(el("strong",p.heading||p.document),el("span",tag[0].toUpperCase()+tag.slice(1),st?.state==="applies"?"overline":"note"),el("small",line(p)));
+   body.append(el("p",p.text),action("Open source · characters "+p.start+"–"+p.end,()=>source(p),"link"));
+   row.append(head,body);panel.append(row);
+  }
+ }else if(pane===1){
+  if(!selected.links.length)panel.append(el("p","No relationships in this case.","empty"));
+  selected.links.forEach(l=>{
+   const row=el("div",undefined,"plain");
+   row.append(el("h3",nameOf(l.source)+" → "+nameOf(l.target)),el("p",l.kind+" · "+l.origin+" from "+l.basis));
+   panel.append(row);
+  });
+ }else{
+  const fields=[["receipt",selected.receipt],...Object.entries(selected.binding)];
+  fields.forEach(([key,hash])=>{
+   const row=el("div",undefined,"plain");
+   const changed=selected.changed.includes(key);
+   row.append(el("h3",key[0].toUpperCase()+key.slice(1)+(changed?" · changed":""),changed?"overline":""),el("code",hash));
+   panel.append(row);
+  });
+ }
+}
+function revision(){
+ const area=get("revision");area.replaceChildren();
+ if(!["amended","covered"].includes(selected.case))return;
+ const title=el("div",undefined,"section-head"), grid=el("div",undefined,"compare");
+ title.append(el("h2","Insurance exception"),el("span","One condition changed","note"));
+ for(const key of ["covered","amended"]){
+  const step=steps[key], p=step.passages.find(p=>p.ref==="insurance#medical-waiver");
+  const cell=el("div",undefined,"comparison"), before=key==="covered";
+  cell.append(el("p",(before?"Before pause":"On resume")+" · Revision "+p.revision,"kicker"),el("h3",step.reading));
+  const quote=el("blockquote"), word=before?"illness":"evacuation";
+  const i=p.text.indexOf(word);
+  quote.append(p.text.slice(0,i),el(before?"del":"mark",word),p.text.slice(i+word.length));
+  cell.append(quote,action("Read "+line(p),()=>source(p)));
+  grid.append(cell);
+ }
+ area.append(title,grid);
+}
+function display(key){
+ selected=steps[key]||steps.amended;
+ const current=selected.case, f=selected.facts;
+ document.querySelectorAll("[data-case]").forEach(b=>b.setAttribute("aria-current",String(b.dataset.case===current)));
+ get("headline").textContent=selected.reading;
+ get("operation").textContent="Booking "+selected.arguments.booking+"  /  "+labels[current]+"  /  "+selected.action;
+ get("explain").textContent=copy[current];
+ const next=current==="amended"?"covered":"amended";
+ get("swap").textContent=next==="covered"?"View before pause":"View amendment";
+ get("swap").onclick=()=>{location.hash=next};
+ const facts=get("facts");facts.replaceChildren();
+ for(const [name,value] of [["Fare",f.fare],["Insurance",f.insurance||"Unknown"],["Reason",f.reason],["Confirmation",selected.confirmations[0].event]]){
+  const group=el("div");group.append(el("dt",name),el("dd",value[0].toUpperCase()+value.slice(1)));facts.append(group);
+ }
+ const size=el("div"),meter=el("div",undefined,"meter"),used=el("span"),reserved=el("i");
+ size.id="budget";used.style.width=100*selected.used/selected.limit+"%";
+ reserved.style.width=100*selected.reserve/selected.limit+"%";meter.append(used,reserved);
+ size.append(el("dt","Request · "+number(selected.reserve)+" B reserved"),el("dd",number(selected.used)+" / "+number(selected.limit)+" B"),meter);
+ facts.append(size);
+ revision();
+ get("evidenceTitle").textContent="Evidence for this request";
+ get("usage").textContent=number(selected.passage_count)+" passages · "+({scoped:"Selected policy",full:"Full policy",none:"No request"})[selected.mode];
+ get("issues").textContent=selected.issues.map(s=>s.replaceAll("_"," ")).join(" · ");
+ detail();
+}
+let n=0;
+for(const [label,keys] of [["Insurance",["covered","uncovered","unknown"]],["Policy change",["amended","withdrawn"]],["Request size",["tiny","full"]]]){
+ if(n)get("cases").append(el("div",undefined,"spacer"));
+ get("cases").append(el("h2",label));
+ for(const key of keys){
+  const button=action(labels[key],()=>{location.hash=key});
+  button.prepend(el("span",String(++n).padStart(2,"0")));button.dataset.case=key;
+  get("cases").append(button);
+ }
+}
+get("cases").append(el("p","Choose a case to inspect its sources and the facts available at review."));
+document.querySelectorAll("[data-pane]").forEach(b=>b.onclick=()=>{pane=Number(b.dataset.pane);detail()});
+window.addEventListener("hashchange",()=>display(location.hash.slice(1)));
+display(location.hash.slice(1));
+</script>
+</body></html>

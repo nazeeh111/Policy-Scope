@@ -1,0 +1,37 @@
+# Evidence contract
+
+## What the host supplies
+
+Create a separate `PolicyScope` for each tenant. Provide one current revision per document. A document is invisible until explicitly approved. All the labels in its `requires` set must appear in the trusted caller's grants. Only approved visible documents participate in search, graph construction, packing and output. The host must also filter the original chat, facts and tool payloads. Never accept model-generated grants, revisions or approvals.
+
+A `Decision` snapshots strict JSON arguments, typed facts, confirmations, the caller, optional roots and query, and the complete original chat request. Use a stable user or service subject. Include the identity and revision of each external fact and confirmation in those JSON values if they matter. Treat duplicate keys, non-finite values and coerced keys as errors. New inputs require a new decision.
+
+`Document("guide", "7", "# Returns\n…", approved=True)` yields a `guide#returns` reference. Blank lines and headings separate paragraphs. Repeated headings or additional paragraphs get suffixes such as `:2`. Locations are one-based inclusive lines and zero-based half-open Python string offsets. `Passage.verify(document)` checks the quote and source digest. Use explicit `roots=("guide#returns",)` to route a known operation. Otherwise the library matches action words against headings and falls back to lexical search.
+
+## Relationships and open questions
+
+Links point from a rule to the evidence needed to interpret it. The prose reader recognizes defined terms, named sections in requirements, precedence and exception language, and local Markdown cross-references. It treats link targets as catalog identifiers, never as paths to open. Each inferred link carries a basis. Host-provided `Link(source, target, kind)` records are labeled `supplied` even if inference finds the same edge. A missing endpoint that a visible rule references raises a generic evidence gap. The absence of a private, unreferenced rule cannot be discovered by an unprivileged reader.
+
+Simple English clauses such as “when insurance is active and reason is illness” produce typed fact tests. Exact JSON types matter. Missing, null or incompatible values leave a test open. An unsatisfied conjunction excludes only that reading. Alternatives and their source text remain inspectable. Complex clauses may require human interpretation. For explicit mappings use `conditions={"guide#returns": (Test("/account/verified", True),)}`. These host tests replace parsing for that passage and are tagged separately. An applicability label describes a condition. It grants no permission.
+
+`upsert(document)` replaces the current revision and drops materialized indexes. Within one scope a revision cannot be reused for different text. To withdraw, include the expected current revision. The in-memory scope remembers lost dependencies and omits withdrawn text. Re-instantiation needs the host's authoritative latest catalog. Persist reviewed receipts, supplied links and amendment or withdrawal history in the host if reviews span processes. A fresh catalog alone cannot infer deleted text. A changed receipt still detects the lost revision.
+
+## Rendering and rechecking
+
+`Budget(limit, reserve=0)` counts the entire canonical JSON body in UTF-8 bytes, including tools, schemas, history, structured-output settings, and an appended user-role message of quoted policy data. Keep the exact return value for dispatch. Use a complete counter for any provider-specific token limit.
+
+```python
+budget = Budget(8192, reserve=512, count=count_complete_chat, unit="host-template-v3-tokens")
+```
+
+The callable receives a copy of the full payload. Count the actual model template, tools, wrappers and generation prefix. Include provider overhead in the count or reserve. A bytes cap alone gives no guarantee about a token limit. The library supports chat messages with complete assistant tool-call groups and contiguous results. It rejects unfinished, reused or orphaned calls and legacy function exchanges. Resolve any pending action in host state and provide only complete conversation turns. No history is summarized or reordered. Policy text, user text and tool output stay out of higher-authority instructions. Delimiters alone cannot prevent a model from misreading untrusted data.
+
+By default the complete approved policy wins when it fits. Use `prefer_full=False` for deployments where a scoped request has measured better outcomes. Full policy is still a fallback if the labeled excerpts are too large. A budget failure returns no request, an empty passage list and `insufficient_space`. The `required` field includes the reserve. A request may still be present for missing evidence, facts or conflicts so the host can ask for clarification. Always inspect issues.
+
+Call `scope.reconsider(previous_receipt, fresh_decision, budget)` immediately before dispatch. `Recheck.changed` lists changed components. `reconsider` is true on any change or unresolved issue. An unchanged, issue-free receipt means the evidence is consistent with that snapshot. It does not verify caller authority, signatures, scope of consent, chronology of revisions, truth of facts or model compliance. Protect the check and dispatch against concurrent changes at the host, for example with a transaction and a conditional write against current source and fact versions. The host owns idempotency.
+
+## LangGraph
+
+`EvidenceNode(resolve)` is a callable snapshot node. A trusted `resolve(key)` returns the current scope, decision and budget. Use its `evidence(key)` at the point of review and verify that the displayed receipt matches the checkpoint. The optional compiled graph pauses on a receipt and re-resolves the host key after the interrupt returns. Resume with the digest of the evidence actually shown. A boolean or mismatched resume token cannot substitute facts or consent. Check `before_dispatch(key, state["reviewed"])` again against the original receipt. On changes, collect and present a new review.
+
+The graph persists an opaque host key, digests and issues on its own channels. Keep the checkpointer private. Hashes can reveal low-entropy data by guessing. `bundle.trace()` omits quotes, binding components and input values by default. `include_text=True`, CLI inspection and generated replay files can include sensitive policy, so limit them to authorized readers. The checked-in demo uses only synthetic values.
