@@ -935,7 +935,7 @@
           q.append(source(docs[id], 1, stage === "before" || id !== revised));
           if (id === revised) {
             q.append(source(f.replacement, 2, stage === "after"));
-            item.open = true;
+            item.setAttribute("open", "");
           }
           item.append(title, q);
           return item;

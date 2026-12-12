@@ -54,7 +54,9 @@ const assert = require("node:assert/strict");
         () => document.getElementById("truth").textContent === "Deny",
       );
       assert.match(
-        await page.locator(".quote.current").textContent(),
+        await page
+          .locator('details.doc[data-doc="h7p4s"][open] .quote.current')
+          .textContent(),
         /four studio days/,
       );
       assert.equal(await page.locator(".doc").count(), 8);
