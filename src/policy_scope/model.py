@@ -219,6 +219,8 @@ class Budget:
         if not callable(self.count):
             raise TypeError("count must be a complete rendered request counter")
         _name(self.unit)
+        if self.count is utf8_bytes and self.unit != "utf8_bytes":
+            raise ValueError("the default counter measures utf8_bytes only")
         if self.count is not utf8_bytes and self.unit == "utf8_bytes":
             raise ValueError("name the unit and renderer for a custom counter")
 

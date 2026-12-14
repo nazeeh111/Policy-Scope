@@ -55,7 +55,10 @@ def review():
     stale = scope.reconsider(original.receipt, call, STANDARD)
     assert stale.reconsider and "stale_annotation" in stale.bundle.issues
     # Replace the complete reviewed mapping, including the new condition.
-    scope.replace_annotations(links=LINKS, conditions=reviewed_tests(AMENDED))
+    revision = scope.annotation_revision
+    scope.replace_annotations(
+        links=LINKS, conditions=reviewed_tests(AMENDED), expected_revision=revision
+    )
     fresh = scope.reconsider(original.receipt, call, STANDARD)
     assert fresh.reconsider and not fresh.bundle.issues
     assert all(item.origin == "supplied" for item in fresh.bundle.interpretations)

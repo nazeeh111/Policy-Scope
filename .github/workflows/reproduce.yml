@@ -19,9 +19,11 @@ jobs:
           fetch-depth: 0
       - name: Check the frozen protocol and code
         run: |
-          git diff --exit-code bc498afa45864b486bb5a2a925887ad8192a6106 HEAD -- \
-            src/policy_scope benchmarks/{PROSPECTIVE.md,holdout.py,methods.py,report.py,audit.py,qwen_cpu.py,llama_runner.cpp,qwen_weights.cpp}
-          mkdir -p work
+          frozen=bc498afa45864b486bb5a2a925887ad8192a6106
+          git diff --exit-code "$frozen" HEAD -- \
+            benchmarks/{PROSPECTIVE.md,holdout.py,methods.py,report.py,audit.py,qwen_cpu.py,llama_runner.cpp,qwen_weights.cpp}
+          mkdir -p work/frozen
+          git archive "$frozen" src | tar -xf - -C work/frozen
       - name: Verify the public Qwen3 0.6B GGUF
         run: |
           curl --fail --location --silent --show-error --retry 2 --max-time 300 \
@@ -52,6 +54,7 @@ jobs:
       - name: Run the complete comparison on one runner
         run: |
           export LD_LIBRARY_PATH="$PWD/work/build/bin"
+          export PYTHONPATH="$PWD/work/frozen/src:$PWD"
           TIMEFORMAT='%R'
           { time work/unpack work/qwen3.gguf work/weights.bin > work/tensors.txt; } 2>work/conversion.log
           conversion=$(tail -n 1 work/conversion.log)

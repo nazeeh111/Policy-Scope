@@ -250,6 +250,18 @@ def _exception_at(sentence, pos):
     return True
 
 
+def negated_relation(sentence, start):
+    """Keep a denied priority or exception as context, without ranking it."""
+    return bool(
+        re.search(
+            r"\b(?:not|no|never|cannot|\w+n['’]t|no longer)\s+"
+            r"(?:(?:a|an|the|ever|itself|automatically|necessarily|directly|take|have|be)\s+){0,3}$",
+            sentence[:start],
+            re.I,
+        )
+    )
+
+
 def _relation(sentence, pos, target):
     """Classify the local clause. A true direction means named rule → this clause."""
     previous = sentence[:pos]
@@ -263,6 +275,8 @@ def _relation(sentence, pos, target):
         # "The rider overrides this rule" and "this rule is overridden by
         # the rider" both make the named rider evidence for the current rule.
         reverse = (pos >= priority.end()) != passive
+        if negated_relation(sentence, priority.start()):
+            return "reference", reverse, "negated priority"
         return "precedence", reverse, "priority language + named rule"
     if _exception_at(sentence, pos):
         reverse = bool(
@@ -275,6 +289,9 @@ def _relation(sentence, pos, target):
         )
         if re.search(r"\bdoes not apply\b", sentence[pos:], re.I):
             reverse = True
+        marker = _EXCEPT.search(sentence)
+        if marker and negated_relation(sentence, marker.start()):
+            return "reference", reverse, "negated exception"
         return "exception", reverse, "exception language + named rule"
     if re.search(
         r"\b(?:before|prior to|prerequisite (?:to|for)|required (?:before|for))"
@@ -402,7 +419,14 @@ def infer(
                         kind, reverse, basis = relation
                         a, b = (ref, p.ref) if reverse else (p.ref, ref)
                         connect(a, b, kind, basis)
-                        if kind == "precedence" and _EXCEPT.search(sentence):
+                        if basis.startswith("negated "):
+                            connect(b, a, "reference", basis)
+                        exception = _EXCEPT.search(sentence)
+                        if (
+                            kind == "precedence"
+                            and exception
+                            and not negated_relation(sentence, exception.start())
+                        ):
                             connect(a, b, "exception", "exception language + named rule")
 
     if infer_links and expand_terms:

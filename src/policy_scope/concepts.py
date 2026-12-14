@@ -10,7 +10,7 @@ import re
 from collections import defaultdict
 
 from .model import Link, Passage
-from .prose import _form, words
+from .prose import _form, negated_relation, words
 
 _BOUNDARY = re.compile(r"(?<=[.?!;])\s+")
 _CONTENT = re.compile(r"[\w’'-]+")
@@ -164,7 +164,11 @@ def _aliases(passage: Passage):
 
 
 def _classify(sentence, target, term, default):
-    if _PRIORITY.search(sentence):
+    priority = _PRIORITY.search(sentence)
+    departure = _DEPARTURE.search(sentence)
+    if any(m and negated_relation(sentence, m.start()) for m in (priority, departure)):
+        return "reference"
+    if priority:
         return "precedence"
     if default in {"definition", "prerequisite"} and "exception" not in term:
         return default
@@ -206,7 +210,7 @@ def _priority_pairs(by_ref, links, pairs):
     for target, p in by_ref.items():
         for sentence in _BOUNDARY.split(p.text):
             match = _PRIORITY_PAIR.search(sentence)
-            if match is None:
+            if match is None or negated_relation(sentence, match.start()):
                 continue
             before = terms(sentence[: match.start()])
             after = terms(sentence[match.end() :])

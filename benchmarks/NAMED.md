@@ -1,0 +1,15 @@
+# Named clause study
+
+This is a separate capability test of a restricted policy format in 0.2. It cannot establish that free-form retrieval or a language model meets the 0.1 targets. The original four studies stay frozen, including their failures.
+
+## Question and controls
+
+Can following named clauses beat context selection at an equal byte cap when the same deterministic host reads every request? Test the default reader with no supplied links or entry against all seven baselines in the [original plan](PROTOCOL.md). Use the same decision and cost criteria, seed 7301 and 10,000 paired resamples. Re-select the strongest feasible baseline on each draw. Use twelve freshly authored synthetic policies with three cases each before and after an amendment. The language is shared across families, so the intervals describe variation within this grammar only. Fix the code, grammar, two caps, family count and scoring before collecting any scored cases. No tuning after collection. Report all outcomes.
+
+Use whole JSON requests of 1,024 bytes including 32 reserved bytes as primary and 8,192 including 32 as a full-context control. Each method gets the same action, facts, question and corpus in SHA-256 order of opaque IDs. Action names mirror their governing heading, a favorable routing assumption. Include a disconnected, an inferred and a supplied diagnostic with the same root. Only the supplied diagnostic gets the annotated chain. The reader sees only the request, never IDs of required documents, annotation records, the target or a method name. It reads both full and excerpt renderings. Record unsupported decisions, mean and joint evidence recall, typed link agreement, latency, every deferral and separate setup, update and per-read elapsed cost. No retries, conversion or model costs. Use seconds per correct definitive answer and exclude appropriate asks from the numerator.
+
+## Restricted language
+
+The root gives an ordinary default and a named exception. The exception states an equality condition and a named prerequisite. Each prerequisite has its own equality and may require a further clause. Only these forms are interpreted. All tests must hold to reverse the default. Missing a clause, ambiguity, or a cycle requires a review. A known false condition defeats the exception. An open condition with no known false condition calls for the missing fact. The grading key must be supplied independently by the author.
+
+The first sentence of a root is “The default is approval.” or “The default is refusal.” The next is “Consult TITLE for the exception.” An exception begins “The exception applies when FIELD is VALUE.” A prerequisite begins “This condition holds when FIELD is VALUE.” A dependency is expressed as “It requires TITLE.” Titles are plain words separated by spaces. Facts are lowercase identifiers and single-word string values. Each document has one heading and one paragraph. This small reader is a benchmark fixture. A production host owns authorization, source approvals, confirmation and dispatch.

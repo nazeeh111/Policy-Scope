@@ -25,6 +25,8 @@ def viewer(trace: dict) -> str:
 
 def inspect_file(path: Path, previous: Path | None = None, include_request: bool = False) -> dict:
     payload = loads(path.read_bytes())
+    if type(payload) is not dict:
+        raise TypeError("expected a decision input object")
     docs = [Document(**doc) for doc in payload["documents"]]
     links = [Link(**link) for link in payload.get("links", [])]
     groups = payload.get("conditions", {})

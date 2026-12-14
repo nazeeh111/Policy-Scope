@@ -148,7 +148,8 @@ class PolicyScope:
         self._views = {}
         self._losses = {}
         self._observed = {}
-        self._stale = {}
+        self._stale = defaultdict(set)
+        self._annotation_gaps = set()
         self._links = ()
         self._conditions = {}
         if type(prefer_full) is not bool or type(infer_links) is not bool:
@@ -197,8 +198,33 @@ class PolicyScope:
             )
         return self._views[grants]
 
+    @property
+    def annotation_revision(self) -> str:
+        """Host-only snapshot for comparing the complete catalog at review time.
+
+        This digest covers other audiences too. Never expose it as a user receipt.
+        """
+        with self._lock:
+            return fingerprint(
+                [
+                    [
+                        d.id,
+                        d.revision,
+                        d.digest,
+                        sorted(d.requires),
+                        d.approved,
+                        self._activations[(d.id, d.revision)],
+                    ]
+                    for d in sorted(self._docs.values(), key=lambda d: d.id)
+                ]
+            )
+
     def replace_annotations(
-        self, *, links: Iterable[Link] = (), conditions: dict[str, tuple[Test, ...]] | None = None
+        self,
+        *,
+        links: Iterable[Link] = (),
+        conditions: dict[str, tuple[Test, ...]] | None = None,
+        expected_revision: str | None = None,
     ) -> None:
         """Atomically replace the host annotations for this exact catalog.
 
@@ -225,8 +251,13 @@ class PolicyScope:
                     raise ValueError("tests must name an approved passage")
                 if any(edge.source not in approved_refs for edge in edges):
                     raise ValueError("links must start at an approved passage")
+            # Check after materializing host iterables. They can reenter upsert
+            # under this thread's RLock while the new mapping is being built.
+            if expected_revision is not None and expected_revision != self.annotation_revision:
+                raise ValueError("reviewed catalog changed")
             self._links, self._conditions = edges, groups
             self._stale.clear()
+            self._annotation_gaps.clear()
             self._views.clear()
 
     def _remember_loss(self, doc: Document) -> None:
@@ -242,7 +273,7 @@ class PolicyScope:
             if origin in refs:
                 continue
             for edge in edges:
-                if edge.target in refs:
+                if edge.origin == "inferred" and edge.target in refs:
                     self._losses[(origin, edge.target, edge.kind)] = (
                         doc.requires | self._docs[index.passages[origin].document].requires
                     )
@@ -265,11 +296,15 @@ class PolicyScope:
         for ref in tuple(self._conditions):
             if ref.startswith(prefix):
                 del self._conditions[ref]
-                self._stale[ref] = doc.requires
+                self._stale[ref].add(doc.requires)
         valid = []
         for edge in self._links:
             if edge.source.startswith(prefix) or edge.target.startswith(prefix):
-                self._stale[edge.source] = doc.requires
+                self._stale[edge.source].add(doc.requires)
+                if edge.target.startswith(prefix) and not edge.source.startswith(prefix):
+                    # The visible referring rule already exposed a generic gap
+                    # to callers without the old target. Keep the gap for them.
+                    self._annotation_gaps.add(edge.source)
             else:
                 valid.append(edge)
         self._links = tuple(valid)
@@ -348,9 +383,16 @@ class PolicyScope:
             )
         refs, links, gap = _closure(index, roots)
         states, missing, issues = _interpret(index, refs, data["facts"], self._conditions)
-        if not refs or gap or withdrawn.intersection(refs):
+        if (
+            not refs
+            or gap
+            or withdrawn.intersection(refs)
+            or self._annotation_gaps.intersection(refs)
+        ):
             issues.add("missing_evidence")
-        if any(ref in self._stale and self._stale[ref] <= decision.caller.grants for ref in refs):
+        if any(
+            grants <= decision.caller.grants for ref in refs for grants in self._stale.get(ref, ())
+        ):
             issues.add("stale_annotation")
         if _conflicting(index, refs, links, states):
             issues.add("conflicting_evidence")
