@@ -397,6 +397,9 @@ def infer(
 
             for sentence in re.split(r"(?<=[.?!;])\s+", p.text):
                 mentioned = sorted(set(_phrases(sentence, lexicon)))
+                at_position = defaultdict(set)
+                for ref, _, pos in mentioned:
+                    at_position[pos].add(ref)
                 for named in _NAMED_REFERENCE.finditer(sentence):
                     if not any(
                         named.start("title") <= pos < named.end("title") for _, _, pos in mentioned
@@ -420,7 +423,13 @@ def infer(
                         a, b = (ref, p.ref) if reverse else (p.ref, ref)
                         connect(a, b, kind, basis)
                         if basis.startswith("negated "):
-                            connect(b, a, "reference", basis)
+                            # A denied override does not make all sections with
+                            # the same title depend on one another. Keep the
+                            # original direction and surface the ambiguous name.
+                            if len(at_position[pos]) == 1:
+                                connect(b, a, "reference", basis)
+                            else:
+                                gaps.add(p.ref)
                         exception = _EXCEPT.search(sentence)
                         if (
                             kind == "precedence"

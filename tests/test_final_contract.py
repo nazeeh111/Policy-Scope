@@ -114,3 +114,24 @@ def test_annotation_review_is_bound_across_restarts_and_reentrant_edits():
 def test_cli_cannot_describe_default_byte_measurement_as_tokens():
     with pytest.raises(ValueError, match="default counter"):
         Budget(100, unit="tokens")
+
+
+def test_denied_override_does_not_connect_sibling_documents():
+    docs = [
+        Document(
+            "base",
+            "1",
+            "# Refund terms\nThis policy does not override Limits. Refunds are allowed.",
+            True,
+        )
+    ]
+    docs.extend(
+        Document(f"other{i}", "1", f"# Limits\nCategory {i} has a ceiling.", True)
+        for i in range(16)
+    )
+    scope = PolicyScope(docs, prefer_full=False)
+    d = Decision("refund", {}, caller=Caller("public"), roots=("other0#limits",))
+    b = scope.decide(d, Budget(900))
+    assert {p.document for p in b.passages} == {"other0", "base"}
+    assert all(e.kind == "reference" for e in b.links)
+    assert "missing_evidence" in b.issues
