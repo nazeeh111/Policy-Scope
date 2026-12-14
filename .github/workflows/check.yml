@@ -61,6 +61,13 @@ jobs:
             exit 1
           }
           cat work/host.json
+      - name: Calibrate banking rewards with scripted participants
+        run: |
+          python -B -m benchmarks.tau_simulation work/tau work/controls.json >work/simulator.log 2>&1 || {
+            grep '^CONTROL_FAILURE ' work/simulator.log || true
+            exit 1
+          }
+          cat work/controls.json
   viewer:
     runs-on: ubuntu-latest
     timeout-minutes: 10
