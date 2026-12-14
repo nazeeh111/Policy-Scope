@@ -35,7 +35,9 @@ class Script:
             if role != "user":
                 raise ValueError("unexpected opening speaker")
             self.started = True
-            return self.query
+            # Scenario instructions sometimes describe the simulator's
+            # termination tokens. Quoting them verbatim ends the first turn.
+            return self.query.replace("###", "＃＃＃")
         if self.index == len(self.actions):
             return None if role == "user" else "End of review."
         item = self.actions[self.index]
@@ -160,6 +162,13 @@ def simulation(task, actions, scope, settings, inspect):
         validate_communication=True,
     ).run()
     if script.index != len(actions) or sim.termination_reason.value != "user_stop":
+        print(
+            "CONTROL_FAILURE",
+            sim.termination_reason.value,
+            script.index,
+            len(actions),
+            file=sys.__stderr__,
+        )
         raise ValueError("incomplete script")
     exchanges = [m for m in sim.messages if isinstance(m, ToolMessage)]
     if len(exchanges) != (0 if inspect else len(actions)):
