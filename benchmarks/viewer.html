@@ -700,11 +700,14 @@
           row.docs.includes(k),
         ).length;
         const outcome = row.answer;
-        const title = outcome
-          ? labels[outcome]
-          : row.mode === "none"
-            ? "No request"
-            : "Retrieval only";
+        const title =
+          outcome === "defer" && row.mode !== "none"
+            ? "Needs review"
+            : outcome
+              ? labels[outcome]
+              : row.mode === "none"
+                ? "No request"
+                : "Retrieval only";
         const cls =
           outcome === "defer" || !outcome
             ? ""
@@ -793,7 +796,7 @@
         const stage = revision === "after" ? "after" : "before";
         const size = Object.hasOwn(group.caps, cap)
           ? cap
-          : data.modeled
+          : data.modeled || study === "named"
             ? group.primary
             : "1536";
         const has = (m) => Object.hasOwn(group.caps[size].totals, m);
@@ -876,9 +879,11 @@
         $("truth").textContent = labels[c[stage]];
         $("change").textContent = "Changed policy · " + head(f.replacement);
         $("explain").textContent =
-          (block.tokens
-            ? "Qwen3 0.6B chose one of three answers. "
-            : "These byte trials measure retrieval only. ") +
+          (study === "named"
+            ? "A fixed reader follows explicit clauses. Missing text requires review. "
+            : block.tokens
+              ? "Qwen3 0.6B chose one of three answers. "
+              : "These byte trials measure retrieval only. ") +
           "Open a passage to read the original text. Numbers indicate request order.";
         $("reserve").textContent =
           "The cap reserves " +

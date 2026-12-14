@@ -1,0 +1,36 @@
+{
+  "agent_reward": null,
+  "budget": 65536,
+  "corpus_sha256": "724aaa82c1aa78c71daf1d405091cf32e9989462dfacfc8906639988ab47ec09",
+  "hold": {
+    "action_graded": 9,
+    "action_passed": 0,
+    "db_graded": 87,
+    "db_passed": 0,
+    "flagged_rendered": 48,
+    "no_request": 43,
+    "rendered": 54,
+    "reviewed": 97,
+    "simulated": 97,
+    "tool_errors": 0,
+    "tool_results": 0,
+    "ungraded_judge_required": 1
+  },
+  "mode": "scripted_controls",
+  "reference": {
+    "action_graded": 9,
+    "action_passed": 9,
+    "db_graded": 87,
+    "db_passed": 87,
+    "flagged_rendered": 348,
+    "no_request": 449,
+    "rendered": 404,
+    "reviewed": 853,
+    "simulated": 97,
+    "tool_errors": 0,
+    "tool_results": 955,
+    "ungraded_judge_required": 1
+  },
+  "reserve": 256,
+  "revision": "d92229001ad574251e4696545abcae1e74c3edaf"
+}

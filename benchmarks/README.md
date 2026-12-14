@@ -1,5 +1,9 @@
 # Evaluating the policy evidence
 
+[0.2 named clauses and simulator controls](FOLLOWUP.md) · [Restricted-language protocol](NAMED.md)
+
+The four original Qwen3 studies below belong to 0.1.0. Their inputs, labels, scores and limitations are preserved. The separate 0.2 experiment uses a deterministic reader and a new restricted format.
+
 [Read the measured results](RESULTS.md) · [Scores and trial records](results) · [Original plan](PROTOCOL.md)
 
 The studies separate three questions. Did retrieval find the decisive evidence? Did a reader choose the correct outcome? What did a correct completion cost, including attempts that failed? Only synthetic cases have decision labels. The banking data is evaluated for evidence coverage.
@@ -14,6 +18,8 @@ From a checkout with Python 3.12, use a fresh virtual environment. The analysis 
 python -m pip install . pytest -r benchmarks/requirements.txt
 python -m pytest -q tests/test_report.py tests/test_validation.py tests/test_labels.py tests/test_public_records.py
 python -m benchmarks.audit
+python -m benchmarks.named --check
+python -m benchmarks.followup --check
 python -m benchmarks.lifecycle --check
 python -m benchmarks.viewer --check
 python -m benchmarks.tables --check

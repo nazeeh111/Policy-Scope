@@ -109,6 +109,19 @@ const assert = require("node:assert/strict");
       );
       await select("scenario", "2");
       await noOverflow();
+      await select("study", "named");
+      await page.waitForFunction(() =>
+        document.getElementById("explain").textContent.includes("fixed reader"),
+      );
+      assert.equal(await page.locator("#cap").inputValue(), "1024");
+      assert.equal(await page.locator(".doc").count(), 10);
+      await select("cap", "8192");
+      await page.waitForFunction(() =>
+        document
+          .getElementById("result-b")
+          .textContent.includes("bytes in · full"),
+      );
+      await noOverflow();
       await page.goto(url + "#prospective/0/0/after/0/scope/native");
       await page.waitForFunction(() =>
         document.getElementById("question").textContent.includes("reactivate"),

@@ -2,9 +2,15 @@
 
 **Which policy applies to the call the agent is about to make?** Policy Scope finds the passages behind an action, fits them into a chat request and checks the evidence again after a pause. The host controls access, authorization and dispatch.
 
-[Download the airline viewer](https://github.com/nazeeh111/Policy-Scope/releases/download/v0.1.0/airline.html) · [Compare the experiments](https://github.com/nazeeh111/Policy-Scope/releases/download/v0.1.0/decisions.html) · [Results](benchmarks/RESULTS.md) · [Evidence contract](docs/contract.md)
+[Download the airline viewer](https://github.com/nazeeh111/Policy-Scope/releases/download/v0.2.0/airline.html) · [Compare the experiments](https://github.com/nazeeh111/Policy-Scope/releases/download/v0.2.0/decisions.html) · [Results](benchmarks/RESULTS.md) · [Evidence contract](docs/contract.md)
 
-**Experimental release.** On the [separate Linux run](benchmarks/RESULTS.md#timing-on-a-separate-linux-runner) at 384 tokens, native context, the default reader and optional term expansion each completed 7 of 48 decisions correctly. They produced 16, 18 and 20 violations respectively. The optional reader used less time per correct answer, but missed the safety margin. At 2,048 tokens all 48 scoped prompts matched the full native inputs. Use reviewed links for consequential exceptions.
+**What changed in 0.2.0**
+
+An edit to a restricted exception keeps the public evidence gap intact. Reviewed remaps can retire a renamed target. A negated override preserves both readings. Hosts can now reject annotation updates based on an obsolete catalog.
+
+**When rules name their dependencies**, the deterministic reader completed 53 of 72 cases correctly at 1,024 bytes. It asked for the missing facts in the remaining 19 cases and made no wrong decisions. Native context completed 10 at that cap. A simple title lookup added after the experiment tied Policy Scope, and native context also tied it at 8,192 bytes. See the [new study and banking controls](benchmarks/FOLLOWUP.md).
+
+**Free-form evidence.** On the [separate Linux run](benchmarks/RESULTS.md#timing-on-a-separate-linux-runner) at 384 tokens, native context, the default reader and optional term expansion each completed 7 of 48 decisions correctly. They produced 16, 18 and 20 violations respectively. The optional reader used less time per correct answer, but missed the safety margin. At 2,048 tokens all 48 scoped prompts matched the full native inputs. Use reviewed links for consequential exceptions.
 
 ## A cancellation during review
 
@@ -22,10 +28,10 @@ A passenger wants to cancel a Saver ticket six days after purchase. The fare rul
 
 ## Run the example
 
-Use Python 3.11 or newer in a virtual environment. The [0.1.0 release](https://github.com/nazeeh111/Policy-Scope/releases/tag/v0.1.0) includes a wheel with no core runtime dependencies.
+Use Python 3.11 or newer in a virtual environment. The [0.2.0 release](https://github.com/nazeeh111/Policy-Scope/releases/tag/v0.2.0) includes a wheel with no core runtime dependencies.
 
 ```sh
-python -m pip install https://github.com/nazeeh111/Policy-Scope/releases/download/v0.1.0/policy_scope-0.1.0-py3-none-any.whl
+python -m pip install https://github.com/nazeeh111/Policy-Scope/releases/download/v0.2.0/policy_scope-0.2.0-py3-none-any.whl
 policy-scope replay --json replay.json --html replay.html
 policy-scope verify replay.json
 ```

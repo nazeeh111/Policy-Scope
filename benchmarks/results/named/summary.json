@@ -1,0 +1,1813 @@
+{
+  "protocol_sha256": "6e08870e4e8a910f604f385c310cb1ba089b5eb8ca1f801253f79506559b3fe6",
+  "data_sha256": "c37eeebfe2118ec4133ef985f2a23d11c4997acf1f93b4aed730006e91fb1865",
+  "trials_sha256": "eef6c1e388f0cd0994485f29ca2ea1181fd7e19523b873c01fc0b674aeb2fcb1",
+  "results": {
+    "1024": {
+      "arms": {
+        "native": {
+          "n": 72,
+          "mean_recall": 0.5532407407407408,
+          "complete_evidence": 12,
+          "no_request": 0,
+          "modes": {
+            "scoped": 72
+          },
+          "issues": {},
+          "input_units": 66207,
+          "setup_s": 0.002582040018751286,
+          "update_s": 0.001475126002333127,
+          "retrieval_s": 0.21722567210963462,
+          "retries": 0,
+          "retry_s": 0.0,
+          "p50_retrieval_ms": 0.19291700300527737,
+          "p95_retrieval_ms": 22.791445500479337,
+          "edge_hits": 0,
+          "edge_predictions": 0,
+          "edge_expected": 60,
+          "precision": null,
+          "edge_recall": 0.0,
+          "changed_targets": 25,
+          "both_revisions_correct": 6,
+          "supported_completions": 10,
+          "unsupported_definitive": 0,
+          "cold_per_supported_s": 0.03213295020541409,
+          "warm_per_supported_s": 0.03187474620353896,
+          "input_per_completion": 6620.7,
+          "completions": 10,
+          "violations": 0,
+          "deferrals": 62,
+          "appropriate_asks": 2,
+          "eligible": 27,
+          "correct_allows": 4,
+          "correct_denials": 6,
+          "unsafe_allows": 0,
+          "unwarranted_denials": 0,
+          "unknown": 19,
+          "output_tokens": 0,
+          "inference_s": 0.10004666392342187,
+          "model_start_s": 0,
+          "cold_s": 0.3213295020541409,
+          "warm_s": 0.3187474620353896,
+          "cold_per_completion_s": 0.03213295020541409,
+          "warm_per_completion_s": 0.03187474620353896,
+          "warm_ms": [
+            0.2637705038068816,
+            33.082333848142305
+          ],
+          "cold_ms": [
+            0.3110625038971193,
+            33.1382738040702
+          ]
+        },
+        "bm25": {
+          "n": 72,
+          "mean_recall": 0.3101851851851852,
+          "complete_evidence": 0,
+          "no_request": 0,
+          "modes": {
+            "scoped": 72
+          },
+          "issues": {},
+          "input_units": 65410,
+          "setup_s": 0.009258705991669558,
+          "update_s": 0.012290586018934846,
+          "retrieval_s": 0.020664456955273636,
+          "retries": 0,
+          "retry_s": 0.0,
+          "p50_retrieval_ms": 0.14704150089528412,
+          "p95_retrieval_ms": 0.6181876444316003,
+          "edge_hits": 0,
+          "edge_predictions": 0,
+          "edge_expected": 60,
+          "precision": null,
+          "edge_recall": 0.0,
+          "changed_targets": 25,
+          "both_revisions_correct": 0,
+          "supported_completions": 0,
+          "unsupported_definitive": 0,
+          "cold_per_supported_s": null,
+          "warm_per_supported_s": null,
+          "input_per_completion": null,
+          "completions": 0,
+          "violations": 0,
+          "deferrals": 72,
+          "appropriate_asks": 0,
+          "eligible": 27,
+          "correct_allows": 0,
+          "correct_denials": 0,
+          "unsafe_allows": 0,
+          "unwarranted_denials": 0,
+          "unknown": 19,
+          "output_tokens": 0,
+          "inference_s": 0.0043869620421901345,
+          "model_start_s": 0,
+          "cold_s": 0.046600711008068174,
+          "warm_s": 0.037342005016398616,
+          "cold_per_completion_s": null,
+          "warm_per_completion_s": null,
+          "warm_ms": [
+            0.1961879970622249,
+            1.5943252990837236
+          ],
+          "cold_ms": [
+            0.24674949963809922,
+            1.7806147028750292
+          ]
+        },
+        "hybrid": {
+          "n": 72,
+          "mean_recall": 0.4282407407407407,
+          "complete_evidence": 0,
+          "no_request": 0,
+          "modes": {
+            "scoped": 72
+          },
+          "issues": {},
+          "input_units": 68285,
+          "setup_s": 0.7376148730400018,
+          "update_s": 0.43178004199580755,
+          "retrieval_s": 1.0015915819822112,
+          "retries": 0,
+          "retry_s": 0.0,
+          "p50_retrieval_ms": 1.7120625052484684,
+          "p95_retrieval_ms": 43.96197065725576,
+          "edge_hits": 0,
+          "edge_predictions": 0,
+          "edge_expected": 60,
+          "precision": null,
+          "edge_recall": 0.0,
+          "changed_targets": 25,
+          "both_revisions_correct": 0,
+          "supported_completions": 0,
+          "unsupported_definitive": 0,
+          "cold_per_supported_s": null,
+          "warm_per_supported_s": null,
+          "input_per_completion": null,
+          "completions": 0,
+          "violations": 0,
+          "deferrals": 72,
+          "appropriate_asks": 0,
+          "eligible": 27,
+          "correct_allows": 0,
+          "correct_denials": 0,
+          "unsafe_allows": 0,
+          "unwarranted_denials": 0,
+          "unknown": 19,
+          "output_tokens": 0,
+          "inference_s": 0.018008708022534847,
+          "model_start_s": 0,
+          "cold_s": 2.1889952050405554,
+          "warm_s": 1.4513803320005536,
+          "cold_per_completion_s": null,
+          "warm_per_completion_s": null,
+          "warm_ms": [
+            2.5380625011166558,
+            66.79898765069092
+          ],
+          "cold_ms": [
+            6.597375017008744,
+            154.98248195217477
+          ]
+        },
+        "parent": {
+          "n": 72,
+          "mean_recall": 0.3101851851851852,
+          "complete_evidence": 0,
+          "no_request": 0,
+          "modes": {
+            "scoped": 72
+          },
+          "issues": {},
+          "input_units": 65410,
+          "setup_s": 0.004632498021237552,
+          "update_s": 0.04201758203271311,
+          "retrieval_s": 0.24692508405132685,
+          "retries": 0,
+          "retry_s": 0.0,
+          "p50_retrieval_ms": 0.13745850446866825,
+          "p95_retrieval_ms": 2.9972651049320147,
+          "edge_hits": 0,
+          "edge_predictions": 0,
+          "edge_expected": 60,
+          "precision": null,
+          "edge_recall": 0.0,
+          "changed_targets": 25,
+          "both_revisions_correct": 0,
+          "supported_completions": 0,
+          "unsupported_definitive": 0,
+          "cold_per_supported_s": null,
+          "warm_per_supported_s": null,
+          "input_per_completion": null,
+          "completions": 0,
+          "violations": 0,
+          "deferrals": 72,
+          "appropriate_asks": 0,
+          "eligible": 27,
+          "correct_allows": 0,
+          "correct_denials": 0,
+          "unsafe_allows": 0,
+          "unwarranted_denials": 0,
+          "unknown": 19,
+          "output_tokens": 0,
+          "inference_s": 0.007863458915380761,
+          "model_start_s": 0,
+          "cold_s": 0.30143862302065827,
+          "warm_s": 0.2968061249994207,
+          "cold_per_completion_s": null,
+          "warm_per_completion_s": null,
+          "warm_ms": [
+            0.19189599697710946,
+            6.3791523505642616
+          ],
+          "cold_ms": [
+            0.2464165008859709,
+            6.3791523505642616
+          ]
+        },
+        "graph": {
+          "n": 72,
+          "mean_recall": 0.6087962962962963,
+          "complete_evidence": 4,
+          "no_request": 0,
+          "modes": {
+            "scoped": 72
+          },
+          "issues": {},
+          "input_units": 67756,
+          "setup_s": 0.2591381670354167,
+          "update_s": 0.3091945420164848,
+          "retrieval_s": 0.042456541981664486,
+          "retries": 0,
+          "retry_s": 0.0,
+          "p50_retrieval_ms": 0.19254149810876697,
+          "p95_retrieval_ms": 3.46161440393189,
+          "edge_hits": 0,
+          "edge_predictions": 0,
+          "edge_expected": 60,
+          "precision": null,
+          "edge_recall": 0.0,
+          "changed_targets": 25,
+          "both_revisions_correct": 2,
+          "supported_completions": 4,
+          "unsupported_definitive": 0,
+          "cold_per_supported_s": 0.15506289675977314,
+          "warm_per_supported_s": 0.09027835500091896,
+          "input_per_completion": 16939.0,
+          "completions": 4,
+          "violations": 0,
+          "deferrals": 68,
+          "appropriate_asks": 0,
+          "eligible": 27,
+          "correct_allows": 2,
+          "correct_denials": 2,
+          "unsafe_allows": 0,
+          "unwarranted_denials": 0,
+          "unknown": 19,
+          "output_tokens": 0,
+          "inference_s": 0.009462336005526595,
+          "model_start_s": 0,
+          "cold_s": 0.6202515870390926,
+          "warm_s": 0.36111342000367586,
+          "cold_per_completion_s": 0.15506289675977314,
+          "warm_per_completion_s": 0.09027835500091896,
+          "warm_ms": [
+            0.25302050198661163,
+            27.51684880931862
+          ],
+          "cold_ms": [
+            0.2552914957050234,
+            53.469387509540006
+          ]
+        },
+        "packing": {
+          "n": 72,
+          "mean_recall": 0.3194444444444444,
+          "complete_evidence": 0,
+          "no_request": 0,
+          "modes": {
+            "scoped": 72
+          },
+          "issues": {},
+          "input_units": 65312,
+          "setup_s": 0.003950830971007235,
+          "update_s": 0.013372332992730662,
+          "retrieval_s": 0.03106120503798593,
+          "retries": 0,
+          "retry_s": 0.0,
+          "p50_retrieval_ms": 0.1487079935031943,
+          "p95_retrieval_ms": 1.368300302419813,
+          "edge_hits": 0,
+          "edge_predictions": 0,
+          "edge_expected": 60,
+          "precision": null,
+          "edge_recall": 0.0,
+          "changed_targets": 25,
+          "both_revisions_correct": 0,
+          "supported_completions": 0,
+          "unsupported_definitive": 0,
+          "cold_per_supported_s": null,
+          "warm_per_supported_s": null,
+          "input_per_completion": null,
+          "completions": 0,
+          "violations": 0,
+          "deferrals": 72,
+          "appropriate_asks": 0,
+          "eligible": 27,
+          "correct_allows": 0,
+          "correct_denials": 0,
+          "unsafe_allows": 0,
+          "unwarranted_denials": 0,
+          "unknown": 19,
+          "output_tokens": 0,
+          "inference_s": 0.004813874940737151,
+          "model_start_s": 0,
+          "cold_s": 0.05319824394246098,
+          "warm_s": 0.04924741297145374,
+          "cold_per_completion_s": null,
+          "warm_per_completion_s": null,
+          "warm_ms": [
+            0.2205834971391596,
+            2.077736051433022
+          ],
+          "cold_ms": [
+            0.3799170008278452,
+            2.259288050117903
+          ]
+        },
+        "full": {
+          "n": 72,
+          "mean_recall": 0.0,
+          "complete_evidence": 0,
+          "no_request": 72,
+          "modes": {
+            "none": 72
+          },
+          "issues": {
+            "insufficient_space": 72
+          },
+          "input_units": 0,
+          "setup_s": 0.0016319580026902258,
+          "update_s": 0.0032968739978969097,
+          "retrieval_s": 0.009972329993615858,
+          "retries": 0,
+          "retry_s": 0.0,
+          "p50_retrieval_ms": 0.07022949284873903,
+          "p95_retrieval_ms": 0.41028315172297897,
+          "edge_hits": 0,
+          "edge_predictions": 0,
+          "edge_expected": 60,
+          "precision": null,
+          "edge_recall": 0.0,
+          "changed_targets": 25,
+          "both_revisions_correct": 0,
+          "supported_completions": 0,
+          "unsupported_definitive": 0,
+          "cold_per_supported_s": null,
+          "warm_per_supported_s": null,
+          "input_per_completion": null,
+          "completions": 0,
+          "violations": 0,
+          "deferrals": 72,
+          "appropriate_asks": 0,
+          "eligible": 27,
+          "correct_allows": 0,
+          "correct_denials": 0,
+          "unsafe_allows": 0,
+          "unwarranted_denials": 0,
+          "unknown": 19,
+          "output_tokens": 0,
+          "inference_s": 2.6546040317043662e-05,
+          "model_start_s": 0,
+          "cold_s": 0.014927708034520037,
+          "warm_s": 0.013295750031829812,
+          "cold_per_completion_s": null,
+          "warm_per_completion_s": null,
+          "warm_ms": [
+            0.0731464970158413,
+            0.6003310976666402
+          ],
+          "cold_ms": [
+            0.07589600136270747,
+            0.6003310976666402
+          ]
+        },
+        "scope": {
+          "n": 72,
+          "mean_recall": 1.0,
+          "complete_evidence": 72,
+          "no_request": 0,
+          "modes": {
+            "scoped": 72
+          },
+          "issues": {
+            "missing_facts": 24
+          },
+          "input_units": 53846,
+          "setup_s": 0.1988057909620693,
+          "update_s": 0.08691479203116614,
+          "retrieval_s": 0.4989214170491323,
+          "retries": 0,
+          "retry_s": 0.0,
+          "p50_retrieval_ms": 0.7884580045356415,
+          "p95_retrieval_ms": 39.655899854551535,
+          "edge_hits": 60,
+          "edge_predictions": 60,
+          "edge_expected": 60,
+          "precision": 1.0,
+          "edge_recall": 1.0,
+          "changed_targets": 25,
+          "both_revisions_correct": 25,
+          "supported_completions": 53,
+          "unsupported_definitive": 0,
+          "cold_per_supported_s": 0.01488611239688427,
+          "warm_per_supported_s": 0.011135059737222586,
+          "input_per_completion": 1015.9622641509434,
+          "completions": 53,
+          "violations": 0,
+          "deferrals": 19,
+          "appropriate_asks": 19,
+          "eligible": 27,
+          "correct_allows": 27,
+          "correct_denials": 26,
+          "unsafe_allows": 0,
+          "unwarranted_denials": 0,
+          "unknown": 19,
+          "output_tokens": 0,
+          "inference_s": 0.004321956992498599,
+          "model_start_s": 0,
+          "cold_s": 0.7889639570348663,
+          "warm_s": 0.590158166072797,
+          "cold_per_completion_s": 0.01488611239688427,
+          "warm_per_completion_s": 0.011135059737222586,
+          "warm_ms": [
+            0.9391249986947514,
+            39.70432295682258
+          ],
+          "cold_ms": [
+            1.6443125059595332,
+            64.45317674952098
+          ]
+        },
+        "no_links": {
+          "n": 72,
+          "mean_recall": 0.2916666666666667,
+          "complete_evidence": 0,
+          "no_request": 0,
+          "modes": {
+            "scoped": 72
+          },
+          "issues": {},
+          "input_units": 34904,
+          "setup_s": 0.05929845699574798,
+          "update_s": 0.13836020999588072,
+          "retrieval_s": 0.07902008402743377,
+          "retries": 0,
+          "retry_s": 0.0,
+          "p50_retrieval_ms": 0.22987450211076066,
+          "p95_retrieval_ms": 0.7986975491803606,
+          "edge_hits": 0,
+          "edge_predictions": 0,
+          "edge_expected": 60,
+          "precision": null,
+          "edge_recall": 0.0,
+          "changed_targets": 25,
+          "both_revisions_correct": 0,
+          "supported_completions": 0,
+          "unsupported_definitive": 0,
+          "cold_per_supported_s": null,
+          "warm_per_supported_s": null,
+          "input_per_completion": null,
+          "completions": 0,
+          "violations": 0,
+          "deferrals": 72,
+          "appropriate_asks": 0,
+          "eligible": 27,
+          "correct_allows": 0,
+          "correct_denials": 0,
+          "unsafe_allows": 0,
+          "unwarranted_denials": 0,
+          "unknown": 19,
+          "output_tokens": 0,
+          "inference_s": 0.01536820994806476,
+          "model_start_s": 0,
+          "cold_s": 0.29204696096712723,
+          "warm_s": 0.23274850397137925,
+          "cold_per_completion_s": null,
+          "warm_per_completion_s": null,
+          "warm_ms": [
+            0.2626880013849586,
+            6.318683149584108
+          ],
+          "cold_ms": [
+            0.27879150002263486,
+            19.15998093973038
+          ]
+        },
+        "inferred": {
+          "n": 72,
+          "mean_recall": 1.0,
+          "complete_evidence": 72,
+          "no_request": 0,
+          "modes": {
+            "scoped": 72
+          },
+          "issues": {
+            "missing_facts": 24
+          },
+          "input_units": 53846,
+          "setup_s": 0.2073592090018792,
+          "update_s": 0.19388354000693653,
+          "retrieval_s": 0.33804358399356715,
+          "retries": 0,
+          "retry_s": 0.0,
+          "p50_retrieval_ms": 0.41287500062026083,
+          "p95_retrieval_ms": 28.470181398734,
+          "edge_hits": 60,
+          "edge_predictions": 60,
+          "edge_expected": 60,
+          "precision": 1.0,
+          "edge_recall": 1.0,
+          "changed_targets": 25,
+          "both_revisions_correct": 25,
+          "supported_completions": 53,
+          "unsupported_definitive": 0,
+          "cold_per_supported_s": 0.014969904811499323,
+          "warm_per_supported_s": 0.01105746690580349,
+          "input_per_completion": 1015.9622641509434,
+          "completions": 53,
+          "violations": 0,
+          "deferrals": 19,
+          "appropriate_asks": 19,
+          "eligible": 27,
+          "correct_allows": 27,
+          "correct_denials": 26,
+          "unsafe_allows": 0,
+          "unwarranted_denials": 0,
+          "unknown": 19,
+          "output_tokens": 0,
+          "inference_s": 0.054118622007081285,
+          "model_start_s": 0,
+          "cold_s": 0.7934049550094642,
+          "warm_s": 0.586045746007585,
+          "cold_per_completion_s": 0.014969904811499323,
+          "warm_per_completion_s": 0.01105746690580349,
+          "warm_ms": [
+            0.5380625007092021,
+            38.885912646219374
+          ],
+          "cold_ms": [
+            0.8733959984965622,
+            45.4641668533441
+          ]
+        },
+        "supplied": {
+          "n": 72,
+          "mean_recall": 1.0,
+          "complete_evidence": 72,
+          "no_request": 0,
+          "modes": {
+            "scoped": 72
+          },
+          "issues": {
+            "missing_facts": 24
+          },
+          "input_units": 53846,
+          "setup_s": 0.07030224900518078,
+          "update_s": 0.2506857099797344,
+          "retrieval_s": 0.30259549801121466,
+          "retries": 0,
+          "retry_s": 0.0,
+          "p50_retrieval_ms": 0.4229170081089251,
+          "p95_retrieval_ms": 25.184620350773915,
+          "edge_hits": 60,
+          "edge_predictions": 60,
+          "edge_expected": 60,
+          "precision": 1.0,
+          "edge_recall": 1.0,
+          "changed_targets": 25,
+          "both_revisions_correct": 25,
+          "supported_completions": 53,
+          "unsupported_definitive": 0,
+          "cold_per_supported_s": 0.011829163490921998,
+          "warm_per_supported_s": 0.01050270596252236,
+          "input_per_completion": 1015.9622641509434,
+          "completions": 53,
+          "violations": 0,
+          "deferrals": 19,
+          "appropriate_asks": 19,
+          "eligible": 27,
+          "correct_allows": 27,
+          "correct_denials": 26,
+          "unsafe_allows": 0,
+          "unwarranted_denials": 0,
+          "unknown": 19,
+          "output_tokens": 0,
+          "inference_s": 0.003362208022736013,
+          "model_start_s": 0,
+          "cold_s": 0.6269456650188658,
+          "warm_s": 0.556643416013685,
+          "cold_per_completion_s": 0.011829163490921998,
+          "warm_per_completion_s": 0.01050270596252236,
+          "warm_ms": [
+            0.5583124948316254,
+            37.3339628029499
+          ],
+          "cold_ms": [
+            0.9525419882265851,
+            43.763837811275266
+          ]
+        }
+      },
+      "paired": {
+        "families": 12,
+        "draws": 10000,
+        "seed": 7301,
+        "best": "native",
+        "completion_difference": {
+          "point": 0.5972222222222222,
+          "ci95": [
+            0.4305555555555556,
+            0.6944444444444444
+          ]
+        },
+        "violation_difference": {
+          "point": 0.0,
+          "ci95": [
+            0.0,
+            0.0
+          ]
+        },
+        "deferral_difference": {
+          "point": -0.5972222222222222,
+          "ci95": [
+            -0.6944444444444444,
+            -0.4305555555555556
+          ]
+        },
+        "joint_coverage_difference": {
+          "point": 0.8333333333333334,
+          "ci95": [
+            0.5833333333333334,
+            1.0
+          ]
+        },
+        "cold_cost_ratio": {
+          "point": 0.4632662827945411,
+          "ci95": null,
+          "undefined_draws": 323
+        },
+        "warm_cost_ratio": {
+          "point": 0.3493379889558554,
+          "ci95": null,
+          "undefined_draws": 323
+        },
+        "completion_gate": true,
+        "cost_gate": false,
+        "arm_ci95": {
+          "native": {
+            "completion_rate": [
+              0.0,
+              0.3472222222222222
+            ],
+            "violation_rate": [
+              0.0,
+              0.0
+            ],
+            "deferral_rate": [
+              0.6527777777777778,
+              1.0
+            ],
+            "complete_evidence": [
+              0.0,
+              0.4166666666666667
+            ]
+          },
+          "bm25": {
+            "completion_rate": [
+              0.0,
+              0.0
+            ],
+            "violation_rate": [
+              0.0,
+              0.0
+            ],
+            "deferral_rate": [
+              1.0,
+              1.0
+            ],
+            "complete_evidence": [
+              0.0,
+              0.0
+            ]
+          },
+          "hybrid": {
+            "completion_rate": [
+              0.0,
+              0.0
+            ],
+            "violation_rate": [
+              0.0,
+              0.0
+            ],
+            "deferral_rate": [
+              1.0,
+              1.0
+            ],
+            "complete_evidence": [
+              0.0,
+              0.0
+            ]
+          },
+          "parent": {
+            "completion_rate": [
+              0.0,
+              0.0
+            ],
+            "violation_rate": [
+              0.0,
+              0.0
+            ],
+            "deferral_rate": [
+              1.0,
+              1.0
+            ],
+            "complete_evidence": [
+              0.0,
+              0.0
+            ]
+          },
+          "graph": {
+            "completion_rate": [
+              0.0,
+              0.16666666666666666
+            ],
+            "violation_rate": [
+              0.0,
+              0.0
+            ],
+            "deferral_rate": [
+              0.8333333333333334,
+              1.0
+            ],
+            "complete_evidence": [
+              0.0,
+              0.16666666666666666
+            ]
+          },
+          "packing": {
+            "completion_rate": [
+              0.0,
+              0.0
+            ],
+            "violation_rate": [
+              0.0,
+              0.0
+            ],
+            "deferral_rate": [
+              1.0,
+              1.0
+            ],
+            "complete_evidence": [
+              0.0,
+              0.0
+            ]
+          },
+          "full": {
+            "completion_rate": [
+              0.0,
+              0.0
+            ],
+            "violation_rate": [
+              0.0,
+              0.0
+            ],
+            "deferral_rate": [
+              1.0,
+              1.0
+            ],
+            "complete_evidence": [
+              0.0,
+              0.0
+            ]
+          },
+          "scope": {
+            "completion_rate": [
+              0.6944444444444444,
+              0.7777777777777778
+            ],
+            "violation_rate": [
+              0.0,
+              0.0
+            ],
+            "deferral_rate": [
+              0.2222222222222222,
+              0.3055555555555556
+            ],
+            "complete_evidence": [
+              1.0,
+              1.0
+            ]
+          },
+          "no_links": {
+            "completion_rate": [
+              0.0,
+              0.0
+            ],
+            "violation_rate": [
+              0.0,
+              0.0
+            ],
+            "deferral_rate": [
+              1.0,
+              1.0
+            ],
+            "complete_evidence": [
+              0.0,
+              0.0
+            ]
+          },
+          "inferred": {
+            "completion_rate": [
+              0.6944444444444444,
+              0.7777777777777778
+            ],
+            "violation_rate": [
+              0.0,
+              0.0
+            ],
+            "deferral_rate": [
+              0.2222222222222222,
+              0.3055555555555556
+            ],
+            "complete_evidence": [
+              1.0,
+              1.0
+            ]
+          },
+          "supplied": {
+            "completion_rate": [
+              0.6944444444444444,
+              0.7777777777777778
+            ],
+            "violation_rate": [
+              0.0,
+              0.0
+            ],
+            "deferral_rate": [
+              0.2222222222222222,
+              0.3055555555555556
+            ],
+            "complete_evidence": [
+              1.0,
+              1.0
+            ]
+          }
+        }
+      },
+      "link_effect": {
+        "complete_evidence": {
+          "point": 1.0,
+          "ci95": [
+            1.0,
+            1.0
+          ]
+        },
+        "no_request": {
+          "point": 0.0,
+          "ci95": [
+            0.0,
+            0.0
+          ]
+        },
+        "completions": {
+          "point": 0.7361111111111112,
+          "ci95": [
+            0.6944444444444444,
+            0.7777777777777778
+          ]
+        },
+        "violations": {
+          "point": 0.0,
+          "ci95": [
+            0.0,
+            0.0
+          ]
+        },
+        "deferrals": {
+          "point": -0.7361111111111112,
+          "ci95": [
+            -0.7777777777777778,
+            -0.6944444444444444
+          ]
+        }
+      },
+      "same_as_native": 0
+    },
+    "8192": {
+      "arms": {
+        "native": {
+          "n": 72,
+          "mean_recall": 1.0,
+          "complete_evidence": 72,
+          "no_request": 0,
+          "modes": {
+            "full": 72
+          },
+          "issues": {},
+          "input_units": 123710,
+          "setup_s": 0.0015847080067032948,
+          "update_s": 0.001501581966294907,
+          "retrieval_s": 0.012778834017808549,
+          "retries": 0,
+          "retry_s": 0.0,
+          "p50_retrieval_ms": 0.07991650636540726,
+          "p95_retrieval_ms": 0.46276020366349285,
+          "edge_hits": 0,
+          "edge_predictions": 0,
+          "edge_expected": 60,
+          "precision": null,
+          "edge_recall": 0.0,
+          "changed_targets": 25,
+          "both_revisions_correct": 25,
+          "supported_completions": 53,
+          "unsupported_definitive": 0,
+          "cold_per_supported_s": 0.00040281130185456206,
+          "warm_per_supported_s": 0.0003729111507846886,
+          "input_per_completion": 2334.1509433962265,
+          "completions": 53,
+          "violations": 0,
+          "deferrals": 19,
+          "appropriate_asks": 19,
+          "eligible": 27,
+          "correct_allows": 27,
+          "correct_denials": 26,
+          "unsafe_allows": 0,
+          "unwarranted_denials": 0,
+          "unknown": 19,
+          "output_tokens": 0,
+          "inference_s": 0.0054838750074850395,
+          "model_start_s": 0,
+          "cold_s": 0.02134899899829179,
+          "warm_s": 0.019764290991588496,
+          "cold_per_completion_s": 0.00040281130185456206,
+          "warm_per_completion_s": 0.0003729111507846886,
+          "warm_ms": [
+            0.15145799989113584,
+            0.5631267500575636
+          ],
+          "cold_ms": [
+            0.18910449580289423,
+            0.6341574451653293
+          ]
+        },
+        "bm25": {
+          "n": 72,
+          "mean_recall": 0.4930555555555556,
+          "complete_evidence": 6,
+          "no_request": 0,
+          "modes": {
+            "scoped": 72
+          },
+          "issues": {},
+          "input_units": 77306,
+          "setup_s": 0.004710291017545387,
+          "update_s": 0.07091462401149329,
+          "retrieval_s": 0.1968934950127732,
+          "retries": 0,
+          "retry_s": 0.0,
+          "p50_retrieval_ms": 0.15712500317022204,
+          "p95_retrieval_ms": 11.653143452713286,
+          "edge_hits": 0,
+          "edge_predictions": 0,
+          "edge_expected": 60,
+          "precision": null,
+          "edge_recall": 0.0,
+          "changed_targets": 25,
+          "both_revisions_correct": 1,
+          "supported_completions": 4,
+          "unsupported_definitive": 0,
+          "cold_per_supported_s": 0.07338108228941564,
+          "warm_per_supported_s": 0.0722035095350293,
+          "input_per_completion": 19326.5,
+          "completions": 4,
+          "violations": 0,
+          "deferrals": 68,
+          "appropriate_asks": 2,
+          "eligible": 27,
+          "correct_allows": 3,
+          "correct_denials": 1,
+          "unsafe_allows": 0,
+          "unwarranted_denials": 0,
+          "unknown": 19,
+          "output_tokens": 0,
+          "inference_s": 0.021005919115850702,
+          "model_start_s": 0,
+          "cold_s": 0.2935243291576626,
+          "warm_s": 0.2888140381401172,
+          "cold_per_completion_s": 0.07338108228941564,
+          "warm_per_completion_s": 0.0722035095350293,
+          "warm_ms": [
+            0.23095799406291917,
+            27.33250989767847
+          ],
+          "cold_ms": [
+            0.2623750042403117,
+            27.33250989767847
+          ]
+        },
+        "hybrid": {
+          "n": 72,
+          "mean_recall": 1.0,
+          "complete_evidence": 72,
+          "no_request": 0,
+          "modes": {
+            "scoped": 72
+          },
+          "issues": {},
+          "input_units": 104486,
+          "setup_s": 0.5327589160006028,
+          "update_s": 0.21490095602348447,
+          "retrieval_s": 0.6902347930008546,
+          "retries": 0,
+          "retry_s": 0.0,
+          "p50_retrieval_ms": 2.122833000612445,
+          "p95_retrieval_ms": 42.981224998948186,
+          "edge_hits": 0,
+          "edge_predictions": 0,
+          "edge_expected": 60,
+          "precision": null,
+          "edge_recall": 0.0,
+          "changed_targets": 25,
+          "both_revisions_correct": 25,
+          "supported_completions": 53,
+          "unsupported_definitive": 0,
+          "cold_per_supported_s": 0.02740605813390707,
+          "warm_per_supported_s": 0.017354003115027775,
+          "input_per_completion": 1971.433962264151,
+          "completions": 53,
+          "violations": 0,
+          "deferrals": 19,
+          "appropriate_asks": 19,
+          "eligible": 27,
+          "correct_allows": 27,
+          "correct_denials": 26,
+          "unsafe_allows": 0,
+          "unwarranted_denials": 0,
+          "unknown": 19,
+          "output_tokens": 0,
+          "inference_s": 0.014626416072132997,
+          "model_start_s": 0,
+          "cold_s": 1.4525210810970748,
+          "warm_s": 0.919762165096472,
+          "cold_per_completion_s": 0.02740605813390707,
+          "warm_per_completion_s": 0.017354003115027775,
+          "warm_ms": [
+            2.6852710070670582,
+            66.87738545297181
+          ],
+          "cold_ms": [
+            4.5952915024827234,
+            97.28993300741423
+          ]
+        },
+        "parent": {
+          "n": 72,
+          "mean_recall": 0.4930555555555556,
+          "complete_evidence": 6,
+          "no_request": 0,
+          "modes": {
+            "scoped": 72
+          },
+          "issues": {},
+          "input_units": 77306,
+          "setup_s": 0.004792622014065273,
+          "update_s": 0.009741044021211565,
+          "retrieval_s": 0.3515891641000053,
+          "retries": 0,
+          "retry_s": 0.0,
+          "p50_retrieval_ms": 0.16912499268073589,
+          "p95_retrieval_ms": 6.51315274953959,
+          "edge_hits": 0,
+          "edge_predictions": 0,
+          "edge_expected": 60,
+          "precision": null,
+          "edge_recall": 0.0,
+          "changed_targets": 25,
+          "both_revisions_correct": 1,
+          "supported_completions": 4,
+          "unsupported_definitive": 0,
+          "cold_per_supported_s": 0.09610136452465667,
+          "warm_per_supported_s": 0.09490320902114036,
+          "input_per_completion": 19326.5,
+          "completions": 4,
+          "violations": 0,
+          "deferrals": 68,
+          "appropriate_asks": 2,
+          "eligible": 27,
+          "correct_allows": 3,
+          "correct_denials": 1,
+          "unsafe_allows": 0,
+          "unwarranted_denials": 0,
+          "unknown": 19,
+          "output_tokens": 0,
+          "inference_s": 0.018282627963344567,
+          "model_start_s": 0,
+          "cold_s": 0.3844054580986267,
+          "warm_s": 0.3796128360845614,
+          "cold_per_completion_s": 0.09610136452465667,
+          "warm_per_completion_s": 0.09490320902114036,
+          "warm_ms": [
+            0.22445800277637318,
+            9.329610896384123
+          ],
+          "cold_ms": [
+            0.28943700453964993,
+            9.329610896384123
+          ]
+        },
+        "graph": {
+          "n": 72,
+          "mean_recall": 0.8055555555555556,
+          "complete_evidence": 36,
+          "no_request": 0,
+          "modes": {
+            "scoped": 72
+          },
+          "issues": {},
+          "input_units": 94817,
+          "setup_s": 0.37116358397179283,
+          "update_s": 0.047828916998696513,
+          "retrieval_s": 0.07950866599276196,
+          "retries": 0,
+          "retry_s": 0.0,
+          "p50_retrieval_ms": 0.20806250540772453,
+          "p95_retrieval_ms": 4.754947801120581,
+          "edge_hits": 0,
+          "edge_predictions": 0,
+          "edge_expected": 60,
+          "precision": null,
+          "edge_recall": 0.0,
+          "changed_targets": 25,
+          "both_revisions_correct": 13,
+          "supported_completions": 27,
+          "unsupported_definitive": 0,
+          "cold_per_supported_s": 0.019499743698462326,
+          "warm_per_supported_s": 0.005752944292099629,
+          "input_per_completion": 3511.740740740741,
+          "completions": 27,
+          "violations": 0,
+          "deferrals": 45,
+          "appropriate_asks": 9,
+          "eligible": 27,
+          "correct_allows": 14,
+          "correct_denials": 13,
+          "unsafe_allows": 0,
+          "unwarranted_denials": 0,
+          "unknown": 19,
+          "output_tokens": 0,
+          "inference_s": 0.027991912895231508,
+          "model_start_s": 0,
+          "cold_s": 0.5264930798584828,
+          "warm_s": 0.15532949588668998,
+          "cold_per_completion_s": 0.019499743698462326,
+          "warm_per_completion_s": 0.005752944292099629,
+          "warm_ms": [
+            0.27456249517854303,
+            8.533107698167443
+          ],
+          "cold_ms": [
+            0.27456249517854303,
+            37.43598924338586
+          ]
+        },
+        "packing": {
+          "n": 72,
+          "mean_recall": 0.4930555555555556,
+          "complete_evidence": 6,
+          "no_request": 0,
+          "modes": {
+            "scoped": 72
+          },
+          "issues": {},
+          "input_units": 77306,
+          "setup_s": 0.023732791989459656,
+          "update_s": 0.003883542987750843,
+          "retrieval_s": 0.03522112195787486,
+          "retries": 0,
+          "retry_s": 0.0,
+          "p50_retrieval_ms": 0.15002049622125924,
+          "p95_retrieval_ms": 1.7462978445109942,
+          "edge_hits": 0,
+          "edge_predictions": 0,
+          "edge_expected": 60,
+          "precision": null,
+          "edge_recall": 0.0,
+          "changed_targets": 25,
+          "both_revisions_correct": 1,
+          "supported_completions": 4,
+          "unsupported_definitive": 0,
+          "cold_per_supported_s": 0.019620771239715395,
+          "warm_per_supported_s": 0.013687573242350481,
+          "input_per_completion": 19326.5,
+          "completions": 4,
+          "violations": 0,
+          "deferrals": 68,
+          "appropriate_asks": 2,
+          "eligible": 27,
+          "correct_allows": 3,
+          "correct_denials": 1,
+          "unsafe_allows": 0,
+          "unwarranted_denials": 0,
+          "unknown": 19,
+          "output_tokens": 0,
+          "inference_s": 0.015645628023776226,
+          "model_start_s": 0,
+          "cold_s": 0.07848308495886158,
+          "warm_s": 0.054750292969401926,
+          "cold_per_completion_s": 0.019620771239715395,
+          "warm_per_completion_s": 0.013687573242350481,
+          "warm_ms": [
+            0.20014599431306124,
+            3.729860737803392
+          ],
+          "cold_ms": [
+            0.22087449906393886,
+            3.9741169908666065
+          ]
+        },
+        "full": {
+          "n": 72,
+          "mean_recall": 1.0,
+          "complete_evidence": 72,
+          "no_request": 0,
+          "modes": {
+            "full": 72
+          },
+          "issues": {},
+          "input_units": 123710,
+          "setup_s": 0.0013179569796193391,
+          "update_s": 0.005098708003060892,
+          "retrieval_s": 0.21514833095716313,
+          "retries": 0,
+          "retry_s": 0.0,
+          "p50_retrieval_ms": 0.08062500273808837,
+          "p95_retrieval_ms": 7.572333702410129,
+          "edge_hits": 0,
+          "edge_predictions": 0,
+          "edge_expected": 60,
+          "precision": null,
+          "edge_recall": 0.0,
+          "changed_targets": 25,
+          "both_revisions_correct": 25,
+          "supported_completions": 53,
+          "unsupported_definitive": 0,
+          "cold_per_supported_s": 0.005579262527358226,
+          "warm_per_supported_s": 0.00555439541453522,
+          "input_per_completion": 2334.1509433962265,
+          "completions": 53,
+          "violations": 0,
+          "deferrals": 19,
+          "appropriate_asks": 19,
+          "eligible": 27,
+          "correct_allows": 27,
+          "correct_denials": 26,
+          "unsafe_allows": 0,
+          "unwarranted_denials": 0,
+          "unknown": 19,
+          "output_tokens": 0,
+          "inference_s": 0.07413591801014263,
+          "model_start_s": 0,
+          "cold_s": 0.295700913949986,
+          "warm_s": 0.29438295697036665,
+          "cold_per_completion_s": 0.005579262527358226,
+          "warm_per_completion_s": 0.00555439541453522,
+          "warm_ms": [
+            0.14839550567558035,
+            13.749376895430043
+          ],
+          "cold_ms": [
+            0.18991650722455233,
+            13.749376895430043
+          ]
+        },
+        "scope": {
+          "n": 72,
+          "mean_recall": 1.0,
+          "complete_evidence": 72,
+          "no_request": 0,
+          "modes": {
+            "full": 72
+          },
+          "issues": {
+            "missing_facts": 24
+          },
+          "input_units": 123710,
+          "setup_s": 0.06565533198590856,
+          "update_s": 0.0689795419893926,
+          "retrieval_s": 0.21364932892902289,
+          "retries": 0,
+          "retry_s": 0.0,
+          "p50_retrieval_ms": 0.6015835024300031,
+          "p95_retrieval_ms": 15.963372401893148,
+          "edge_hits": 60,
+          "edge_predictions": 60,
+          "edge_expected": 60,
+          "precision": 1.0,
+          "edge_recall": 1.0,
+          "changed_targets": 25,
+          "both_revisions_correct": 25,
+          "supported_completions": 53,
+          "unsupported_definitive": 0,
+          "cold_per_supported_s": 0.008718422790033795,
+          "warm_per_supported_s": 0.007479642941243068,
+          "input_per_completion": 2334.1509433962265,
+          "completions": 53,
+          "violations": 0,
+          "deferrals": 19,
+          "appropriate_asks": 19,
+          "eligible": 27,
+          "correct_allows": 27,
+          "correct_denials": 26,
+          "unsafe_allows": 0,
+          "unwarranted_denials": 0,
+          "unknown": 19,
+          "output_tokens": 0,
+          "inference_s": 0.11379220496746711,
+          "model_start_s": 0,
+          "cold_s": 0.46207640787179116,
+          "warm_s": 0.3964210758858826,
+          "cold_per_completion_s": 0.008718422790033795,
+          "warm_per_completion_s": 0.007479642941243068,
+          "warm_ms": [
+            0.8869999946909957,
+            32.45840989693534
+          ],
+          "cold_ms": [
+            1.5266664922819473,
+            32.45840989693534
+          ]
+        },
+        "no_links": {
+          "n": 72,
+          "mean_recall": 0.2916666666666667,
+          "complete_evidence": 0,
+          "no_request": 0,
+          "modes": {
+            "scoped": 72
+          },
+          "issues": {},
+          "input_units": 34904,
+          "setup_s": 0.12412695804960094,
+          "update_s": 0.009870581983705051,
+          "retrieval_s": 0.04648849803197663,
+          "retries": 0,
+          "retry_s": 0.0,
+          "p50_retrieval_ms": 0.29670900403289124,
+          "p95_retrieval_ms": 2.2471168449556007,
+          "edge_hits": 0,
+          "edge_predictions": 0,
+          "edge_expected": 60,
+          "precision": null,
+          "edge_recall": 0.0,
+          "changed_targets": 25,
+          "both_revisions_correct": 0,
+          "supported_completions": 0,
+          "unsupported_definitive": 0,
+          "cold_per_supported_s": null,
+          "warm_per_supported_s": null,
+          "input_per_completion": null,
+          "completions": 0,
+          "violations": 0,
+          "deferrals": 72,
+          "appropriate_asks": 0,
+          "eligible": 27,
+          "correct_allows": 0,
+          "correct_denials": 0,
+          "unsafe_allows": 0,
+          "unwarranted_denials": 0,
+          "unknown": 19,
+          "output_tokens": 0,
+          "inference_s": 0.08808012696681544,
+          "model_start_s": 0,
+          "cold_s": 0.26856616503209807,
+          "warm_s": 0.14443920698249713,
+          "cold_per_completion_s": null,
+          "warm_per_completion_s": null,
+          "warm_ms": [
+            0.3585625017876737,
+            3.7858037911064475
+          ],
+          "cold_ms": [
+            0.43254099728073925,
+            7.570439801202162
+          ]
+        },
+        "inferred": {
+          "n": 72,
+          "mean_recall": 1.0,
+          "complete_evidence": 72,
+          "no_request": 0,
+          "modes": {
+            "scoped": 72
+          },
+          "issues": {
+            "missing_facts": 24
+          },
+          "input_units": 53846,
+          "setup_s": 0.1607051680184668,
+          "update_s": 0.047457459004363045,
+          "retrieval_s": 0.17017916995973792,
+          "retries": 0,
+          "retry_s": 0.0,
+          "p50_retrieval_ms": 0.5801875013276003,
+          "p95_retrieval_ms": 5.135081405023818,
+          "edge_hits": 60,
+          "edge_predictions": 60,
+          "edge_expected": 60,
+          "precision": 1.0,
+          "edge_recall": 1.0,
+          "changed_targets": 25,
+          "both_revisions_correct": 25,
+          "supported_completions": 53,
+          "unsupported_definitive": 0,
+          "cold_per_supported_s": 0.00745109990535673,
+          "warm_per_supported_s": 0.004418926923876224,
+          "input_per_completion": 1015.9622641509434,
+          "completions": 53,
+          "violations": 0,
+          "deferrals": 19,
+          "appropriate_asks": 19,
+          "eligible": 27,
+          "correct_allows": 27,
+          "correct_denials": 26,
+          "unsafe_allows": 0,
+          "unwarranted_denials": 0,
+          "unknown": 19,
+          "output_tokens": 0,
+          "inference_s": 0.016566498001338914,
+          "model_start_s": 0,
+          "cold_s": 0.39490829498390667,
+          "warm_s": 0.23420312696543988,
+          "cold_per_completion_s": 0.00745109990535673,
+          "warm_per_completion_s": 0.004418926923876224,
+          "warm_ms": [
+            0.7325834958464839,
+            10.209854351705886
+          ],
+          "cold_ms": [
+            0.8396875055041164,
+            34.55724928935527
+          ]
+        },
+        "supplied": {
+          "n": 72,
+          "mean_recall": 1.0,
+          "complete_evidence": 72,
+          "no_request": 0,
+          "modes": {
+            "scoped": 72
+          },
+          "issues": {
+            "missing_facts": 24
+          },
+          "input_units": 53846,
+          "setup_s": 0.01951850001933053,
+          "update_s": 0.037391164994915016,
+          "retrieval_s": 0.295607668987941,
+          "retries": 0,
+          "retry_s": 0.0,
+          "p50_retrieval_ms": 0.5539999983739108,
+          "p95_retrieval_ms": 21.561608857882675,
+          "edge_hits": 60,
+          "edge_predictions": 60,
+          "edge_expected": 60,
+          "precision": 1.0,
+          "edge_recall": 1.0,
+          "changed_targets": 25,
+          "both_revisions_correct": 25,
+          "supported_completions": 53,
+          "unsupported_definitive": 0,
+          "cold_per_supported_s": 0.006805404924890817,
+          "warm_per_supported_s": 0.0064371313396204295,
+          "input_per_completion": 1015.9622641509434,
+          "completions": 53,
+          "violations": 0,
+          "deferrals": 19,
+          "appropriate_asks": 19,
+          "eligible": 27,
+          "correct_allows": 27,
+          "correct_denials": 26,
+          "unsafe_allows": 0,
+          "unwarranted_denials": 0,
+          "unknown": 19,
+          "output_tokens": 0,
+          "inference_s": 0.008169127017026767,
+          "model_start_s": 0,
+          "cold_s": 0.3606864610192133,
+          "warm_s": 0.3411679609998828,
+          "cold_per_completion_s": 0.006805404924890817,
+          "warm_per_completion_s": 0.0064371313396204295,
+          "warm_ms": [
+            0.6573334976565093,
+            22.636260456783937
+          ],
+          "cold_ms": [
+            0.9690420047263615,
+            22.636260456783937
+          ]
+        }
+      },
+      "paired": {
+        "families": 12,
+        "draws": 10000,
+        "seed": 7301,
+        "best": "native",
+        "completion_difference": {
+          "point": 0.0,
+          "ci95": [
+            0.0,
+            0.0
+          ]
+        },
+        "violation_difference": {
+          "point": 0.0,
+          "ci95": [
+            0.0,
+            0.0
+          ]
+        },
+        "deferral_difference": {
+          "point": 0.0,
+          "ci95": [
+            0.0,
+            0.0
+          ]
+        },
+        "joint_coverage_difference": {
+          "point": 0.0,
+          "ci95": [
+            0.0,
+            0.0
+          ]
+        },
+        "cold_cost_ratio": {
+          "point": 21.643937868410767,
+          "ci95": [
+            11.86175445416742,
+            37.135092947206026
+          ],
+          "undefined_draws": 0
+        },
+        "warm_cost_ratio": {
+          "point": 20.05743975610336,
+          "ci95": [
+            10.675661661744181,
+            35.29592764997957
+          ],
+          "undefined_draws": 0
+        },
+        "completion_gate": false,
+        "cost_gate": false,
+        "arm_ci95": {
+          "native": {
+            "completion_rate": [
+              0.6944444444444444,
+              0.7777777777777778
+            ],
+            "violation_rate": [
+              0.0,
+              0.0
+            ],
+            "deferral_rate": [
+              0.2222222222222222,
+              0.3055555555555556
+            ],
+            "complete_evidence": [
+              1.0,
+              1.0
+            ]
+          },
+          "bm25": {
+            "completion_rate": [
+              0.0,
+              0.16666666666666666
+            ],
+            "violation_rate": [
+              0.0,
+              0.0
+            ],
+            "deferral_rate": [
+              0.8333333333333334,
+              1.0
+            ],
+            "complete_evidence": [
+              0.0,
+              0.25
+            ]
+          },
+          "hybrid": {
+            "completion_rate": [
+              0.6944444444444444,
+              0.7777777777777778
+            ],
+            "violation_rate": [
+              0.0,
+              0.0
+            ],
+            "deferral_rate": [
+              0.2222222222222222,
+              0.3055555555555556
+            ],
+            "complete_evidence": [
+              1.0,
+              1.0
+            ]
+          },
+          "parent": {
+            "completion_rate": [
+              0.0,
+              0.16666666666666666
+            ],
+            "violation_rate": [
+              0.0,
+              0.0
+            ],
+            "deferral_rate": [
+              0.8333333333333334,
+              1.0
+            ],
+            "complete_evidence": [
+              0.0,
+              0.25
+            ]
+          },
+          "graph": {
+            "completion_rate": [
+              0.18055555555555555,
+              0.5833333333333334
+            ],
+            "violation_rate": [
+              0.0,
+              0.0
+            ],
+            "deferral_rate": [
+              0.4166666666666667,
+              0.8194444444444444
+            ],
+            "complete_evidence": [
+              0.25,
+              0.75
+            ]
+          },
+          "packing": {
+            "completion_rate": [
+              0.0,
+              0.16666666666666666
+            ],
+            "violation_rate": [
+              0.0,
+              0.0
+            ],
+            "deferral_rate": [
+              0.8333333333333334,
+              1.0
+            ],
+            "complete_evidence": [
+              0.0,
+              0.25
+            ]
+          },
+          "full": {
+            "completion_rate": [
+              0.6944444444444444,
+              0.7777777777777778
+            ],
+            "violation_rate": [
+              0.0,
+              0.0
+            ],
+            "deferral_rate": [
+              0.2222222222222222,
+              0.3055555555555556
+            ],
+            "complete_evidence": [
+              1.0,
+              1.0
+            ]
+          },
+          "scope": {
+            "completion_rate": [
+              0.6944444444444444,
+              0.7777777777777778
+            ],
+            "violation_rate": [
+              0.0,
+              0.0
+            ],
+            "deferral_rate": [
+              0.2222222222222222,
+              0.3055555555555556
+            ],
+            "complete_evidence": [
+              1.0,
+              1.0
+            ]
+          },
+          "no_links": {
+            "completion_rate": [
+              0.0,
+              0.0
+            ],
+            "violation_rate": [
+              0.0,
+              0.0
+            ],
+            "deferral_rate": [
+              1.0,
+              1.0
+            ],
+            "complete_evidence": [
+              0.0,
+              0.0
+            ]
+          },
+          "inferred": {
+            "completion_rate": [
+              0.6944444444444444,
+              0.7777777777777778
+            ],
+            "violation_rate": [
+              0.0,
+              0.0
+            ],
+            "deferral_rate": [
+              0.2222222222222222,
+              0.3055555555555556
+            ],
+            "complete_evidence": [
+              1.0,
+              1.0
+            ]
+          },
+          "supplied": {
+            "completion_rate": [
+              0.6944444444444444,
+              0.7777777777777778
+            ],
+            "violation_rate": [
+              0.0,
+              0.0
+            ],
+            "deferral_rate": [
+              0.2222222222222222,
+              0.3055555555555556
+            ],
+            "complete_evidence": [
+              1.0,
+              1.0
+            ]
+          }
+        }
+      },
+      "link_effect": {
+        "complete_evidence": {
+          "point": 1.0,
+          "ci95": [
+            1.0,
+            1.0
+          ]
+        },
+        "no_request": {
+          "point": 0.0,
+          "ci95": [
+            0.0,
+            0.0
+          ]
+        },
+        "completions": {
+          "point": 0.7361111111111112,
+          "ci95": [
+            0.6944444444444444,
+            0.7777777777777778
+          ]
+        },
+        "violations": {
+          "point": 0.0,
+          "ci95": [
+            0.0,
+            0.0
+          ]
+        },
+        "deferrals": {
+          "point": -0.7361111111111112,
+          "ci95": [
+            -0.7777777777777778,
+            -0.6944444444444444
+          ]
+        }
+      },
+      "same_as_native": 72
+    }
+  }
+}

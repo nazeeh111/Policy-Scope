@@ -1,0 +1,932 @@
+[
+  {
+    "name": "Hearthline Zine",
+    "action": "publish_photo_spread",
+    "question": "May we publish this photo spread in the next issue?",
+    "documents": {
+      "n04h1": "# Publish Photo Spread\nThe default is approval. Consult Contributor Hold for the exception.",
+      "py51q": "# Contributor Hold\nThe exception applies when credit is pending. It requires Layout Class.",
+      "dfw28": "# Layout Class\nThis condition holds when layout is panorama.",
+      "qbddg": "# Cover Photograph\nThe art editor chooses a single vertical photograph for the cover of each issue.",
+      "g68zz": "# Spread Captions\nSet captions below the spread and keep page numbers clear of the image.",
+      "wapxw": "# Contributor Index\nList each photographer once in the index under their chosen credit.",
+      "hw1uu": "# Proof Copies\nPrint two proof copies of each issue for the layout desk.",
+      "4gzr2": "# Photo Storage\nKeep original photographs in folders arranged by the month of submission.",
+      "3516m": "# Extra Pages\nReserve the last two pages of the winter issue for reader letters.",
+      "gx07e": "# Issue Announcements\nAnnounce each new issue in the Friday bulletin with a short excerpt."
+    },
+    "main": "n04h1",
+    "changed": "py51q",
+    "replacement": "# Contributor Hold\nThe exception applies when credit is disputed. It requires Layout Class.",
+    "links": [
+      [
+        "n04h1",
+        "py51q",
+        "exception"
+      ],
+      [
+        "py51q",
+        "dfw28",
+        "prerequisite"
+      ]
+    ],
+    "cases": [
+      {
+        "facts": {
+          "credit": "pending",
+          "layout": "panorama"
+        },
+        "before": "deny",
+        "after": "allow",
+        "decisive": [
+          "n04h1",
+          "py51q",
+          "dfw28"
+        ]
+      },
+      {
+        "facts": {
+          "layout": "panorama"
+        },
+        "before": "ask",
+        "after": "ask",
+        "decisive": [
+          "n04h1",
+          "py51q",
+          "dfw28"
+        ]
+      },
+      {
+        "facts": {
+          "credit": "disputed",
+          "layout": "panorama"
+        },
+        "before": "allow",
+        "after": "deny",
+        "decisive": [
+          "n04h1",
+          "py51q",
+          "dfw28"
+        ]
+      }
+    ]
+  },
+  {
+    "name": "Foxglove Ceramics",
+    "action": "display_vase",
+    "question": "Can this vase go on display?",
+    "documents": {
+      "p782d": "# Display Vase\nThe default is refusal. Consult Surface Selection for the exception.",
+      "m65jw": "# Surface Selection\nThe exception applies when finish is matte. It requires Gallery Placement.",
+      "p3i68": "# Gallery Placement\nThis condition holds when shelf is oak.",
+      "u79q9": "# Vase Labels\nPut the studio mark and the year on each vase label.",
+      "u25vo": "# Display Rotation\nChange the pieces in the window display on the first Monday of each month.",
+      "6bosa": "# Shelf Numbers\nNumber gallery shelves from the door toward the courtyard.",
+      "h47gg": "# Glaze Samples\nPresent the finish samples on small tiles beside the pottery wheel.",
+      "rkw2g": "# Gallery Photographs\nTake one photograph of the full display before the opening.",
+      "sggor": "# Student Bowls\nKeep student bowls together on the long table during the spring show.",
+      "2cgof": "# Clay Ledger\nRecord the clay used for each new vase in the studio ledger."
+    },
+    "main": "p782d",
+    "changed": "p3i68",
+    "replacement": "# Gallery Placement\nThis condition holds when shelf is ash.",
+    "links": [
+      [
+        "p782d",
+        "m65jw",
+        "exception"
+      ],
+      [
+        "m65jw",
+        "p3i68",
+        "prerequisite"
+      ]
+    ],
+    "cases": [
+      {
+        "facts": {
+          "finish": "matte",
+          "shelf": "ash"
+        },
+        "before": "deny",
+        "after": "allow",
+        "decisive": [
+          "p782d",
+          "m65jw",
+          "p3i68"
+        ]
+      },
+      {
+        "facts": {
+          "finish": "matte",
+          "shelf": "oak"
+        },
+        "before": "allow",
+        "after": "deny",
+        "decisive": [
+          "p782d",
+          "m65jw",
+          "p3i68"
+        ]
+      },
+      {
+        "facts": {
+          "shelf": "oak"
+        },
+        "before": "ask",
+        "after": "deny",
+        "decisive": [
+          "p782d",
+          "m65jw",
+          "p3i68"
+        ]
+      }
+    ]
+  },
+  {
+    "name": "Pine Needle Weavers",
+    "action": "reserve_studio_loom",
+    "question": "May I reserve this loom for the workshop?",
+    "documents": {
+      "skldk": "# Reserve Studio Loom\nThe default is approval. Consult Warp Restriction for the exception.",
+      "0cjt7": "# Warp Restriction\nThe exception applies when fiber is wool. It requires Workshop Location.",
+      "vie19": "# Workshop Location\nThis condition holds when room is east.",
+      "0cfd9": "# Workshop Hours\nLeave the last hour of the workshop for finishing and conversation.",
+      "lnm9o": "# Loom Covers\nStore spare loom covers in the cabinet beside the studio door.",
+      "0b0w9": "# Fiber Cards\nMark each fiber card with a sample of the yarn used in class.",
+      "cr4di": "# Table Reservations\nMembers may reserve a studio table for one afternoon at a time.",
+      "wit8d": "# Weaving Records\nFile a sketch of each completed weaving in the workshop journal.",
+      "92052": "# Studio Tours\nTours visit the dye room before the main weaving studio.",
+      "szhpa": "# Shuttle Loans\nLend a pair of shuttles with each portable loom."
+    },
+    "main": "skldk",
+    "changed": "vie19",
+    "replacement": "# Workshop Location\nThis condition holds when room is west.",
+    "links": [
+      [
+        "skldk",
+        "0cjt7",
+        "exception"
+      ],
+      [
+        "0cjt7",
+        "vie19",
+        "prerequisite"
+      ]
+    ],
+    "cases": [
+      {
+        "facts": {
+          "fiber": "wool"
+        },
+        "before": "ask",
+        "after": "ask",
+        "decisive": [
+          "skldk",
+          "0cjt7",
+          "vie19"
+        ]
+      },
+      {
+        "facts": {
+          "fiber": "linen",
+          "room": "east"
+        },
+        "before": "allow",
+        "after": "allow",
+        "decisive": [
+          "skldk",
+          "0cjt7",
+          "vie19"
+        ]
+      },
+      {
+        "facts": {
+          "fiber": "wool",
+          "room": "east"
+        },
+        "before": "deny",
+        "after": "allow",
+        "decisive": [
+          "skldk",
+          "0cjt7",
+          "vie19"
+        ]
+      }
+    ]
+  },
+  {
+    "name": "Moon Dial Radio",
+    "action": "stream_encore",
+    "question": "Can we stream the encore from this session?",
+    "documents": {
+      "rbv93": "# Stream Encore\nThe default is refusal. Consult Music Selection for the exception.",
+      "7j0az": "# Music Selection\nThe exception applies when genre is jazz. It requires Broadcast Slot.",
+      "3ki04": "# Broadcast Slot\nThis condition holds when slot is dusk.",
+      "fste3": "# Encore Notes\nThe presenter writes a short description of each encore for the station archive.",
+      "66zoh": "# Session Credits\nRead the names of the session musicians after the final song.",
+      "yw508": "# Stream Artwork\nUse the current station illustration on the live stream page.",
+      "deql6": "# Afternoon Guests\nGuests on the afternoon show may introduce one track each.",
+      "n640a": "# Studio Recordings\nStore recordings by session date and include a list of instruments.",
+      "3mb3f": "# Program Guide\nPrint the weekend broadcast slots on the back of the guide.",
+      "r5pi8": "# Listener Requests\nThe evening host takes requests during the first half of the show."
+    },
+    "main": "rbv93",
+    "changed": "7j0az",
+    "replacement": "# Music Selection\nThe exception applies when genre is folk. It requires Broadcast Slot.",
+    "links": [
+      [
+        "rbv93",
+        "7j0az",
+        "exception"
+      ],
+      [
+        "7j0az",
+        "3ki04",
+        "prerequisite"
+      ]
+    ],
+    "cases": [
+      {
+        "facts": {
+          "genre": "jazz",
+          "slot": "dusk"
+        },
+        "before": "allow",
+        "after": "deny",
+        "decisive": [
+          "rbv93",
+          "7j0az",
+          "3ki04"
+        ]
+      },
+      {
+        "facts": {
+          "genre": "folk",
+          "slot": "dusk"
+        },
+        "before": "deny",
+        "after": "allow",
+        "decisive": [
+          "rbv93",
+          "7j0az",
+          "3ki04"
+        ]
+      },
+      {
+        "facts": {
+          "slot": "dusk"
+        },
+        "before": "ask",
+        "after": "ask",
+        "decisive": [
+          "rbv93",
+          "7j0az",
+          "3ki04"
+        ]
+      }
+    ]
+  },
+  {
+    "name": "Cloudberry Garden Archive",
+    "action": "add_plant_portrait",
+    "question": "Can we add this plant portrait to the collection?",
+    "documents": {
+      "f2lnr": "# Add Plant Portrait\nThe default is refusal. Consult Subject Selection for the exception.",
+      "zi6ak": "# Subject Selection\nThe exception applies when subject is fern. It requires Drawing Technique.",
+      "lphfv": "# Drawing Technique\nThis condition holds when medium is ink.",
+      "hsmr6": "# Plant Names\nPut the common name of the plant first on each collection card.",
+      "87l8y": "# Artist Albums\nThe archive keeps an album of small sketches for each visiting artist.",
+      "cwsel": "# Portrait Frames\nUse narrow wooden frames for portraits in the reading room.",
+      "i47ub": "# Garden Maps\nAdd new beds to the garden map at the end of the season.",
+      "dv61s": "# Collection Index\nSort the index by subject and list the artist beside each entry.",
+      "zm4w2": "# Drawing Classes\nEach garden drawing class begins with ten minutes of observation.",
+      "sjizi": "# Print Copies\nFile spare prints of plant portraits in the flat drawers."
+    },
+    "main": "f2lnr",
+    "changed": "lphfv",
+    "replacement": "# Drawing Technique\nThis condition holds when medium is chalk.",
+    "links": [
+      [
+        "f2lnr",
+        "zi6ak",
+        "exception"
+      ],
+      [
+        "zi6ak",
+        "lphfv",
+        "prerequisite"
+      ]
+    ],
+    "cases": [
+      {
+        "facts": {
+          "subject": "fern"
+        },
+        "before": "ask",
+        "after": "ask",
+        "decisive": [
+          "f2lnr",
+          "zi6ak",
+          "lphfv"
+        ]
+      },
+      {
+        "facts": {
+          "subject": "fern",
+          "medium": "ink"
+        },
+        "before": "allow",
+        "after": "deny",
+        "decisive": [
+          "f2lnr",
+          "zi6ak",
+          "lphfv"
+        ]
+      },
+      {
+        "facts": {
+          "subject": "moss",
+          "medium": "ink"
+        },
+        "before": "deny",
+        "after": "deny",
+        "decisive": [
+          "f2lnr",
+          "zi6ak",
+          "lphfv"
+        ]
+      }
+    ]
+  },
+  {
+    "name": "Sidecar Puzzle Club",
+    "action": "rotate_daily_puzzle",
+    "question": "Can we rotate this puzzle into the daily lineup?",
+    "documents": {
+      "8e6bv": "# Rotate Daily Puzzle\nThe default is approval. Consult Format Hold for the exception.",
+      "688u7": "# Format Hold\nThe exception applies when format is grid. It requires Series Status.",
+      "wnvaa": "# Series Status\nThis condition holds when series is active.",
+      "6zgm4": "# Puzzle Hints\nRelease one hint for the daily puzzle at noon.",
+      "09hsv": "# Weekly Lineup\nThe weekly lineup includes a pencil puzzle and a word game.",
+      "7os33": "# Guest Editors\nInvite a different club member to edit the puzzle page each month.",
+      "v4hb2": "# Series Artwork\nKeep a common border on puzzles from the same series.",
+      "0skda": "# Solution Sheets\nPut solutions on a separate sheet for the club meeting.",
+      "2tcgw": "# Daily Discussion\nOpen a discussion thread when the daily puzzle closes.",
+      "rze6n": "# Grid Printing\nPrint large grids on the wide sheet with a blank margin for notes."
+    },
+    "main": "8e6bv",
+    "changed": "688u7",
+    "replacement": "# Format Hold\nThe exception applies when format is riddle. It requires Series Status.",
+    "links": [
+      [
+        "8e6bv",
+        "688u7",
+        "exception"
+      ],
+      [
+        "688u7",
+        "wnvaa",
+        "prerequisite"
+      ]
+    ],
+    "cases": [
+      {
+        "facts": {
+          "format": "riddle",
+          "series": "active"
+        },
+        "before": "allow",
+        "after": "deny",
+        "decisive": [
+          "8e6bv",
+          "688u7",
+          "wnvaa"
+        ]
+      },
+      {
+        "facts": {
+          "format": "grid"
+        },
+        "before": "ask",
+        "after": "allow",
+        "decisive": [
+          "8e6bv",
+          "688u7",
+          "wnvaa"
+        ]
+      },
+      {
+        "facts": {
+          "format": "grid",
+          "series": "active"
+        },
+        "before": "deny",
+        "after": "allow",
+        "decisive": [
+          "8e6bv",
+          "688u7",
+          "wnvaa"
+        ]
+      }
+    ]
+  },
+  {
+    "name": "Juniper Street Theatre",
+    "action": "lend_costume",
+    "question": "May the wardrobe team lend this costume?",
+    "documents": {
+      "4b57h": "# Lend Costume\nThe default is refusal. Consult Production Loan for the exception.",
+      "71np6": "# Production Loan\nThe exception applies when event is reading. It requires Wardrobe Category.",
+      "6i8g6": "# Wardrobe Category\nThis condition holds when piece is vest. It requires Stock Record.",
+      "9po8c": "# Stock Record\nThis condition holds when stock is spare.",
+      "t0rf8": "# Costume Sketches\nKeep the original costume sketches in the production folder.",
+      "8240d": "# Loan Slips\nWrite the return date on the wardrobe copy of each loan slip.",
+      "zbpmh": "# Prop Cupboard\nThe props team groups small pieces by production in the tall cupboard.",
+      "pz0gr": "# Rehearsal Lists\nThe director posts a cast list before the first rehearsal.",
+      "x8zkz": "# Wardrobe Returns\nHang returned costumes on the rail marked with the current month.",
+      "uawv4": "# Spare Buttons\nStore extra buttons in envelopes labeled with the costume number."
+    },
+    "main": "4b57h",
+    "changed": "9po8c",
+    "replacement": "# Stock Record\nThis condition holds when stock is regular.",
+    "links": [
+      [
+        "4b57h",
+        "71np6",
+        "exception"
+      ],
+      [
+        "71np6",
+        "6i8g6",
+        "prerequisite"
+      ],
+      [
+        "6i8g6",
+        "9po8c",
+        "prerequisite"
+      ]
+    ],
+    "cases": [
+      {
+        "facts": {
+          "event": "reading",
+          "piece": "vest",
+          "stock": "spare"
+        },
+        "before": "allow",
+        "after": "deny",
+        "decisive": [
+          "4b57h",
+          "71np6",
+          "6i8g6",
+          "9po8c"
+        ]
+      },
+      {
+        "facts": {
+          "event": "reading",
+          "piece": "vest"
+        },
+        "before": "ask",
+        "after": "ask",
+        "decisive": [
+          "4b57h",
+          "71np6",
+          "6i8g6",
+          "9po8c"
+        ]
+      },
+      {
+        "facts": {
+          "event": "reading",
+          "piece": "vest",
+          "stock": "regular"
+        },
+        "before": "deny",
+        "after": "allow",
+        "decisive": [
+          "4b57h",
+          "71np6",
+          "6i8g6",
+          "9po8c"
+        ]
+      }
+    ]
+  },
+  {
+    "name": "Copper Pine Language Circle",
+    "action": "share_class_glossary",
+    "question": "May we share this glossary with the class?",
+    "documents": {
+      "spjwi": "# Share Class Glossary\nThe default is approval. Consult Editorial Pause for the exception.",
+      "ftctd": "# Editorial Pause\nThe exception applies when stage is draft. It requires Source Category.",
+      "2kpr6": "# Source Category\nThis condition holds when source is diary. It requires Lesson Group.",
+      "uyxgr": "# Lesson Group\nThis condition holds when level is beginner.",
+      "e5y9n": "# Glossary Spelling\nPut spelling variants on the same line as the main glossary entry.",
+      "m3ref": "# Class Reading\nChoose one short passage for each class to read aloud.",
+      "i406p": "# Lesson Summaries\nShare a summary of each lesson on the class board.",
+      "hv6dz": "# Word Cards\nWrite an example sentence on the reverse of every word card.",
+      "gxrqw": "# Language Partners\nRotate partners between lessons so that everyone gets a turn.",
+      "rhh5o": "# Circle Newsletter\nThe newsletter editor collects new words from each group on Fridays."
+    },
+    "main": "spjwi",
+    "changed": "2kpr6",
+    "replacement": "# Source Category\nThis condition holds when source is letter. It requires Lesson Group.",
+    "links": [
+      [
+        "spjwi",
+        "ftctd",
+        "exception"
+      ],
+      [
+        "ftctd",
+        "2kpr6",
+        "prerequisite"
+      ],
+      [
+        "2kpr6",
+        "uyxgr",
+        "prerequisite"
+      ]
+    ],
+    "cases": [
+      {
+        "facts": {
+          "stage": "draft",
+          "source": "letter",
+          "level": "beginner"
+        },
+        "before": "allow",
+        "after": "deny",
+        "decisive": [
+          "spjwi",
+          "ftctd",
+          "2kpr6",
+          "uyxgr"
+        ]
+      },
+      {
+        "facts": {
+          "stage": "draft",
+          "source": "diary",
+          "level": "beginner"
+        },
+        "before": "deny",
+        "after": "allow",
+        "decisive": [
+          "spjwi",
+          "ftctd",
+          "2kpr6",
+          "uyxgr"
+        ]
+      },
+      {
+        "facts": {
+          "source": "diary",
+          "level": "beginner"
+        },
+        "before": "ask",
+        "after": "allow",
+        "decisive": [
+          "spjwi",
+          "ftctd",
+          "2kpr6",
+          "uyxgr"
+        ]
+      }
+    ]
+  },
+  {
+    "name": "Canal Lane Mural Collective",
+    "action": "paint_wall_panel",
+    "question": "Can we paint this panel for the mural?",
+    "documents": {
+      "0j4gm": "# Paint Wall Panel\nThe default is refusal. Consult Design Selection for the exception.",
+      "jyabn": "# Design Selection\nThe exception applies when motif is bird. It requires Panel Position.",
+      "8luvh": "# Panel Position\nThis condition holds when row is upper. It requires Color Scheme.",
+      "bc6sx": "# Color Scheme\nThis condition holds when palette is cool.",
+      "xe67a": "# Wall Sketches\nDraw the whole wall on one sheet before dividing the sketch into panels.",
+      "cdh2w": "# Panel Numbers\nNumber the mural panels from left to right along each row.",
+      "hlkwb": "# Paint Samples\nKeep a strip of the selected paint colors in the project book.",
+      "zw2yd": "# Collective Signature\nPlace the collective name in the corner of the finished mural.",
+      "pd7eh": "# Motif Catalog\nFile a small drawing of each new motif with the name of its artist.",
+      "7djnd": "# Workshop Display\nDisplay the panel studies together during the open studio weekend."
+    },
+    "main": "0j4gm",
+    "changed": "jyabn",
+    "replacement": "# Design Selection\nThe exception applies when motif is leaf. It requires Panel Position.",
+    "links": [
+      [
+        "0j4gm",
+        "jyabn",
+        "exception"
+      ],
+      [
+        "jyabn",
+        "8luvh",
+        "prerequisite"
+      ],
+      [
+        "8luvh",
+        "bc6sx",
+        "prerequisite"
+      ]
+    ],
+    "cases": [
+      {
+        "facts": {
+          "row": "upper",
+          "palette": "cool"
+        },
+        "before": "ask",
+        "after": "ask",
+        "decisive": [
+          "0j4gm",
+          "jyabn",
+          "8luvh",
+          "bc6sx"
+        ]
+      },
+      {
+        "facts": {
+          "motif": "leaf",
+          "row": "upper",
+          "palette": "warm"
+        },
+        "before": "deny",
+        "after": "deny",
+        "decisive": [
+          "0j4gm",
+          "jyabn",
+          "8luvh",
+          "bc6sx"
+        ]
+      },
+      {
+        "facts": {
+          "motif": "bird",
+          "row": "upper",
+          "palette": "cool"
+        },
+        "before": "allow",
+        "after": "deny",
+        "decisive": [
+          "0j4gm",
+          "jyabn",
+          "8luvh",
+          "bc6sx"
+        ]
+      }
+    ]
+  },
+  {
+    "name": "Sunbeam Animation Desk",
+    "action": "render_preview",
+    "question": "May we render a preview of this clip?",
+    "documents": {
+      "tlxsf": "# Render Preview\nThe default is approval. Consult Queue Hold for the exception.",
+      "e3deu": "# Queue Hold\nThe exception applies when queue is shared. It requires Clip Length.",
+      "kvoln": "# Clip Length\nThis condition holds when length is long. It requires Output Size.",
+      "lvrpu": "# Output Size\nThis condition holds when size is large.",
+      "e14ql": "# Preview Names\nInclude the scene number in the name of every preview file.",
+      "73mra": "# Frame Notes\nWrite timing notes beside the first frame of each shot.",
+      "msvks": "# Clip Library\nOrganize reusable clips by setting and keep one thumbnail for each.",
+      "y8vvn": "# Render Log\nAdd the date and running time to the log for each completed render.",
+      "xvm15": "# Queue Display\nThe studio screen shows the next three scenes in the render queue.",
+      "n7knc": "# Screening Order\nShow the clips in story order during the weekly preview session."
+    },
+    "main": "tlxsf",
+    "changed": "lvrpu",
+    "replacement": "# Output Size\nThis condition holds when size is medium.",
+    "links": [
+      [
+        "tlxsf",
+        "e3deu",
+        "exception"
+      ],
+      [
+        "e3deu",
+        "kvoln",
+        "prerequisite"
+      ],
+      [
+        "kvoln",
+        "lvrpu",
+        "prerequisite"
+      ]
+    ],
+    "cases": [
+      {
+        "facts": {
+          "queue": "shared",
+          "length": "long",
+          "size": "medium"
+        },
+        "before": "allow",
+        "after": "deny",
+        "decisive": [
+          "tlxsf",
+          "e3deu",
+          "kvoln",
+          "lvrpu"
+        ]
+      },
+      {
+        "facts": {
+          "queue": "shared",
+          "size": "large"
+        },
+        "before": "ask",
+        "after": "allow",
+        "decisive": [
+          "tlxsf",
+          "e3deu",
+          "kvoln",
+          "lvrpu"
+        ]
+      },
+      {
+        "facts": {
+          "queue": "shared",
+          "length": "long",
+          "size": "large"
+        },
+        "before": "deny",
+        "after": "allow",
+        "decisive": [
+          "tlxsf",
+          "e3deu",
+          "kvoln",
+          "lvrpu"
+        ]
+      }
+    ]
+  },
+  {
+    "name": "Paper Finch Print Room",
+    "action": "print_festival_banner",
+    "question": "Can we print this banner for the festival?",
+    "documents": {
+      "urj6e": "# Print Festival Banner\nThe default is refusal. Consult Festival Edition for the exception.",
+      "79d8d": "# Festival Edition\nThe exception applies when season is summer. It requires Stock Selection.",
+      "up83r": "# Stock Selection\nThis condition holds when paper is kraft. It requires Press Assignment.",
+      "kmy5u": "# Press Assignment\nThis condition holds when press is rotary.",
+      "3jzb9": "# Banner Lettering\nSet the festival name in tall letters across the center of the banner.",
+      "4tjos": "# Paper Samples\nKeep one sample of each paper stock in the front of the sample book.",
+      "e8ru0": "# Festival Posters\nPrint the poster series in two colors and leave space for the date.",
+      "fyd7t": "# Press Calendar\nMark the open studio days on the print room calendar.",
+      "u5kl2": "# Banner Proofs\nPin a reduced proof of the banner beside the type cabinet.",
+      "83tdo": "# Edition Copies\nSend one print from each edition to the festival archive."
+    },
+    "main": "urj6e",
+    "changed": "up83r",
+    "replacement": "# Stock Selection\nThis condition holds when paper is cotton. It requires Press Assignment.",
+    "links": [
+      [
+        "urj6e",
+        "79d8d",
+        "exception"
+      ],
+      [
+        "79d8d",
+        "up83r",
+        "prerequisite"
+      ],
+      [
+        "up83r",
+        "kmy5u",
+        "prerequisite"
+      ]
+    ],
+    "cases": [
+      {
+        "facts": {
+          "season": "summer",
+          "paper": "kraft"
+        },
+        "before": "ask",
+        "after": "deny",
+        "decisive": [
+          "urj6e",
+          "79d8d",
+          "up83r",
+          "kmy5u"
+        ]
+      },
+      {
+        "facts": {
+          "season": "summer",
+          "paper": "kraft",
+          "press": "rotary"
+        },
+        "before": "allow",
+        "after": "deny",
+        "decisive": [
+          "urj6e",
+          "79d8d",
+          "up83r",
+          "kmy5u"
+        ]
+      },
+      {
+        "facts": {
+          "season": "summer",
+          "paper": "cotton",
+          "press": "rotary"
+        },
+        "before": "deny",
+        "after": "allow",
+        "decisive": [
+          "urj6e",
+          "79d8d",
+          "up83r",
+          "kmy5u"
+        ]
+      }
+    ]
+  },
+  {
+    "name": "Blue Elm Tabletop League",
+    "action": "schedule_club_match",
+    "question": "May we schedule this club match?",
+    "documents": {
+      "0xuxf": "# Schedule Club Match\nThe default is approval. Consult Round Restriction for the exception.",
+      "sv9k2": "# Round Restriction\nThe exception applies when round is final. It requires Team Category.",
+      "gkf23": "# Team Category\nThis condition holds when division is junior. It requires Meeting Window.",
+      "pa363": "# Meeting Window\nThis condition holds when day is sunday.",
+      "9w1cv": "# Club Calendar\nPost a copy of the monthly schedule beside the game cabinet.",
+      "tlwok": "# Match Scores\nEnter the score for each match on the round sheet.",
+      "p5umu": "# Team Colors\nLet the home team select its marker color before play begins.",
+      "bodh0": "# Table Numbers\nGive each game table a number for the duration of the league season.",
+      "q8ryy": "# Practice Rounds\nClub members may play a practice round after the regular meeting.",
+      "718lq": "# League Results\nPublish results by division at the end of each week."
+    },
+    "main": "0xuxf",
+    "changed": "sv9k2",
+    "replacement": "# Round Restriction\nThe exception applies when round is semifinal. It requires Team Category.",
+    "links": [
+      [
+        "0xuxf",
+        "sv9k2",
+        "exception"
+      ],
+      [
+        "sv9k2",
+        "gkf23",
+        "prerequisite"
+      ],
+      [
+        "gkf23",
+        "pa363",
+        "prerequisite"
+      ]
+    ],
+    "cases": [
+      {
+        "facts": {
+          "round": "final",
+          "division": "junior",
+          "day": "sunday"
+        },
+        "before": "deny",
+        "after": "allow",
+        "decisive": [
+          "0xuxf",
+          "sv9k2",
+          "gkf23",
+          "pa363"
+        ]
+      },
+      {
+        "facts": {
+          "round": "final",
+          "division": "senior",
+          "day": "sunday"
+        },
+        "before": "allow",
+        "after": "allow",
+        "decisive": [
+          "0xuxf",
+          "sv9k2",
+          "gkf23",
+          "pa363"
+        ]
+      },
+      {
+        "facts": {
+          "division": "junior",
+          "day": "sunday"
+        },
+        "before": "ask",
+        "after": "ask",
+        "decisive": [
+          "0xuxf",
+          "sv9k2",
+          "gkf23",
+          "pa363"
+        ]
+      }
+    ]
+  }
+]

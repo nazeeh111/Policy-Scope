@@ -23,14 +23,16 @@ def dataset():
     groups = {}
     # Do not combine a partial set of model results with a completed study.
     modeled = all((HOME / "results" / study / "model.json").exists() for study in STUDIES)
-    for study, name in STUDIES.items():
+    for study, name in {**STUDIES, "named": "Named clauses"}.items():
         directory = HOME / "results" / study
         data = HOME / "data" / ("families.json" if study == "pilot" else study + ".json")
         families = loads(data.read_bytes())
         variants = {}
-        for mode in ("model", "retrieval") if modeled else ("retrieval",):
-            meta = loads((directory / (mode + ".json")).read_bytes())
-            recorded = directory / (mode + ".jsonl")
+        modes = ("model", "retrieval") if modeled else ("retrieval",)
+        for mode in ("named",) if study == "named" else modes:
+            summary = "summary.json" if mode == "named" else mode + ".json"
+            meta = loads((directory / summary).read_bytes())
+            recorded = directory / ("trials.ndjson" if mode == "named" else mode + ".jsonl")
             if meta["trials_sha256"] != file_sha256(recorded) or meta["data_sha256"] != file_sha256(
                 data
             ):
@@ -48,7 +50,7 @@ def dataset():
                             a: info["complete_evidence"]
                             for a, info in meta["results"][cap]["arms"].items()
                         },
-                        "n": meta["results"][cap]["n"],
+                        "n": meta["results"][cap]["arms"]["scope"]["n"],
                     },
                 )
                 key = "/".join(str(r[k]) for k in ("family", "case", "stage"))
@@ -68,7 +70,7 @@ def dataset():
         groups[study] = {
             "name": name,
             "families": families,
-            "primary": "512" if study == "pilot" else "384",
+            "primary": {"pilot": "512", "named": "1024"}.get(study, "384"),
             "caps": variants,
         }
     return {"sets": groups, "hashes": list(hashes), "modeled": modeled}

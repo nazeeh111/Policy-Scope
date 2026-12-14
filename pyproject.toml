@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "policy-scope"
-version = "0.1.0"
+version = "0.2.0"
 description = "Bring versioned policy evidence into an agent's request and check it again at the point of action."
 requires-python = ">=3.11"
 readme = "README.md"

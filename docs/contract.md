@@ -22,6 +22,10 @@ Use `expand_terms=True` to try additional English patterns for named outcomes, q
 
 ### Reviewing a known dependency
 
+When a host reviews a mapping outside its write transaction, capture `scope.annotation_revision` alongside the exact documents used for that review. Pass this value to `scope.replace_annotations(expected_revision=revision, links=..., conditions=...)`. A mismatch raises `ValueError` before installing the proposed annotations. An unrelated edit also invalidates this whole-catalog check. Keep this digest in trusted host storage since it includes restricted and draft sources. It is independent of the caller-visible decision receipt. Across process restarts, the host must retain distinct revision identities or a durable version counter if the same text and revision can be reactivated.
+
+A supplied reference whose destination becomes unavailable keeps a generic gap for callers who could never read that destination. A reviewed replacement may point to a renamed section. Unresolved inferred dependencies remain in force. A phrase such as “does not override” can identify a relevant rule without resolving a conflict in its favor. These English patterns cannot disambiguate every form of negation.
+
 The [reviewed airline example](../examples/reviewed.py) supplies the root, precedence, exception, prerequisite and definition edges and explicit tests for the two versions of the rider. Run it from the checkout after installing the package.
 
 ```sh
