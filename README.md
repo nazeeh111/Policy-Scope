@@ -62,6 +62,33 @@ policy-scope inspect amended.json --previous before.json
 
 The second inspection reports the changed bindings and quotes the new rider. Add `--include-request` only in a private environment where the complete chat payload is safe to display.
 
+## Why did the request miss its budget?
+
+From a checkout installed with `python -m pip install .`, inspect the same
+decision with a 1,024-byte cap. The planner is newer than the 0.2.0 wheel.
+
+```sh
+python -c 'import json, pathlib
+p = json.loads(pathlib.Path("examples/cancellation.json").read_text())
+p["budget"]["limit"] = 1024
+pathlib.Path("small.json").write_text(json.dumps(p))'
+policy-scope inspect small.json --budget-plan
+```
+
+The host request already uses 199 bytes. The plan counts both complete
+alternatives and adds the 128-byte reserve once.
+
+| Representation | Added policy bytes | Request bytes | With reserve | Shortfall |
+| --- | ---: | ---: | ---: | ---: |
+| Scoped passages | 722 | 921 | 1,049 | 25 |
+| Full documents | 803 | 1,002 | 1,130 | 106 |
+
+At 1,024 bytes the result has no request. The first usable byte limit for
+this example is **1,049**. The sample prefers excerpts, so raising the
+limit past 1,130 still selects the scoped request. Read
+[`budget_plan.transitions`](docs/contract.md#plan-a-byte-budget) for all
+actual switches. A fit leaves any missing facts and conflicts for review.
+
 ## Use your own prose
 
 ```python
