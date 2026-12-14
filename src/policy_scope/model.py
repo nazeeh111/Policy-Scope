@@ -225,6 +225,64 @@ class Budget:
             raise ValueError("name the unit and renderer for a custom counter")
 
 
+def packing_mode(limit, scoped, full, prefer_full):
+    """Choose between complete requests. All sizes include reserve."""
+    if full is not None and full <= limit and (prefer_full or scoped > limit):
+        return "full"
+    return "scoped" if scoped <= limit else "none"
+
+
+@dataclass(frozen=True, slots=True)
+class BudgetPlan:
+    """Byte costs for one decision snapshot. No policy or request contents."""
+
+    limit: int
+    reserve: int
+    host_bytes: int
+    scoped_bytes: int
+    full_bytes: int | None
+    prefer_full: bool
+
+    def mode_at(self, limit: int) -> str:
+        """Predict the representation only, with the same reserve and all other inputs fixed."""
+        if type(limit) is not int or limit < 0:
+            raise ValueError("limit must be a nonnegative integer")
+        return packing_mode(
+            limit,
+            self.scoped_bytes + self.reserve,
+            None if self.full_bytes is None else self.full_bytes + self.reserve,
+            self.prefer_full,
+        )
+
+    def trace(self) -> dict:
+        def cost(size):
+            required = size + self.reserve
+            return {
+                "request_bytes": size,
+                "policy_bytes": size - self.host_bytes,
+                "required": required,
+                "shortfall": max(0, required - self.limit),
+            }
+
+        thresholds = {0, self.scoped_bytes + self.reserve}
+        if self.full_bytes is not None:
+            thresholds.add(self.full_bytes + self.reserve)
+        transitions = []
+        for limit in sorted(thresholds):
+            mode = self.mode_at(limit)
+            if not transitions or mode != transitions[-1]["mode"]:
+                transitions.append({"from_limit": limit, "mode": mode})
+        return {
+            "unit": "utf8_bytes",
+            "limit": self.limit,
+            "reserve": self.reserve,
+            "host_bytes": self.host_bytes,
+            "scoped": cost(self.scoped_bytes),
+            "full": None if self.full_bytes is None else cost(self.full_bytes),
+            "transitions": transitions,
+        }
+
+
 @dataclass(frozen=True, slots=True)
 class Receipt:
     action: str

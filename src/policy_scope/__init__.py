@@ -2,6 +2,7 @@
 
 from .model import (
     Budget,
+    BudgetPlan,
     Bundle,
     Caller,
     Decision,
@@ -18,6 +19,7 @@ from .scope import PolicyScope
 
 __all__ = [
     "Budget",
+    "BudgetPlan",
     "Bundle",
     "Caller",
     "Decision",

@@ -23,7 +23,9 @@ def viewer(trace: dict) -> str:
     return template.replace("__POLICY_TRACE__", payload)
 
 
-def inspect_file(path: Path, previous: Path | None = None, include_request: bool = False) -> dict:
+def inspect_file(
+    path: Path, previous: Path | None = None, include_request: bool = False, *, budget_plan=False
+) -> dict:
     payload = loads(path.read_bytes())
     if type(payload) is not dict:
         raise TypeError("expected a decision input object")
@@ -46,8 +48,13 @@ def inspect_file(path: Path, previous: Path | None = None, include_request: bool
     caller = Caller(**params.pop("caller"))
     decision = Decision(**params, caller=caller)
     budget = Budget(**payload["budget"])
-    bundle = scope.decide(decision, budget)
+    if budget_plan:
+        bundle, plan = scope.plan_budget(decision, budget)
+    else:
+        bundle = scope.decide(decision, budget)
     result = bundle.trace(include_text=True)
+    if budget_plan:
+        result["budget_plan"] = plan.trace()
     if include_request:
         result["request"] = bundle.request
     if previous is not None and "previous" in payload:
@@ -81,12 +88,19 @@ def main(argv=None) -> int:
     custom.add_argument(
         "--include-request", action="store_true", help="also emit the full private chat payload"
     )
+    custom.add_argument(
+        "--budget-plan",
+        action="store_true",
+        help="measure both complete requests and show the UTF-8 limits where selection changes",
+    )
     args = parser.parse_args(argv)
     try:
         if args.command == "inspect":
             print(
                 json.dumps(
-                    inspect_file(args.path, args.previous, args.include_request),
+                    inspect_file(
+                        args.path, args.previous, args.include_request, budget_plan=args.budget_plan
+                    ),
                     indent=2,
                     ensure_ascii=False,
                 )

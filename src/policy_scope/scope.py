@@ -10,6 +10,7 @@ from threading import RLock
 
 from .model import (
     Budget,
+    BudgetPlan,
     Bundle,
     Caller,
     Decision,
@@ -19,6 +20,7 @@ from .model import (
     Receipt,
     Recheck,
     Test,
+    packing_mode,
     utf8_bytes,
 )
 from .prose import Index, infer
@@ -343,6 +345,15 @@ class PolicyScope:
             self._views.clear()
 
     def decide(self, decision: Decision, budget: Budget) -> Bundle:
+        return self._decide(decision, budget, explain=False)[0]
+
+    def plan_budget(self, decision: Decision, budget: Budget) -> tuple[Bundle, BudgetPlan]:
+        """Measure both visible representations alongside the ordinary decision."""
+        if budget.count is not utf8_bytes:
+            raise ValueError("budget planning requires the default utf8_bytes counter")
+        return self._decide(decision, budget, explain=True)
+
+    def _decide(self, decision, budget, *, explain):
         with self._lock:
             view = self._view(decision.caller)
             present, reviewed = set(), set()
@@ -359,7 +370,7 @@ class PolicyScope:
                 and edge not in present
                 and edge[:2] not in reviewed
             }
-            result = self._collect(view, decision, budget, withdrawn)
+            result, plan = self._collect(view, decision, budget, withdrawn, explain)
             # A custom counter can re-enter the catalog through this same thread.
             if self._views.get(decision.caller.grants) is not view:
                 raise RuntimeError("policy changed during rendering, rebuild the decision")
@@ -370,9 +381,9 @@ class PolicyScope:
                     self._observed[(edge.source, edge.target, edge.kind)] = (
                         self._docs[a].requires | self._docs[b].requires
                     )
-            return result
+            return result, plan
 
-    def _collect(self, view, decision, budget, withdrawn):
+    def _collect(self, view, decision, budget, withdrawn, explain):
         data, index = decision.data(), view.index
         base = data["request"]
         validate_messages(base)
@@ -398,23 +409,34 @@ class PolicyScope:
             issues.add("conflicting_evidence")
 
         passages = tuple(index.passages[r] for r in refs)
-        mode = "scoped"
         payload = render(base, passages)
-        cost = measure(payload, budget)
-        # Each source character occupies at least one byte in the quoted payload.
-        # Skip the large serialization only when a fitting alternative is already
-        # known. A provider tokenizer has no such bound.
-        fits = cost + budget.reserve <= budget.limit
+        scoped = measure(payload, budget)
+        scoped_required = scoped + budget.reserve
+        prefer_full = self._prefer_full or not refs
+        # Each quoted source character occupies at least one UTF-8 byte.
+        # Only an explicit plan needs the other size when a decision is settled.
         impossible = (
             budget.count is utf8_bytes and view.minimum_full_bytes + budget.reserve > budget.limit
         )
-        if view.docs and (not fits or (not impossible and (self._prefer_full or not refs))):
+        full = None
+        if view.docs and (
+            explain or scoped_required > budget.limit or (prefer_full and not impossible)
+        ):
             whole = render(base, (), documents=view.docs)
-            full_cost = measure(whole, budget)
-            if full_cost + budget.reserve <= budget.limit or (refs and full_cost < cost):
-                payload, cost, mode = whole, full_cost, "full"
-                passages = tuple(index.passages.values())
-        required = cost + budget.reserve
+            full = measure(whole, budget)
+        full_required = None if full is None else full + budget.reserve
+        mode = packing_mode(budget.limit, scoped_required, full_required, prefer_full)
+        cost, required = scoped, scoped_required
+        if mode == "full":
+            payload, cost, required = whole, full, full_required
+            passages = tuple(index.passages.values())
+        elif mode == "none" and refs and full_required is not None:
+            required = min(scoped_required, full_required)
+        plan = None
+        if explain:
+            plan = BudgetPlan(
+                budget.limit, budget.reserve, utf8_bytes(base), scoped, full, prefer_full
+            )
         if required <= budget.limit and budget.count is not utf8_bytes:
             if measure(payload, budget) != cost:
                 raise ValueError("unstable rendered request count")
@@ -446,7 +468,7 @@ class PolicyScope:
             ),
             budget=fingerprint([budget.limit, budget.reserve, budget.unit]),
         )
-        return Bundle(
+        bundle = Bundle(
             mode,
             passages,
             links,
@@ -461,6 +483,7 @@ class PolicyScope:
             canonical(payload) if payload is not None else None,
             required,
         )
+        return bundle, plan
 
     def reconsider(self, previous: Receipt, current: Decision, budget: Budget) -> Recheck:
         bundle = self.decide(current, budget)

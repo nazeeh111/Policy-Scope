@@ -48,6 +48,45 @@ By default the complete approved policy wins when it fits. Use `prefer_full=Fals
 
 Call `scope.reconsider(previous_receipt, fresh_decision, budget)` immediately before dispatch. `Recheck.changed` lists changed components. `reconsider` is true on any change or unresolved issue. An unchanged, issue-free receipt means the evidence is consistent with that snapshot. It does not verify caller authority, signatures, scope of consent, chronology of revisions, truth of facts or model compliance. Protect the check and dispatch against concurrent changes at the host, for example with a transaction and a conditional write against current source and fact versions. The host owns idempotency.
 
+### Plan a byte budget
+
+`policy-scope inspect INPUT --budget-plan` adds a `budget_plan` object.
+The Python method returns the ordinary bundle and a separate plan for the
+same snapshot. Try it from a checkout with the synthetic airline fixture.
+
+```python
+from policy_scope import Budget, PolicyScope
+from policy_scope.airline import cancellation, documents
+
+scope = PolicyScope(documents())
+decision = cancellation()
+bundle, plan = scope.plan_budget(decision, Budget(1024, reserve=128))
+print(plan.trace()["transitions"])
+assert plan.mode_at(1024) == bundle.mode
+```
+
+The planner measures the original host JSON and renders both the selected
+passages and the full approved documents visible to this caller. It can
+therefore do more work than `decide`. Each representation has a
+`request_bytes` total and its increase over `host_bytes` in `policy_bytes`.
+`required` includes the reserve. `shortfall` is zero for a fitting alternative.
+The full row is null when there are no visible approved documents.
+
+Read `transitions` in order. Each `from_limit` is inclusive and the listed
+mode holds until the next switch. Repeated headings and source labels can
+make a collection of excerpts larger than the full text. If the host prefers
+excerpts, full text may fit first and later give way to scoped passages.
+When no passage matches, even the bare request can fit. Always inspect
+`bundle.issues` and the selected evidence.
+
+The plan itself contains counts and modes only. The surrounding CLI inspection
+still includes quotes. Changing the cap changes the binding, so repeat the
+review with current inputs. This tool measures the library's canonical
+[UTF-8 JSON](https://www.rfc-editor.org/rfc/rfc8259#section-8.1).
+[Chat templates](https://huggingface.co/docs/transformers/chat_templating)
+can change token counts. For a custom counter, continue using `decide`.
+Planning refuses custom counters before invoking them.
+
 ## LangGraph
 
 `node.context_node(read)` supplies the selected `Bundle` to a host callback. Send only its measured request after checking the issues. The callback returns a dictionary of graph state updates, such as a summary, and cannot replace the receipt or host key. The graph persists any fields you return. Keep raw policy text and private facts out of checkpointed summaries unless the storage and readers are authorized. Reading and review nodes must be safe to run again.
